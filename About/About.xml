@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Glitterworld Destroyer 5 - More Events</name>
+  <author>星羽枝繁</author>
+  <packageId>xyzf.gd5.moreevents</packageId>
+  <modVersion>0.0.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>闪耀世界毁灭者的事件拓展</description>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>fxz.glitterworlddestroyer.mk5</packageId>
+      <displayName>Glitterworld Destroyer 5 - Mechanoid Addon</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3550544871</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>fxz.glitterworlddestroyer.mk5</li>
+    <li>qiuci.GD5.Expansion</li>
+    <li>jixuanming.mechfusion.onepointsix</li>
+  </loadAfter>
+</ModMetaData>
