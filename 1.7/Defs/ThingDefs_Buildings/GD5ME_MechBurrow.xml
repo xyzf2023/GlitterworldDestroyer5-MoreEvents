@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="CraterBase">
+    <defName>GD5ME_MechBurrow</defName>
+    <label>坑洞</label>
+    <description>机械族掘出的地下通道。洞壁过于陡峭，无法攀爬。它本身就不稳定，一段时间后便会坍塌。</description>
+    <thingClass>xyzf.GD5ME.MechBurrow.Building_MechBurrow</thingClass>
+    <size>(3, 3)</size>
+    <tickerType>Normal</tickerType>
+    <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
+    <graphicData>
+      <graphicClass>Graphic_Random</graphicClass>
+      <texPath>GD5ME/Things/Building/MechBurrow</texPath>
+      <drawSize>(3, 3)</drawSize>
+    </graphicData>
+    <building>
+      <uninstallWork>2500</uninstallWork>
+    </building>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>GD5ME_MechBurrowSpawner</defName>
+    <label>正在塌陷的地面</label>
+    <description>有什么东西破土而出。</description>
+    <thingClass>xyzf.GD5ME.MechBurrow.MechBurrowGroundSpawner</thingClass>
+    <destroyable>false</destroyable>
+    <holdsRoof>true</holdsRoof>
+    <selectable>true</selectable>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <drawerType>RealtimeOnly</drawerType>
+    <size>(3, 3)</size>
+    <uiIconPath>GD5ME/Things/Building/MechBurrow/PitBurrowA</uiIconPath>
+    <building>
+      <groundSpawnerCompleteEffecter>EmergencePointComplete2X2</groundSpawnerCompleteEffecter>
+      <groundSpawnerThingToSpawn>GD5ME_MechBurrow</groundSpawnerThingToSpawn>
+      <groundSpawnerSpawnDelay>420</groundSpawnerSpawnDelay>
+      <groundSpawnerDestroyAdjacent>true</groundSpawnerDestroyAdjacent>
+      <groundSpawnerSustainerSound>Tunnel</groundSpawnerSustainerSound>
+    </building>
+  </ThingDef>
+</Defs>

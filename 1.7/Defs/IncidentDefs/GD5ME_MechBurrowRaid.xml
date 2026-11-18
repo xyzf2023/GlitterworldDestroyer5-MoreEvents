@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>GD5ME_MechBurrowRaid</defName>
+    <label>地下机械族袭击</label>
+    <category>ThreatBig</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>xyzf.GD5ME.MechBurrow.IncidentWorker_MechBurrowRaid</workerClass>
+    <baseChance>2</baseChance>
+    <earliestDay>15</earliestDay>
+    <pointsScaleable>true</pointsScaleable>
+    <letterDef>ThreatBig</letterDef>
+    <letterLabel>地下机械族袭击</letterLabel>
+    <letterText>地下传来机械族掘进的响动声，一些机械族想通过掘洞的方式进攻你的殖民地。做好防御准备！</letterText>
+    <letterTextPlural>地下传来机械族掘进的响动声，一些机械族想通过掘洞的方式进攻你的殖民地。做好防御准备！</letterTextPlural>
+  </IncidentDef>
+</Defs>
