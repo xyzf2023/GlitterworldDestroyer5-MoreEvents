@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>GD5ME_MechTunnel</defName>
+    <label>巨型机械族地下通道</label>
+    <description>一个由强袭暴君掘出的临时地下通道，让大量机械族能通过地下靠近殖民地。这个通道粗糙且不稳定，我们最好别贸然探索——不过，或许我们能把一些不需要的垃圾丢进去？\n\n这个巨型机械族地下通道会在一段时间后坍塌，不过我们也能主动填埋。</description>
+    <thingClass>xyzf.GD5ME.MechPit.Building_MechPit</thingClass>
+    <size>(8, 8)</size>
+    <useHitPoints>false</useHitPoints>
+    <tickerType>Normal</tickerType>
+    <rotatable>false</rotatable>
+    <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
+    <canOverlapZones>false</canOverlapZones>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <passability>Impassable</passability>
+    <holdsRoof>true</holdsRoof>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <texPath>GD5ME/Things/Building/MechPitGate/PitGate</texPath>
+      <drawSize>(8, 8)</drawSize>
+    </graphicData>
+    <building>
+      <isEdifice>true</isEdifice>
+      <deconstructible>false</deconstructible>
+      <isTargetable>false</isTargetable>
+      <isInert>true</isInert>
+      <claimable>false</claimable>
+      <expandHomeArea>false</expandHomeArea>
+      <uninstallWork>2500</uninstallWork>
+    </building>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <comps>
+      <li Class="CompProperties_LeaveFilthOnDestroyed">
+        <filthDef>Filth_LooseGround</filthDef>
+        <thickness>5</thickness>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>GD5ME_MechTunnelSpawner</defName>
+    <label>正在塌陷的地面</label>
+    <description>有什么东西破土而出</description>
+    <thingClass>xyzf.GD5ME.MechPit.MechPitGroundSpawner</thingClass>
+    <destroyable>false</destroyable>
+    <holdsRoof>true</holdsRoof>
+    <selectable>true</selectable>
+    <tickerType>Normal</tickerType>
+    <useHitPoints>false</useHitPoints>
+    <drawerType>RealtimeOnly</drawerType>
+    <size>(8, 8)</size>
+    <uiIconPath>GD5ME/Things/Building/MechPitGate/UndergroundEmergence</uiIconPath>
+    <building>
+      <groundSpawnerCompleteEffecter>EmergencePointComplete8X8</groundSpawnerCompleteEffecter>
+      <groundSpawnerThingToSpawn>GD5ME_MechTunnel</groundSpawnerThingToSpawn>
+      <groundSpawnerSpawnDelay>7500</groundSpawnerSpawnDelay>
+      <groundSpawnerDestroyAdjacent>true</groundSpawnerDestroyAdjacent>
+    </building>
+  </ThingDef>
+</Defs>

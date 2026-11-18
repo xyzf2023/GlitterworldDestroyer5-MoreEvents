@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_MechPitDisposal>丢入物品</GD5ME_MechPitDisposal>
+  <GD5ME_MechPitDisposalDesc>虽然我们不能探索这个危险的通道，但我们可以把一些垃圾丢进去。\n\n警告：丢弃的物品无法找回。</GD5ME_MechPitDisposalDesc>
+  <GD5ME_MechPitCancelDisposal>取消丢弃</GD5ME_MechPitCancelDisposal>
+  <GD5ME_MechPitDisposalConfirm>丢入这个地下通道的物品将无法找回。\n\n确定这样做？</GD5ME_MechPitDisposalConfirm>
+</LanguageData>

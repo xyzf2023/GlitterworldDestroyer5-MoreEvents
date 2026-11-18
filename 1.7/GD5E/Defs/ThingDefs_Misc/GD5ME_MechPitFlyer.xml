@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="PawnFlyerBase">
+    <defName>GD5ME_MechTunnelFlyer</defName>
+    <pawnFlyer>
+      <flightDurationMin>0.75</flightDurationMin>
+      <flightSpeed>8</flightSpeed>
+      <stunDurationTicksRange>0</stunDurationTicksRange>
+    </pawnFlyer>
+  </ThingDef>
+</Defs>

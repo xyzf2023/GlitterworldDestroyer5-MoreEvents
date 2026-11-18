@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorkGiverDef>
+    <defName>GD5ME_DiscardIntoMechTunnel</defName>
+    <label>将物品搬运到巨型机械族地下通道并丢弃</label>
+    <giverClass>xyzf.GD5ME.MechPit.WorkGiver_HaulToMechPit</giverClass>
+    <workType>Hauling</workType>
+    <priorityInType>105</priorityInType>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+    <verb>搬运物品并丢弃至</verb>
+    <gerund>将物品搬运到巨型机械族地下通道并丢弃</gerund>
+  </WorkGiverDef>
+</Defs>
