@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <LetterDef ParentName="ThreatBig">
+    <defName>GD5ME_ScrapMechRaidLetter</defName>
+    <arriveSound>LetterArrive_BadUrgent</arriveSound>
+    <color>(204, 155, 125)</color>
+    <flashColor>(255, 155, 95)</flashColor>
+  </LetterDef>
+</Defs>

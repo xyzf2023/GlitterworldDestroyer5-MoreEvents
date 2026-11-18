@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>GD5ME_ScrapMechRaid</defName>
+    <label>机械族…袭击？</label>
+    <workerClass>xyzf.GD5ME.ScrapMechRaid.IncidentWorker_ScrapMechRaid</workerClass>
+    <category>ThreatBig</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <canOccurOnAllPlanetLayers>true</canOccurOnAllPlanetLayers>
+    <baseChance>0.5</baseChance>
+    <ignoreRecentSelectionWeighting>true</ignoreRecentSelectionWeighting>
+    <pointsScaleable>true</pointsScaleable>
+    <tale>Raid</tale>
+    <letterDef>GD5ME_ScrapMechRaidLetter</letterDef>
+    <letterLabel>机械族…袭击？</letterLabel>
+    <letterText>不过…这些机械族看起来不太对劲？它们真的有进攻的能力吗？</letterText>
+  </IncidentDef>
+</Defs>
