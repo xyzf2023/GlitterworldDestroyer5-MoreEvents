@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <GD5ME_UseCuteTyrantEmote>更可爱的强袭暴君！</GD5ME_UseCuteTyrantEmote>
+  <GD5ME_EnableHostileMechRefits>启用额外机械族强化</GD5ME_EnableHostileMechRefits>
+  <GD5ME_HostileMechRefitsDisabledByBase>请先在闪耀世界毁灭者5的设置中取消勾选‘禁用强化机械族威胁’。</GD5ME_HostileMechRefitsDisabledByBase>
+  <GD5ME_HostileMechRefitsUnlockedLabel>机械族武备升级</GD5ME_HostileMechRefitsUnlockedLabel>
+  <GD5ME_HostileMechRefitsUnlockedText>随着殖民地进一步发展，以及和机械巢长久的对抗，机械巢已将殖民地视作&lt;b&gt;必须抹除&lt;/b&gt;的目标。\n\n由于殖民地的总财富数量已达到两百万，机械巢进一步升级了其战斗单位的武装配件。保持谨慎——这将使它们变得格外难缠。</GD5ME_HostileMechRefitsUnlockedText>
 </LanguageData>

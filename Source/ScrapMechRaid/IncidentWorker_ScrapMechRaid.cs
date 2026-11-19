@@ -3,6 +3,7 @@ using System.Linq;
 using GD3;
 using RimWorld;
 using Verse;
+using xyzf.GD5ME.HostileMechRefits;
 
 namespace xyzf.GD5ME.ScrapMechRaid;
 
@@ -79,6 +80,7 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
             // 空投舱和延迟生成队列中的机体也随存档保存此标记，落地时跳过入图强化。
             if (pawn.TryGetComp<CompReinforceHediff>() is CompReinforceHediff reinforcement)
                 reinforcement.applied = true;
+            pawn.TryGetComp<CompHostileMechRefit>()?.Exclude();
 
             if (!pawn.health.hediffSet.HasHediff(scrap))
                 pawn.health.AddHediff(scrap, pawn.health.hediffSet.GetBrain());

@@ -1,5 +1,7 @@
+using GD3;
 using UnityEngine;
 using Verse;
+using xyzf.GD5ME.HostileMechRefits;
 
 namespace xyzf.GD5ME;
 
@@ -7,7 +9,10 @@ public sealed class MoreEventsMod : Mod
 {
     private static MoreEventsSettings settings;
 
+    internal static bool HostileMechRefitsAvailable { get; } = ModsConfig.IsActive("qiuci.gd5.expansion");
+    internal static bool EnableHostileMechRefits => HostileMechRefitsAvailable && settings?.enableHostileMechRefits == true;
     public static bool UseCuteTyrantEmote => settings != null && settings.useCuteTyrantEmote;
+    public static bool EnableHostileTyrantArmor => settings?.enableHostileTyrantArmor ?? true;
 
     public MoreEventsMod(ModContentPack content) : base(content)
     {
@@ -24,17 +29,54 @@ public sealed class MoreEventsMod : Mod
         Listing_Standard listing = new Listing_Standard();
         listing.Begin(inRect);
         listing.CheckboxLabeled("GD5ME_UseCuteTyrantEmote".Translate(), ref settings.useCuteTyrantEmote);
+        if (HostileMechRefitsAvailable)
+            DrawHostileMechRefitSetting(listing);
         listing.End();
+    }
+
+    internal static void SyncHostileMechRefitsWithBase()
+    {
+        // 启动和本体设置界面调用这里，袭击期间的临时开关不参与同步。
+        if (!EnableHostileMechRefits || !GDSettings.ReinforceNotApply)
+            return;
+
+        settings.enableHostileMechRefits = false;
+        HostileMechRefitWorld.ResetCurrentUnlock();
+        settings.Write();
+    }
+
+    private static void DrawHostileMechRefitSetting(Listing_Standard listing)
+    {
+        string label = "GD5ME_EnableHostileMechRefits".Translate();
+        if (GDSettings.ReinforceNotApply)
+        {
+            Rect rect = listing.GetRect(Mathf.Max(24f, Text.CalcHeight(label, listing.ColumnWidth)));
+            Color previousColor = GUI.color;
+            GUI.color = Widgets.InactiveColor;
+            Widgets.CheckboxLabeled(rect, label, ref settings.enableHostileMechRefits, disabled: true);
+            GUI.color = previousColor;
+            TooltipHandler.TipRegion(rect, "GD5ME_HostileMechRefitsDisabledByBase".Translate());
+            return;
+        }
+
+        bool wasEnabled = settings.enableHostileMechRefits;
+        listing.CheckboxLabeled(label, ref settings.enableHostileMechRefits);
+        if (wasEnabled && !settings.enableHostileMechRefits)
+            HostileMechRefitWorld.ResetCurrentUnlock();
     }
 }
 
 public sealed class MoreEventsSettings : ModSettings
 {
     public bool useCuteTyrantEmote;
+    public bool enableHostileMechRefits = true;
+    public bool enableHostileTyrantArmor = true;
 
     public override void ExposeData()
     {
         base.ExposeData();
         Scribe_Values.Look(ref useCuteTyrantEmote, "useCuteTyrantEmote", false);
+        Scribe_Values.Look(ref enableHostileMechRefits, "enableHostileMechRefits", true);
+        Scribe_Values.Look(ref enableHostileTyrantArmor, "enableHostileTyrantArmor", true);
     }
 }
