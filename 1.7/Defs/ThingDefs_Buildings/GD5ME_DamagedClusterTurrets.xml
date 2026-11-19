@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="GD5ME_DamagedClusterTurretBase" ParentName="GD5ME_DamagedClusterBuildingBase" Abstract="True">
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(2, 2)</size>
+    <rotatable>true</rotatable>
+    <passability>PassThroughOnly</passability>
+    <fillPercent>0.5</fillPercent>
+    <blockWind>false</blockWind>
+    <castEdgeShadows>false</castEdgeShadows>
+    <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
+    <statBases>
+      <MaxHitPoints>480</MaxHitPoints>
+    </statBases>
+    <costList Inherit="False">
+      <Steel>25</Steel>
+      <ComponentIndustrial>2</ComponentIndustrial>
+    </costList>
+    <graphicData>
+      <texPath>Things/Building/Mech/TurretMechLarge_Base</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2, 2)</drawSize>
+      <drawOffset>(0, 0, -0.16)</drawOffset>
+      <damageData>
+        <rect>(0.3, 0.3, 1.4, 1.4)</rect>
+      </damageData>
+      <shadowData>
+        <volume>(1.5, 0.35, 1.4)</volume>
+        <offset>(0, 0, -0.05)</offset>
+      </shadowData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterTurretBase">
+    <defName>GD5ME_DamagedTurret_AutoMiniTurret</defName>
+    <label>受损的小型射弹炮塔</label>
+    <description>一种安装有小型射弹枪的自供电型炮塔，虽然伤害较低，但射程很远。受损严重时可能会爆炸。\n\n这个炮塔已经因坠毁而损坏了，不再拥有开火的能力，我们可以安全拆解此炮塔并回收一些有用的材料。</description>
+    <size>(1, 1)</size>
+    <rotatable>false</rotatable>
+    <fillPercent>0.4</fillPercent>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <statBases>
+      <MaxHitPoints>240</MaxHitPoints>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Building/Mech/TurretMechMini_Base</texPath>
+      <drawSize>(1, 1)</drawSize>
+      <drawOffset>(0, 0, -0.11)</drawOffset>
+      <damageData>
+        <rect>(0.2, 0.2, 0.6, 0.6)</rect>
+      </damageData>
+      <shadowData>
+        <volume>(0.27, 0.25, 0.27)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+    </graphicData>
+    <comps>
+      <li Class="xyzf.GD5ME.CrashedMechCluster.CompProperties_DamagedTurretTop">
+        <sourceTurret>Turret_AutoMiniTurret</sourceTurret>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterTurretBase">
+    <defName>GD5ME_DamagedTurret_AutoChargeBlaster</defName>
+    <label>受损的自动电荷冲击炮塔</label>
+    <description>一种安装有电荷冲击炮的自供电型炮塔。它不能向近距离的目标开火。受损严重时可能会爆炸。\n\n这个炮塔已经因坠毁而损坏了，不再拥有开火的能力，我们可以安全拆解此炮塔并回收一些有用的材料。</description>
+    <comps>
+      <li Class="xyzf.GD5ME.CrashedMechCluster.CompProperties_DamagedTurretTop">
+        <sourceTurret>Turret_AutoChargeBlaster</sourceTurret>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterTurretBase">
+    <defName>GD5ME_DamagedTurret_AutoInferno</defName>
+    <label>受损的自动地狱火加农炮塔</label>
+    <description>一种安装有地狱火加农炮的自供电型炮塔。它不能向近距离的目标开火。受损严重时可能会爆炸。\n\n这个炮塔已经因坠毁而损坏了，不再拥有开火的能力，我们可以安全拆解此炮塔并回收一些有用的材料。</description>
+    <graphicData>
+      <graphicClass>Graphic_Multi</graphicClass>
+    </graphicData>
+    <comps>
+      <li Class="xyzf.GD5ME.CrashedMechCluster.CompProperties_DamagedTurretTop">
+        <sourceTurret>Turret_AutoInferno</sourceTurret>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterTurretBase">
+    <defName>GD5ME_DamagedTurret_AutoMortar</defName>
+    <label>受损的自动迫击炮</label>
+    <description>一种可自动装弹的自供电型迫击炮。它发射的炮弹能够越过墙体直接攻击目标，但是精度较低。受损严重时可能会爆炸。\n\n这个炮塔已经因坠毁而损坏了，不再拥有开火的能力，我们可以安全拆解此炮塔并回收一些有用的材料。</description>
+    <fillPercent>0.4</fillPercent>
+    <graphicData>
+      <!-- 闪毁本体将原版自动迫击炮的底座和炮头放大，实际占地仍为两格见方。 -->
+      <drawSize>(3, 3)</drawSize>
+      <shadowData>
+        <volume>(0.5, 0.4, 1.05)</volume>
+        <offset>(-0.13, -0.87, -0.1)</offset>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>Things/Building/Security/TurretMortar_MenuIcon</uiIconPath>
+    <costList>
+      <Steel>85</Steel>
+      <Plasteel>10</Plasteel>
+      <ReinforcedBarrel>1</ReinforcedBarrel>
+    </costList>
+    <comps>
+      <li Class="xyzf.GD5ME.CrashedMechCluster.CompProperties_DamagedTurretTop">
+        <sourceTurret>Turret_AutoMortar</sourceTurret>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterTurretBase">
+    <defName>GD5ME_DamagedTurret_LandingAutoMortar</defName>
+    <label>受损的登陆迫击炮</label>
+    <description>一种自供能、快速装填的自动迫击炮。威力较小。\n\n这个炮塔已经因坠毁而损坏了，不再拥有开火的能力，我们可以安全拆解此炮塔并回收一些有用的材料。</description>
+    <fillPercent>0.4</fillPercent>
+    <statBases>
+      <MaxHitPoints>360</MaxHitPoints>
+    </statBases>
+    <graphicData>
+      <texPath>Buildings/MortarMechLarge_Base</texPath>
+      <shadowData>
+        <volume>(0.5, 0.4, 1.05)</volume>
+        <offset>(-0.13, -0.87, -0.1)</offset>
+      </shadowData>
+    </graphicData>
+    <uiIconPath>Things/Building/Security/TurretMortar_MenuIcon</uiIconPath>
+    <costList>
+      <Steel>65</Steel>
+      <Plasteel>10</Plasteel>
+      <ReinforcedBarrel>1</ReinforcedBarrel>
+    </costList>
+    <comps>
+      <li Class="xyzf.GD5ME.CrashedMechCluster.CompProperties_DamagedTurretTop">
+        <sourceTurret>Turret_LandingAutoMortar</sourceTurret>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

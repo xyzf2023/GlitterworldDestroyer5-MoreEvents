@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="GD5ME_DamagedClusterCapsuleBase" ParentName="GD5ME_DamagedClusterBuildingBase" Abstract="True">
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <size>(5, 5)</size>
+    <rotatable>true</rotatable>
+    <passability>PassThroughOnly</passability>
+    <castEdgeShadows>false</castEdgeShadows>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <statBases>
+      <MaxHitPoints>800</MaxHitPoints>
+      <Beauty>-20</Beauty>
+      <WorkToBuild>500</WorkToBuild>
+    </statBases>
+    <building>
+      <roofCollapseDamageMultiplier>0.2</roofCollapseDamageMultiplier>
+      <destroySound>BuildingDestroyed_Metal_Medium</destroySound>
+    </building>
+    <costList Inherit="False">
+      <ComponentIndustrial>5</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+      <Plasteel>80</Plasteel>
+    </costList>
+    <graphicData>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shadowData>
+        <volume>(1.8, 0.7, 2.8)</volume>
+      </shadowData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterCapsuleBase">
+    <defName>GD5ME_DamagedLargeMechCapsule</defName>
+    <label>受损的大型机械舱</label>
+    <description>一个尺寸非常不对劲的机械舱。里面可能装着什么恐怖的东西...\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <graphicData>
+      <texPath>Buildings/LargeMechCapsule</texPath>
+      <drawSize>(7, 7)</drawSize>
+      <drawOffset>(0, 0, -0.15)</drawOffset>
+    </graphicData>
+    <comps>
+      <li Class="xyzf.GD5ME.CrashedMechCluster.CompProperties_MechCorpseOnDeconstruct">
+        <pawnKind>Mech_CataphractCentipede</pawnKind>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

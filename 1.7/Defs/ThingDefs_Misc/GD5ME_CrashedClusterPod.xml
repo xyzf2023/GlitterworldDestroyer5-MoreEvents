@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="DropPodIncoming">
+    <defName>GD5ME_CrashedClusterPod</defName>
+    <label>坠毁的机械舱</label>
+    <thingClass>xyzf.GD5ME.CrashedMechCluster.CrashedClusterPod</thingClass>
+    <size>(1, 1)</size>
+    <graphicData>
+      <texPath>Things/Special/DropPodMechanoid</texPath>
+    </graphicData>
+    <skyfaller>
+      <movementType>Accelerate</movementType>
+      <ticksToImpactRange>60~90</ticksToImpactRange>
+      <hitRoof>false</hitRoof>
+      <shadow>Things/Skyfaller/SkyfallerShadowCircle</shadow>
+      <shadowSize>(2.5, 2.5)</shadowSize>
+      <anticipationSound>DropPod_Fall_Mechanoid</anticipationSound>
+      <anticipationSoundTicks>40</anticipationSoundTicks>
+      <impactSound>Explosion_Bomb</impactSound>
+      <motesPerCell>3</motesPerCell>
+      <cameraShake>1</cameraShake>
+    </skyfaller>
+  </ThingDef>
+</Defs>

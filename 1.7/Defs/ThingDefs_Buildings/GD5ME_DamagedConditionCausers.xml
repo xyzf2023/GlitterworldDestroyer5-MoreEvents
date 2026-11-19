@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="GD5ME_DamagedClusterBuildingBase" ParentName="BuildingBase" Abstract="True">
+    <tickerType>Normal</tickerType>
+    <passability>Impassable</passability>
+    <pathCost>50</pathCost>
+    <canOverlapZones>false</canOverlapZones>
+    <blockWind>true</blockWind>
+    <fillPercent>1</fillPercent>
+    <rotatable>false</rotatable>
+    <castEdgeShadows>true</castEdgeShadows>
+    <statBases>
+      <MaxHitPoints>1500</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <WorkToBuild>3000</WorkToBuild>
+    </statBases>
+    <damageMultipliers>
+      <li>
+        <damageDef>Flame</damageDef>
+        <multiplier>0</multiplier>
+      </li>
+    </damageMultipliers>
+    <building>
+      <claimable>false</claimable>
+      <alwaysDeconstructible>true</alwaysDeconstructible>
+      <destroySound>BuildingDestroyed_Metal_Big</destroySound>
+    </building>
+    <costList>
+      <Steel>160</Steel>
+      <Plasteel>10</Plasteel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+      <ComponentSpacer>1</ComponentSpacer>
+    </costList>
+    <resourcesFractionWhenDeconstructed>1</resourcesFractionWhenDeconstructed>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <comps>
+      <li Class="xyzf.GD5ME.CrashedMechCluster.CompProperties_DamagedClusterEmpEffect" />
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedSunBlocker</defName>
+    <label>受损的黑幕产生器</label>
+    <description>一种极致科技设备，能够产生奇异的磁场来影响大气，使大气变得不透明，从而挡住太阳。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 4)</size>
+    <graphicData>
+      <texPath>Things/Building/Misc/SunBlocker</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(8.8, 8.8)</drawSize>
+      <drawOffset>(0, 0, 0.6)</drawOffset>
+      <shadowData>
+        <volume>(4.5, 3.5, 3.4)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(0.5, 0, 4.8, 3.4)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedSmokeSpewer</defName>
+    <label>受损的烟雾产生器</label>
+    <description>一种设计用于区域内大规模杀伤的极致科技武器。通过收集附近的化合物并将其转化成可自我复制的不透明分子，它能够发出足够的烟雾来阻挡星球上整个区域的阳光。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 5)</size>
+    <graphicData>
+      <texPath>Things/Building/Misc/SmokeSpewer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(8, 8)</drawSize>
+      <shadowData>
+        <volume>(4.5, 3.5, 4.4)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(0.1, 0.8, 5.8, 3.9)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedToxicSpewer</defName>
+    <label>受损的空气污染器</label>
+    <description>一种设计用于区域内大规模杀伤的极致科技武器。通过收集附近可用的化合物并将其转化成可以自我复制的有毒物质。通过散布这些有毒物质，它能够有效对星球上一片区域产生足够的毒雾。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 5)</size>
+    <graphicData>
+      <texPath>Things/Building/Misc/ToxicSpewer</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(7.5, 7.5)</drawSize>
+      <drawOffset>(0, 0, 0.4)</drawOffset>
+      <shadowData>
+        <volume>(5.3, 3.5, 4.6)</volume>
+        <offset>(0, 0, -0.4)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(0.3, 0.3, 5.4, 4.4)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedWeatherController</defName>
+    <label>受损的气象操纵仪</label>
+    <description>一种用于操纵天气的极致科技设备。基于化学物质和奇特磁场，它能够强行将区域的天气改变为内置计算机所配置的天气。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 6)</size>
+    <graphicData>
+      <texPath>Things/Building/Misc/WeatherController</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(6, 6)</drawSize>
+      <shadowData>
+        <volume>(5.5, 3.5, 5.4)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(0.1, 0.8, 5.8, 4.1)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedClimateAdjuster</defName>
+    <label>受损的气候调节器</label>
+    <description>一种用于调节气候的极致科技设备。它利用化学物质和奇异的磁场来影响大气，从而改变这块区域的温度。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 6)</size>
+    <graphicData>
+      <texPath>Things/Building/Misc/ClimateAdjuster</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(6, 6)</drawSize>
+      <shadowData>
+        <volume>(5.3, 3.5, 5.2)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(0.5, 0.5, 5, 5)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedPsychicDroner</defName>
+    <label>受损的心灵干扰器</label>
+    <description>一个传递疯狂超凡智能的思想的超凡科技设备。它能产生一个巨大的心灵场，影响星球上某个区域内所有特定性别的人类。受影响者的心情会持续低落，并可能因此狂暴。这种影响会因为个人的心灵敏感度而有所不同。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 6)</size>
+    <graphicData>
+      <texPath>Things/Building/Misc/PsychicDroner</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(6, 6)</drawSize>
+      <shadowData>
+        <volume>(5.5, 3.5, 5.4)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(0.25, 0.25, 5.5, 5.5)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedPsychicSuppressor</defName>
+    <label>受损的心灵抑制器</label>
+    <description>一个能产生影响特定性别的巨大心灵抑制场的超凡科技设备。这种性别的人心灵活跃度会受到抑制，这会降低他们的意识。这种影响会因为个人的心灵敏感度有所不同。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 6)</size>
+    <graphicData>
+      <texPath>Things/Building/Misc/PsychicSuppressor</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(8.5, 8.5)</drawSize>
+      <drawOffset>(0, 0, 0.2)</drawOffset>
+      <shadowData>
+        <volume>(3.8, 3.5, 3.6)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(0.9, 0.9, 4.1, 4.1)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedEMIDynamo</defName>
+    <label>受损的电磁干扰器</label>
+    <description>一个能产生巨大电磁干扰的设备，它能够干扰或者关闭附近区域的电力设备。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 4)</size>
+    <graphicData>
+      <texPath>Things/Building/Misc/EMIDynamo</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(7.5, 7.5)</drawSize>
+      <drawOffset>(0, 0, -0.2)</drawOffset>
+      <shadowData>
+        <volume>(4.5, 3.5, 1.6)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(1.1, 1.0, 3.1, 3.0)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedDefoliator</defName>
+    <label>受损的蚀叶器</label>
+    <description>一种能在不影响周围动物情况下杀死附近植物的区域封锁设备。\n\n在星际战争中，用以在不损坏领地的情况下除掉敌人的粮食供应和避难所。它们通常与轨道空投的机械族敌人相关。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(3, 3)</size>
+    <rotatable>true</rotatable>
+    <passability>PassThroughOnly</passability>
+    <fillPercent>0.5</fillPercent>
+    <castEdgeShadows>false</castEdgeShadows>
+    <statBases>
+      <MaxHitPoints>400</MaxHitPoints>
+    </statBases>
+    <graphicData>
+      <texPath>Things/Building/Mech/Defoliator</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(3, 3)</drawSize>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase">
+    <defName>GD5ME_DamagedMechAircraftFacility</defName>
+    <label>受损的飞行器构筑体</label>
+    <description>高大的、配有通讯装置的塔台，内部保存有大量休眠中的机械伊蚊，能够在需要时快速部署至战场上。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 4)</size>
+    <passability>PassThroughOnly</passability>
+    <graphicData>
+      <texPath>Buildings/AircraftFacility</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(9, 9)</drawSize>
+      <drawOffset>(-0.4, 0, 1.6)</drawOffset>
+      <shadowData>
+        <volume>(4.5, 3.5, 3.4)</volume>
+        <offset>(0, 0, 0)</offset>
+      </shadowData>
+      <damageData>
+        <rect>(0.5, 0, 4.8, 3.4)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase" MayRequire="jixuanming.mechfusion.onepointsix">
+    <defName>GD5ME_DamagedMF_SeedreaperAircraftFacility</defName>
+    <label>受损的试验场航空构筑体</label>
+    <description>为噬种天鲲校准航线并持续部署机械伊蚊的高空构筑体。四座构筑体共同维持试验场上空的航迹锁定；全部摧毁后，噬种天鲲将被迫亲自降临。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 4)</size>
+    <passability>PassThroughOnly</passability>
+    <statBases>
+      <MaxHitPoints>2400</MaxHitPoints>
+    </statBases>
+    <graphicData>
+      <texPath>Buildings/AircraftFacility</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(9, 9)</drawSize>
+      <drawOffset>(-0.4, 0, 1.6)</drawOffset>
+      <shadowData>
+        <volume>(4.5, 3.5, 3.4)</volume>
+      </shadowData>
+      <damageData>
+        <rect>(0.5, 0, 4.8, 3.4)</rect>
+      </damageData>
+    </graphicData>
+  </ThingDef>
+
+  <ThingDef ParentName="GD5ME_DamagedClusterBuildingBase" MayRequire="jixuanming.mechfusion.onepointsix">
+    <defName>GD5ME_DamagedMF_SeedreaperFlightStabilizer</defName>
+    <label>受损的灭种航迹稳定器</label>
+    <description>维持天鲲试验场航迹锁定的设备。全部四座被摧毁后，天鲲才会降临。每轮部署四只机械伊蚊；全图存活数量达到上限时暂停补充。采用与心灵遮蔽髓相同的结构强度和伤害减免。\n\n这个设备已经因坠毁而损坏了，我们可以安全拆解此设备并回收一些有用的材料。</description>
+    <size>(6, 4)</size>
+    <passability>PassThroughOnly</passability>
+    <statBases>
+      <MaxHitPoints>15000</MaxHitPoints>
+    </statBases>
+    <graphicData>
+      <texPath>Buildings/AircraftFacility</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(9, 9)</drawSize>
+      <drawOffset>(-0.4, 0, 1.6)</drawOffset>
+    </graphicData>
+  </ThingDef>
+</Defs>

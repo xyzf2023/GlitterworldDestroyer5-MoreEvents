@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>GD5ME_FailedMechClusterLanding</defName>
+    <label>坠毁的机械集群</label>
+    <workerClass>xyzf.GD5ME.CrashedMechCluster.IncidentWorker_CrashedMechCluster</workerClass>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <category>ThreatBig</category>
+    <baseChance>0</baseChance>
+    <baseChanceWithRoyalty>0.38</baseChanceWithRoyalty>
+    <minThreatPoints>400</minThreatPoints>
+    <pointsScaleable>true</pointsScaleable>
+    <letterDef>PositiveEvent</letterDef>
+    <letterLabel>坠毁的机械集群</letterLabel>
+    <letterText>一个机械战斗集群尝试在附近降落，但空投仓似乎出了点故障，集群的大部分建筑与机械族都直接坠毁了。\n\n你通过拆解机械族尸体和建筑残骸以回收资源。</letterText>
+  </IncidentDef>
+</Defs>
