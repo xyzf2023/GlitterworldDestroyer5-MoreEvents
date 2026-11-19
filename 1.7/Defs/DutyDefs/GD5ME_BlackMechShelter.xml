@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <DutyDef>
+    <defName>GD5ME_BlackMechShelter</defName>
+    <thinkNode Class="xyzf.GD5ME.BlackMechShelter.JobGiver_BlackMechShelter" />
+  </DutyDef>
+</Defs>

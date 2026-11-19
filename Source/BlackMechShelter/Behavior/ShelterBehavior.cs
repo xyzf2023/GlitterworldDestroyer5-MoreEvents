@@ -1,0 +1,177 @@
+using RimWorld;
+using Verse;
+using Verse.AI;
+using Verse.AI.Group;
+using Verse.Sound;
+
+namespace xyzf.GD5ME.BlackMechShelter;
+
+internal static class ShelterBehavior
+{
+    internal static bool Start(Pawn pawn)
+    {
+        if (GetJob(pawn) is { Leaving: false })
+            return true;
+        if (pawn is not { Spawned: true, Dead: false, Faction: not null } || pawn.GetLord() != null || pawn.AllComps.Count == 0)
+            return false;
+
+        LordJob_BlackMechShelter job = new();
+        ShelterArea area = new(pawn.Map, job);
+        if (!area.Contains(pawn.Position) && !area.FindReturnCell(pawn).IsValid)
+            return false;
+
+        LordMaker.MakeNewLord(pawn.Faction, job, pawn.Map, [pawn]);
+        CompShelterBehavior.Attach(pawn);
+        ResetOrders(pawn);
+        return IsSheltering(pawn);
+    }
+
+    internal static bool IsSheltering(Pawn pawn) => GetJob(pawn) is { Leaving: false };
+
+    internal static bool IsCombat(Pawn pawn) => GetJob(pawn) is { Leaving: false, Combat: true };
+
+    internal static bool ShouldInterruptRepair(Pawn pawn) => pawn is { Spawned: true } && GetJob(pawn) is { } job &&
+        (job.Leaving || (pawn.CurJob?.def == ShelterBehaviorDefOf.GD5ME_BlackMechShelterWalk && pawn.CurJob.locomotionUrgency == LocomotionUrgency.Jog) ||
+         (job.CanFight ? JobGiver_BlackMechShelter.FindAttackTarget(pawn) != null : JobGiver_BlackMechShelter.FindNearbyThreat(pawn) != null));
+
+    internal static bool SetCombat(Pawn pawn, bool combat)
+    {
+        if (GetJob(pawn) is not { Leaving: false } job)
+            return false;
+
+        if (job.Combat != combat)
+        {
+            job.Combat = combat;
+            ResetOrders(pawn);
+            if (!combat && pawn is { Spawned: true, Dead: false, Downed: false })
+                TryReturnByTeleport(pawn, job);
+        }
+
+        return true;
+    }
+
+    internal static bool Leave(Pawn pawn)
+    {
+        if (GetJob(pawn) is not { } job)
+            return false;
+        if (!job.Leaving)
+        {
+            job.Leaving = true;
+            ResetOrders(pawn);
+        }
+
+        return true;
+    }
+
+    internal static LordJob_BlackMechShelter GetJob(Pawn pawn) => pawn?.GetLord()?.LordJob as LordJob_BlackMechShelter;
+
+    private static void ResetOrders(Pawn pawn)
+    {
+        pawn.mindState.enemyTarget = null;
+        pawn.pather.StopDead();
+        pawn.jobs.ClearQueuedJobs();
+        if (pawn.CurJob != null)
+            pawn.jobs.EndCurrentJob(JobCondition.InterruptForced, startNewJob: false);
+        if (pawn.stances.curStance is Stance_Warmup)
+            pawn.stances.CancelBusyStanceHard();
+    }
+
+    private static void TryReturnByTeleport(Pawn pawn, LordJob_BlackMechShelter job)
+    {
+        Map map = pawn.Map;
+        ShelterArea area = new(map, job);
+        if (area.Contains(pawn.Position))
+            return;
+
+        IntVec3 landing = area.FindReturnCell(pawn, onFoot: false);
+        if (!landing.IsValid)
+            return;
+
+        SoundDefOf.Psycast_Skip_Entry?.PlayOneShot(new TargetInfo(pawn.Position, map));
+        PlayTeleportEffect(pawn.Position, map);
+        if (GD3.GDDefOf.PsycastPsychicLine is { } line)
+            FleckMaker.ConnectingLine(pawn.DrawPos, landing.ToVector3(), line, map, 1f);
+        pawn.Position = landing;
+        pawn.Notify_Teleported();
+        job.Arriving = false;
+        PlayTeleportEffect(landing, map);
+        SoundDefOf.Psycast_Skip_Exit?.PlayOneShot(new TargetInfo(landing, map));
+        CompAbilityEffect_Teleport.SendSkipUsedSignal(landing, pawn);
+    }
+
+    private static void PlayTeleportEffect(IntVec3 cell, Map map)
+    {
+        if (EffecterDefOf.Skip_Entry is not { } skip)
+            return;
+
+        Effecter effect = skip.Spawn(cell, map, 1f);
+        TargetInfo target = new(cell, map);
+        effect.Trigger(target, target);
+        effect.Cleanup();
+    }
+}
+
+public sealed class LordJob_BlackMechShelter : LordJob
+{
+    internal bool Combat;
+    internal bool Leaving;
+    internal bool Arriving = true;
+    internal IntVec3 FallbackCenter = IntVec3.Invalid;
+
+    internal bool CanFight => Combat && !Leaving && !Arriving;
+
+    public override bool AddFleeToil => false;
+    public override bool AllowStartNewGatherings => false;
+    public override bool CanAutoAddPawns => false;
+
+    public override StateGraph CreateGraph()
+    {
+        StateGraph graph = new();
+        graph.AddToil(new LordToil_BlackMechShelter());
+        return graph;
+    }
+
+    public override bool ShouldRemovePawn(Pawn pawn, PawnLostCondition reason) => reason != PawnLostCondition.Incapped;
+
+    public override void ExposeData()
+    {
+        Scribe_Values.Look(ref Combat, "combat");
+        Scribe_Values.Look(ref Leaving, "leaving");
+        Scribe_Values.Look(ref Arriving, "arriving", true);
+        Scribe_Values.Look(ref FallbackCenter, "fallbackCenter", IntVec3.Invalid);
+    }
+
+    private sealed class LordToil_BlackMechShelter : LordToil
+    {
+        public override void UpdateAllDuties()
+        {
+            foreach (Pawn pawn in lord.ownedPawns)
+                pawn.mindState.duty = new PawnDuty(ShelterBehaviorDefOf.GD5ME_BlackMechShelter);
+        }
+    }
+}
+
+// 原版读档会按种族 Def 重建组件，因此在地图初始化后恢复任务访客的运行时组件。
+public sealed class BlackMechShelterBehaviorMapComponent(Map map) : MapComponent(map)
+{
+    public override void FinalizeInit()
+    {
+        foreach (Lord lord in map.lordManager.lords)
+        {
+            if (lord.LordJob is not LordJob_BlackMechShelter)
+                continue;
+            foreach (Pawn pawn in lord.ownedPawns)
+                CompShelterBehavior.Attach(pawn);
+        }
+    }
+}
+
+[DefOf]
+public static class ShelterBehaviorDefOf
+{
+    public static DutyDef GD5ME_BlackMechShelter;
+    public static JobDef GD5ME_BlackMechShelterWalk;
+    public static JobDef GD5ME_BlackMechShelterWait;
+
+    static ShelterBehaviorDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(ShelterBehaviorDefOf));
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_ShelterAvoid>避战</GD5ME_ShelterAvoid>
+  <GD5ME_ShelterAvoidDesc>命令该单位避免战斗，并尽可能保护自己。</GD5ME_ShelterAvoidDesc>
+  <GD5ME_ShelterFight>作战</GD5ME_ShelterFight>
+  <GD5ME_ShelterFightDesc>命令该单位在遇见敌人时积极反击。</GD5ME_ShelterFightDesc>
+  <GD5ME_ShelterRepairNeedsMechanitor>需要机械师</GD5ME_ShelterRepairNeedsMechanitor>
+  <GD5ME_ShelterRepairNoSpeed>维修速度为零</GD5ME_ShelterRepairNoSpeed>
+  <GD5ME_ShelterRepairUnsafe>无法安全接受维修</GD5ME_ShelterRepairUnsafe>
+  <GD5ME_ShelterRepairNoInjury>没有可维修的伤口</GD5ME_ShelterRepairNoInjury>
+  <GD5ME_ShelterBeingRepaired>正在被{0}维修</GD5ME_ShelterBeingRepaired>
+  <GD5ME_ShelterRepairCannotReserve>暂时无法安排维修</GD5ME_ShelterRepairCannotReserve>
+  <GD5ME_ShelterArrivalUnavailable>目标机械族无法从地图边缘安全抵达，庇护任务结束。</GD5ME_ShelterArrivalUnavailable>
+  <GD5ME_ShelterMapUnavailable>原地点已无法使用，庇护任务结束。</GD5ME_ShelterMapUnavailable>
+  <GD5ME_ShelterRaidUnavailable>追兵生成失败，庇护任务结束。</GD5ME_ShelterRaidUnavailable>
+  <GD5ME_ShelterRaidPursuit>这群机械族为追杀{0}而来。</GD5ME_ShelterRaidPursuit>
+</LanguageData>

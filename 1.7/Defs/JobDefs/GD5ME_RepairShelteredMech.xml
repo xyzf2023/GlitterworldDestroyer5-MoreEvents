@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>GD5ME_RepairShelteredMech</defName>
+    <driverClass>xyzf.GD5ME.BlackMechShelter.JobDriver_RepairShelteredMech</driverClass>
+    <reportString>正在维修 TargetA。</reportString>
+  </JobDef>
+</Defs>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef>
+    <defName>GD5ME_BlackMechShelter</defName>
+    <rootSelectionWeight>0.5</rootSelectionWeight>
+    <!-- 原版以天计时，此范围对应 8 至 12 个游戏小时。 -->
+    <expireDaysRange>0.33333334~0.5</expireDaysRange>
+    <defaultChallengeRating>3</defaultChallengeRating>
+    <defaultCharity>true</defaultCharity>
+    <successHistoryEvent MayRequire="Ludeon.RimWorld.Ideology">CharityFulfilled_HospitalityRefugees</successHistoryEvent>
+    <failedOrExpiredHistoryEvent MayRequire="Ludeon.RimWorld.Ideology">CharityRefused_HospitalityRefugees</failedOrExpiredHistoryEvent>
+    <neverPossibleInSpace>true</neverPossibleInSpace>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName-&gt;庇护[visitorName]</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription-&gt;一名[visitorName]向殖民地发来了求援信号。他在一次机械巢的突袭中与同伴失散，身受重伤，还有机械族正在追捕他。他请求殖民地的庇护，帮他解决追兵，并让他在殖民地休整两天。\n\n如果同意，机械巢的追兵很快会抵达殖民地。追兵可能分成多波来袭，准备好战斗。\n\n虽然他受损很严重，但并非不可修复。如果能指派机械师进行修理，他或许也能在战斗中出一份力。</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <questContentRules>
+      <rulesStrings>
+        <li>successLetterLabel-&gt;[visitorName]安全撤离</li>
+        <li>successLetterText-&gt;[visitorName]已安全地离开殖民地。黑衣机械巢对殖民地致以崇高的敬意。</li>
+      </rulesStrings>
+    </questContentRules>
+    <root Class="xyzf.GD5ME.BlackMechShelter.QuestNode_Root_BlackMechShelter" />
+  </QuestScriptDef>
+</Defs>

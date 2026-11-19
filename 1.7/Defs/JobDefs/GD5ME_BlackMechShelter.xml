@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>GD5ME_BlackMechShelterWalk</defName>
+    <driverClass>xyzf.GD5ME.BlackMechShelter.JobDriver_BlackMechShelterWalk</driverClass>
+    <reportString>移动中。</reportString>
+    <neverFleeFromEnemies>true</neverFleeFromEnemies>
+  </JobDef>
+  <JobDef>
+    <defName>GD5ME_BlackMechShelterWait</defName>
+    <driverClass>xyzf.GD5ME.BlackMechShelter.JobDriver_BlackMechShelterWait</driverClass>
+    <reportString>等待中。</reportString>
+    <neverFleeFromEnemies>true</neverFleeFromEnemies>
+    <isIdle>true</isIdle>
+  </JobDef>
+</Defs>
