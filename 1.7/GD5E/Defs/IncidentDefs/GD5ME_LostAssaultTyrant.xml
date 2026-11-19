@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>GD5ME_LostAssaultTyrant</defName>
+    <label>迷路的强袭暴君</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <canOccurOnAllPlanetLayers>true</canOccurOnAllPlanetLayers>
+    <workerClass>xyzf.GD5ME.LostAssaultTyrant.IncidentWorker_LostAssaultTyrant</workerClass>
+    <letterLabel>地下威胁</letterLabel>
+    <letterText>一个地下的物体正在快速接近殖民地，看起来它的目标是殖民地最富丽堂皇的房间！它要摧毁这里吗？！</letterText>
+    <letterDef>ThreatBig</letterDef>
+    <baseChance>0.15</baseChance>
+    <modExtensions>
+      <li Class="xyzf.GD5ME.LostAssaultTyrant.LostAssaultTyrantLetterSettings">
+        <approachLetterLabel>强袭暴君？！</approachLetterLabel>
+        <approachLetterText>从土石与机械的摩擦声来看，这是一只处于&lt;b&gt;鏖战状态&lt;/b&gt;的强袭暴君！它为什么要来这里？！\n\n它要出来了！！</approachLetterText>
+        <departureLetterLabel>…误会？</departureLetterLabel>
+        <departureLetterText>这只强袭暴君看起来很困惑…？它对并没有对殖民地发起进攻，而是回到地下并离开了这里，动作间似乎还带着一丝尴尬。或许它只是迷路了…？\n\n不过不管怎么样，这次危机算是解除了。</departureLetterText>
+      </li>
+    </modExtensions>
+  </IncidentDef>
+</Defs>

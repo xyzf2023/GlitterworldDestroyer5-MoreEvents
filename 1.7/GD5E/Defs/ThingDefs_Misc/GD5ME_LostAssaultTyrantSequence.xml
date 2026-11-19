@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="EtherealThingBase">
+    <defName>GD5ME_LostAssaultTyrantSequence</defName>
+    <label>迷路的强袭暴君</label>
+    <thingClass>xyzf.GD5ME.LostAssaultTyrant.LostAssaultTyrantSequence</thingClass>
+    <tickerType>Normal</tickerType>
+    <drawerType>RealtimeOnly</drawerType>
+    <drawOffscreen>true</drawOffscreen>
+    <seeThroughFog>true</seeThroughFog>
+    <selectable>false</selectable>
+    <destroyable>true</destroyable>
+    <saveCompressible>false</saveCompressible>
+  </ThingDef>
+</Defs>
