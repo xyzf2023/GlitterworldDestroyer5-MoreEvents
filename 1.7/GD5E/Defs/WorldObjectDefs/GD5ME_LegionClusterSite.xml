@@ -3,11 +3,6 @@
   <WorldObjectDef ParentName="Site" MayRequire="Ludeon.RimWorld.Royalty">
     <defName>GD5ME_LegionClusterSite</defName>
     <label>机械集群</label>
-    <worldObjectClass>xyzf.GD5ME.PassingLegion.LegionClusterSite</worldObjectClass>
+    <worldObjectClass>xyzf.GD5ME.MechClusterQuests.MechClusterQuestSite</worldObjectClass>
   </WorldObjectDef>
-  <GenStepDef MayRequire="Ludeon.RimWorld.Royalty">
-    <defName>GD5ME_LegionClusters</defName>
-    <order>490</order>
-    <genStep Class="xyzf.GD5ME.PassingLegion.GenStep_LegionClusters"/>
-  </GenStepDef>
 </Defs>

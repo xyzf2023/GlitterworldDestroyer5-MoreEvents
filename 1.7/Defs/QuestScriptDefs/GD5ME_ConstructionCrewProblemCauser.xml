@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>GD5ME_ConstructionCrewProblemCauser</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <autoAccept>true</autoAccept>
+    <questAvailableLetterDef>NewQuest_ThreatBig</questAvailableLetterDef>
+    <questNameRules>
+      <rulesStrings><li>questName->机械集群与[deviceLabel]</li></rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings><li>questDescription->一个机械集群已经部署在[map_definite]不远处，它似乎由几天前路过殖民地的机械族建设队建成。\n\n集群中部署了一台[deviceLabel]，它会持续影响殖民地，直到你主动离开影响范围，或派遣一个远行队摧毁它。</li></rulesStrings>
+    </questDescriptionRules>
+    <root Class="xyzf.GD5ME.ConstructionCrew.QuestNode_ConstructionCrewProblemCauser"/>
+  </QuestScriptDef>
+</Defs>

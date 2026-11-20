@@ -6,15 +6,15 @@ using Verse;
 using Verse.AI;
 using Verse.AI.Group;
 
-namespace xyzf.GD5ME.PassingLegion;
+namespace xyzf.GD5ME.MechClusterQuests;
 
-public sealed class GenStep_LegionClusters : GenStep
+public sealed class GenStep_MechClusterQuest : GenStep
 {
     public override int SeedPart => 193720451;
 
     public override void Generate(Map map, GenStepParams parms)
     {
-        var site = (LegionClusterSite)map.Parent;
+        var site = (MechClusterQuestSite)map.Parent;
         if (site.EffectSource == null)
             return;
         var spawned = new List<Thing>();
@@ -25,7 +25,7 @@ public sealed class GenStep_LegionClusters : GenStep
         catch (Exception ex)
         {
             // 地形或第三方蓝图异常时撤销本次布置；下次进入地点仍可生成，目标进度保持不变。
-            Log.Error($"[GD5ME] 无法在 {site.Tile} 布置守御军团集群：{ex}");
+            Log.Error($"[GD5ME] 无法在 {site.Tile} 布置任务集群：{ex}");
             site.ForgetGeneratedGroup();
             foreach (Thing thing in spawned)
                 if (thing.Spawned)
@@ -33,17 +33,17 @@ public sealed class GenStep_LegionClusters : GenStep
         }
     }
 
-    private static void Generate(Map map, LegionClusterSite site, List<Thing> spawned)
+    private static void Generate(Map map, MechClusterQuestSite site, List<Thing> spawned)
     {
         var merged = new MechClusterSketch(new Sketch(), new List<MechClusterSketch.Mech>(), !site.Awake);
-        var locations = new List<(LegionClusterObjective objective, IntVec3 cell, CellRect bounds)>();
+        var locations = new List<(MechClusterQuestObjective objective, IntVec3 cell, CellRect bounds)>();
         var footprints = new List<CellRect>(MapGenerator.UsedRects);
         int previousFootprints = footprints.Count;
         bool needsActivator = site.NeedsActivator;
         ThingDef deviceDef = site.EffectSource.def;
-        var ground = new LegionClusterGround(map);
+        var ground = new MechClusterQuestGround(map);
 
-        foreach (LegionClusterObjective objective in site.Clusters)
+        foreach (MechClusterQuestObjective objective in site.Clusters)
         {
             if (objective.destroyed)
                 continue;
@@ -127,7 +127,7 @@ public sealed class GenStep_LegionClusters : GenStep
     {
         // 本体前缀按当前倍率乘回已结算的点数，即使玩家途中改了设置也不会二次缩放。
         MechClusterSketch Generate(float budget) => MechClusterGenerator.GenerateClusterSketch(
-            budget / PassingLegionAftermath.ClusterRate, map, startDormant: true, forceNoConditionCauser: true);
+            budget / ClusterAftermathUtility.ClusterRate, map, startDormant: true, forceNoConditionCauser: true);
         MechClusterSketch sketch = Generate(points);
         if (!needsGuard || !sketch.pawns.NullOrEmpty())
             return sketch;

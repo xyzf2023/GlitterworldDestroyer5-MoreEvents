@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorldObjectDef ParentName="Site" MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>GD5ME_ConstructionCrewClusterSite</defName>
+    <label>机械集群</label>
+    <worldObjectClass>xyzf.GD5ME.MechClusterQuests.MechClusterQuestSite</worldObjectClass>
+  </WorldObjectDef>
+</Defs>

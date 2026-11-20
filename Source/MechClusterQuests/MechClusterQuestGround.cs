@@ -5,15 +5,15 @@ using RimWorld;
 using Verse;
 using Verse.AI;
 
-namespace xyzf.GD5ME.PassingLegion;
+namespace xyzf.GD5ME.MechClusterQuests;
 
-internal sealed class LegionClusterGround
+internal sealed class MechClusterQuestGround
 {
     private const int ProtectedCell = 1000000;
     private readonly Map map;
     private readonly long[,] terrainCosts;
 
-    internal LegionClusterGround(Map map)
+    internal MechClusterQuestGround(Map map)
     {
         this.map = map;
         terrainCosts = new long[map.Size.x + 1, map.Size.z + 1];

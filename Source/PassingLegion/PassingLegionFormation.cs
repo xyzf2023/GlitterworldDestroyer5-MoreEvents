@@ -1,14 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Verse;
-using Verse.AI;
+using static xyzf.GD5ME.PassingGroups.PassingGroupFormation;
 
 namespace xyzf.GD5ME.PassingLegion;
 
 internal static class PassingLegionFormation
 {
     internal const int EscortCount = 5;
-    private const int InwardDistance = 6;
     internal const int FallbackRadius = 7;
 
     // 主将贴图宽六格，护卫在入场时分布于其外圈。
@@ -16,21 +15,6 @@ internal static class PassingLegionFormation
     [
         new(0, 0, 5), new(5, 0, 2), new(3, 0, -4), new(-3, 0, -4), new(-5, 0, 2)
     ];
-
-    internal static bool CanEnter(Map map, IntVec3 center)
-    {
-        if (!IsSpawnCell(map, center))
-            return false;
-        int count = 0;
-        foreach (IntVec3 cell in GenRadial.RadialCellsAround(center, FallbackRadius, useCenter: false))
-        {
-            if (!IsSpawnCell(map, cell) || !CanReach(map, center, cell))
-                continue;
-            if (++count == EscortCount)
-                return true;
-        }
-        return false;
-    }
 
     internal static void FindSpawnSlots(Map map, IntVec3 center, IntVec3[] slots)
     {
@@ -84,33 +68,4 @@ internal static class PassingLegionFormation
             alternatives.RemoveAt(nearestIndex);
         }
     }
-
-    internal static IntVec3 InwardWaypoint(Map map, IntVec3 edge)
-    {
-        CellRect bounds = CellRect.WholeMap(map);
-        int insetX = Math.Min(InwardDistance, (bounds.maxX - bounds.minX) / 2);
-        int insetZ = Math.Min(InwardDistance, (bounds.maxZ - bounds.minZ) / 2);
-        IntVec3 preferred = new(
-            Math.Clamp(edge.x, bounds.minX + insetX, bounds.maxX - insetX),
-            edge.y,
-            Math.Clamp(edge.z, bounds.minZ + insetZ, bounds.maxZ - insetZ));
-
-        foreach (IntVec3 cell in GenRadial.RadialCellsAround(preferred, InwardDistance, useCenter: true))
-        {
-            if (IsStandable(map, cell) && !cell.OnEdge(map) && CanReach(map, edge, cell))
-                return cell;
-        }
-
-        return edge;
-    }
-
-    internal static bool IsSpawnCell(Map map, IntVec3 cell) =>
-        IsStandable(map, cell) && !cell.Fogged(map) && cell.GetFirstPawn(map) == null &&
-        (!cell.OnEdge(map) || map.TileInfo.AllowRoofedEdgeWalkIn || !map.roofGrid.Roofed(cell));
-
-    private static bool IsStandable(Map map, IntVec3 cell) =>
-        cell.InBounds(map) && cell.Standable(map) && !cell.GetTerrain(map).dangerous;
-
-    private static bool CanReach(Map map, IntVec3 from, IntVec3 to) =>
-        map.reachability.CanReach(from, to, PathEndMode.OnCell, TraverseMode.ByPawn, Danger.Deadly);
 }

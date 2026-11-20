@@ -6,12 +6,12 @@ using Verse;
 using Verse.AI;
 using Verse.AI.Group;
 
-namespace xyzf.GD5ME.PassingLegion;
+namespace xyzf.GD5ME.PassingGroups;
 
-internal static class PassingLegionTravel
+internal static class PassingGroupTravel
 {
-    internal static LordJob_PassingLegion GetTransit(Pawn pawn) =>
-        pawn.GetLord()?.LordJob is LordJob_PassingLegion { IsTransiting: true } job ? job : null;
+    internal static LordJob_PassingGroup GetTransit(Pawn pawn) =>
+        pawn.GetLord()?.LordJob is LordJob_PassingGroup { IsTransiting: true } job ? job : null;
 
     internal static bool IsTravelEnemy(Pawn pawn, Thing target) =>
         target is Pawn { Spawned: true, Dead: false } enemy && enemy.Map == pawn.Map &&
@@ -31,11 +31,11 @@ internal static class PassingLegionTravel
     }
 
     private static MethodInfo Callback(string name) =>
-        typeof(PassingLegionTravel).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic);
+        typeof(PassingGroupTravel).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic);
 
     private static void AfterConstantThinkCheck(Pawn pawn, ref bool __result)
     {
-        // 常驻树优先于 Lord 职责，盾蟹在这里领取拆建和闲逛等工作。
+        // 常驻决策树优先于 Lord 职责，过境期间暂停其中的拆建或闲逛等工作。
         if (__result && pawn.Spawned && GetTransit(pawn) != null)
             __result = false;
     }
@@ -47,7 +47,8 @@ internal static class PassingLegionTravel
 
         // 丢弃撞上建筑的旧路径，重新寻路后再判断指定出口是否可达。
         ___pawn.pather.StopDead();
-        if (___pawn.jobs.curDriver is JobDriver_PassingLegionWalk walk && transit.TryGetWaypoint(___pawn, out _))
+        if (___pawn.jobs.curDriver is JobDriver_PassingGroupWalk walk &&
+            (transit.TryGetWaypoint(___pawn, out _) || transit.MaxExitPathFailures > 1))
             walk.Notify_PatherFailed();
         else
             ___pawn.jobs.EndCurrentJob(JobCondition.Incompletable, startNewJob: false);
@@ -67,14 +68,14 @@ internal static class PassingLegionTravel
     private static bool BeforeWaitAutoAttack(JobDriver_Wait __instance) => GetTransit(__instance.pawn) == null;
 }
 
-public sealed class JobGiver_PassingLegionTravel : JobGiver_AIDefendSelf
+public sealed class JobGiver_PassingGroupTravel : JobGiver_AIDefendSelf
 {
     protected override bool ShouldLoseTarget(Pawn pawn) =>
-        !PassingLegionTravel.IsTravelEnemy(pawn, pawn.mindState.enemyTarget) || base.ShouldLoseTarget(pawn);
+        !PassingGroupTravel.IsTravelEnemy(pawn, pawn.mindState.enemyTarget) || base.ShouldLoseTarget(pawn);
 
     protected override Job TryGiveJob(Pawn pawn)
     {
-        LordJob_PassingLegion transit = PassingLegionTravel.GetTransit(pawn);
+        LordJob_PassingGroup transit = PassingGroupTravel.GetTransit(pawn);
         if (transit == null || pawn.Downed)
             return null;
 
@@ -95,21 +96,23 @@ public sealed class JobGiver_PassingLegionTravel : JobGiver_AIDefendSelf
         }
 
         pawn.mindState.enemyTarget = null;
-        Job walk = JobMaker.MakeJob(PassingLegionTravelDefOf.GD5ME_PassingLegionWalk, transit.ExitCell);
+        Job walk = JobMaker.MakeJob(PassingGroupTravelDefOf.GD5ME_PassingGroupWalk, transit.ExitCell);
         walk.locomotionUrgency = LocomotionUrgency.Walk;
         return walk;
     }
 }
 
-public sealed class JobDriver_PassingLegionWalk : JobDriver
+public sealed class JobDriver_PassingGroupWalk : JobDriver
 {
     private const int WaypointBlockedTicks = 180;
+    private IntVec3 lastExitFailureCell = IntVec3.Invalid;
+    private int exitPathFailures;
 
     public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
     public override void Notify_PatherFailed()
     {
-        if (PassingLegionTravel.GetTransit(pawn) is not { CanMarch: true } transit)
+        if (PassingGroupTravel.GetTransit(pawn) is not { CanMarch: true } transit)
             return;
         if (!transit.CanReachExit(pawn))
         {
@@ -118,14 +121,21 @@ public sealed class JobDriver_PassingLegionWalk : JobDriver
         }
 
         if (transit.TryGetWaypoint(pawn, out IntVec3 waypoint))
+        {
             transit.AdvanceWaypoint(pawn, waypoint);
-        else
+            return;
+        }
+
+        if (lastExitFailureCell != pawn.Position)
+            exitPathFailures = 0;
+        lastExitFailureCell = pawn.Position;
+        if (++exitPathFailures >= transit.MaxExitPathFailures)
             transit.NotifyPathBlocked();
     }
 
     public override void Notify_PatherArrived()
     {
-        if (PassingLegionTravel.GetTransit(pawn) is not { CanMarch: true } transit)
+        if (PassingGroupTravel.GetTransit(pawn) is not { CanMarch: true } transit)
             return;
         if (transit.TryGetWaypoint(pawn, out IntVec3 waypoint))
         {
@@ -143,7 +153,7 @@ public sealed class JobDriver_PassingLegionWalk : JobDriver
         walk.initAction = UpdateDestination;
         walk.AddPreTickIntervalAction(delta =>
         {
-            if (pawn.IsHashIntervalTick(120, delta) && PassingLegionTravel.GetTransit(pawn) is { CanMarch: true })
+            if (pawn.IsHashIntervalTick(120, delta) && PassingGroupTravel.GetTransit(pawn) is { CanMarch: true })
                 pawn.jobs.CheckForJobOverride();
         });
         walk.tickIntervalAction = delta =>
@@ -157,7 +167,7 @@ public sealed class JobDriver_PassingLegionWalk : JobDriver
 
     private void UpdateDestination()
     {
-        if (PassingLegionTravel.GetTransit(pawn) is not { CanMarch: true } transit || pawn.Downed)
+        if (PassingGroupTravel.GetTransit(pawn) is not { CanMarch: true } transit || pawn.Downed)
             return;
         if (!transit.CanReachExit(pawn))
         {
@@ -191,13 +201,11 @@ public sealed class JobDriver_PassingLegionWalk : JobDriver
 }
 
 [DefOf]
-public static class PassingLegionTravelDefOf
+public static class PassingGroupTravelDefOf
 {
-    [MayRequire("qiuci.GD5.Expansion")]
-    public static DutyDef GD5ME_PassingLegionTransit;
+    public static DutyDef GD5ME_PassingGroupTransit;
 
-    [MayRequire("qiuci.GD5.Expansion")]
-    public static JobDef GD5ME_PassingLegionWalk;
+    public static JobDef GD5ME_PassingGroupWalk;
 
-    static PassingLegionTravelDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(PassingLegionTravelDefOf));
+    static PassingGroupTravelDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(PassingGroupTravelDefOf));
 }

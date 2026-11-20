@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <GenStepDef MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>GD5ME_MechClusterQuest</defName>
+    <order>490</order>
+    <genStep Class="xyzf.GD5ME.MechClusterQuests.GenStep_MechClusterQuest"/>
+  </GenStepDef>
+</Defs>

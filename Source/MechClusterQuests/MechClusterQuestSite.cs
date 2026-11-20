@@ -5,31 +5,31 @@ using RimWorld.Planet;
 using Verse;
 using Verse.AI.Group;
 
-namespace xyzf.GD5ME.PassingLegion;
+namespace xyzf.GD5ME.MechClusterQuests;
 
-public sealed class LegionClusterSite : Site
+public sealed class MechClusterQuestSite : Site
 {
     private MapParent origin;
-    private List<LegionClusterObjective> clusters = new();
+    private List<MechClusterQuestObjective> clusters = new();
     private Lord defenders;
     private Building activator;
     private bool awake;
     private bool activatorDestroyed;
 
     internal MapParent Origin => origin;
-    internal List<LegionClusterObjective> Clusters => clusters;
+    internal List<MechClusterQuestObjective> Clusters => clusters;
     internal Thing EffectSource => parts[0].conditionCauser;
     internal bool Awake => awake;
     internal bool NeedsActivator => !activatorDestroyed;
-    internal string WakeSignal => "GD5ME.LegionClusterWake." + ID;
+    internal string WakeSignal => "GD5ME.MechClusterQuestWake." + ID;
 
     internal void Initialize(MapParent settlement, int total)
     {
         origin = settlement;
         while (total > 0)
         {
-            int points = System.Math.Min(PassingLegionAftermath.PointsPerCluster, total);
-            clusters.Add(new LegionClusterObjective { points = points });
+            int points = System.Math.Min(ClusterAftermathUtility.PointsPerCluster, total);
+            clusters.Add(new MechClusterQuestObjective { points = points });
             total -= points;
         }
     }
@@ -42,7 +42,7 @@ public sealed class LegionClusterSite : Site
             foreach (GenStepWithParams step in base.ExtraGenStepDefs)
                 if (step.def.genStep is not GenStep_ConditionCauser)
                     yield return step;
-            yield return new GenStepWithParams(DefDatabase<GenStepDef>.GetNamed("GD5ME_LegionClusters"),
+            yield return new GenStepWithParams(DefDatabase<GenStepDef>.GetNamed("GD5ME_MechClusterQuest"),
                 new GenStepParams { sitePart = parts[0] });
         }
     }
@@ -71,7 +71,7 @@ public sealed class LegionClusterSite : Site
 
     internal void DeviceDestroyed(Building device)
     {
-        LegionClusterObjective objective = clusters.Find(c => c.device == device);
+        MechClusterQuestObjective objective = clusters.Find(c => c.device == device);
         if (objective == null || objective.destroyed)
             return;
         objective.destroyed = true;
@@ -83,7 +83,7 @@ public sealed class LegionClusterSite : Site
 
     internal void ForgetGeneratedGroup()
     {
-        foreach (LegionClusterObjective cluster in clusters)
+        foreach (MechClusterQuestObjective cluster in clusters)
             cluster.device = null;
         defenders = null;
         activator = null;
@@ -143,7 +143,7 @@ public sealed class LegionClusterSite : Site
             awake = true;
         if (activator != null)
             activatorDestroyed = activator.Destroyed;
-        foreach (LegionClusterObjective cluster in clusters)
+        foreach (MechClusterQuestObjective cluster in clusters)
         {
             if (cluster.device is { Destroyed: false } device)
                 cluster.hitPoints = device.HitPoints;
@@ -169,27 +169,27 @@ public sealed class LegionClusterSite : Site
         Scribe_Values.Look(ref awake, "legionAwake");
         Scribe_Values.Look(ref activatorDestroyed, "legionActivatorDestroyed");
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
-            foreach (LegionClusterObjective cluster in clusters)
+            foreach (MechClusterQuestObjective cluster in clusters)
                 if (cluster.device != null)
                     cluster.Bind(this, cluster.device);
     }
 }
 
-public sealed class LegionClusterObjective : IExposable
+public sealed class MechClusterQuestObjective : IExposable
 {
     internal int points;
     internal int hitPoints = -1;
     internal bool destroyed;
     internal Building device;
 
-    internal void Bind(LegionClusterSite site, Building building)
+    internal void Bind(MechClusterQuestSite site, Building building)
     {
         device = building;
         var original = building.TryGetComp<CompCauseGameCondition>();
-        if (original is LegionDeviceEffect)
+        if (original is MechClusterQuestDeviceEffect)
             return;
         // 仅替换这台实体设备的效果组件。世界地点持有唯一的原版效果源及其随机参数。
-        var shared = new LegionDeviceEffect { parent = building, site = site };
+        var shared = new MechClusterQuestDeviceEffect { parent = building, site = site };
         shared.Initialize(original.props);
         building.AllComps.Remove(original);
         building.AllComps.Add(shared);
@@ -206,9 +206,9 @@ public sealed class LegionClusterObjective : IExposable
     }
 }
 
-internal sealed class LegionDeviceEffect : CompCauseGameCondition
+internal sealed class MechClusterQuestDeviceEffect : CompCauseGameCondition
 {
-    internal LegionClusterSite site;
+    internal MechClusterQuestSite site;
     public override bool Active => false;
     public override void CompTick() { }
 
