@@ -9,6 +9,10 @@ public sealed class IncidentWorker_PassingLegion : IncidentWorker_PassingGroup<L
 {
     internal const string IncidentDefName = "GD5ME_PassingLegion";
     internal const string CommanderKindName = "Mech_march";
+    private const int AdvancedComponents = 15;
+    private const int Gold = 100;
+    private const int Plasteel = 150;
+
     protected override float RequiredWealth => 1000000f;
 
     private static bool GetKinds(out PawnKindDef commander, out PawnKindDef escort)
@@ -32,5 +36,29 @@ public sealed class IncidentWorker_PassingLegion : IncidentWorker_PassingGroup<L
         for (int i = 0; i < escortCells.Length; i++)
             kinds.Add(escort);
         return SpawnGroup(parms, map, hive, kinds, entry, exit, escortCells, new LordJob_PassingLegion(exit));
+    }
+
+    protected override string PreparePawn(Pawn pawn, int index)
+    {
+        ThingOwner inventory = pawn.inventory?.innerContainer;
+        if (inventory != null && (index == 0 ? TryLoadCommander(pawn, inventory) : TryLoadEscort(pawn, inventory)))
+            return null;
+
+        return $"未能按负重给{pawn.LabelShort}装入物资。";
+    }
+
+    private static bool TryLoadCommander(Pawn pawn, ThingOwner inventory) =>
+        PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.ComponentSpacer, AdvancedComponents)
+        && PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.Gold, Gold)
+        && PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.Plasteel, Plasteel)
+        && MassUtility.GearAndInventoryMass(pawn) <= MassUtility.Capacity(pawn);
+
+    private static bool TryLoadEscort(Pawn pawn, ThingOwner inventory)
+    {
+        double capacity = MassUtility.Capacity(pawn);
+        int steelCount = PassingGroupSupplies.CountThatFits(ThingDefOf.Steel,
+            capacity - MassUtility.GearAndInventoryMass(pawn));
+        return steelCount > 0 && PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.Steel, steelCount)
+            && MassUtility.GearAndInventoryMass(pawn) <= capacity;
     }
 }

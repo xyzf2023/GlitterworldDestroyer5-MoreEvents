@@ -12,7 +12,7 @@
     <baseChance>0.15</baseChance>
     <minRefireDays>45</minRefireDays>
     <letterLabel>路过的守御军团</letterLabel>
-    <letterText>一只守御军团正带着它的盾蟹穿越殖民地所在区域。它们似乎正在执行集群建设任务，因此对殖民地没什么兴趣。它们对殖民地暂时没有敌意——不过是在未受攻击的情况下\n\n注意不要让炮塔或别的什么误伤到它们，它们很快就会离开。</letterText>
+    <letterText>一只携带了大量高级物资的守御军团正带着它的盾蟹穿越殖民地所在区域。它们似乎正在执行集群建设任务，因此对殖民地没什么兴趣。它们对殖民地暂时没有敌意——不过是在未受攻击的情况下。如果不想与它们发生冲突，务必注意不要让炮塔或别的什么误伤它们。</letterText>
     <letterDef>ThreatSmall</letterDef>
   </IncidentDef>
 </Defs>

@@ -1,9 +1,9 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using xyzf.GD5ME.PassingGroups;
 
 namespace xyzf.GD5ME.ConstructionCrew;
 
@@ -102,42 +102,22 @@ internal static class ConstructionCrewRoster
         float currentMass = MassUtility.GearAndInventoryMass(pawn);
         float componentMass = ThingDefOf.ComponentIndustrial.GetStatValueAbstract(StatDefOf.Mass);
         float plasteelMass = ThingDefOf.Plasteel.GetStatValueAbstract(StatDefOf.Mass);
-        float steelMass = ThingDefOf.Steel.GetStatValueAbstract(StatDefOf.Mass);
-        if (!(capacity > 0f && componentMass > 0f && plasteelMass > 0f && steelMass > 0f))
+        if (!(capacity > 0f && componentMass > 0f && plasteelMass > 0f))
             return false;
 
         double spaceForSteel = capacity * TargetLoadFraction - currentMass
             - ComponentsPerWorker * (double)componentMass - PlasteelPerWorker * (double)plasteelMass;
-        double steelCount = Math.Floor(spaceForSteel / steelMass);
-        if (!(steelCount >= 1 && steelCount <= int.MaxValue))
+        int steelCount = PassingGroupSupplies.CountThatFits(ThingDefOf.Steel, spaceForSteel);
+        if (steelCount == 0)
             return false;
 
         // 调用方只给待入场的工程单位装货，发生失败时整队撤回。
-        if (!TryAddStacks(inventory, ThingDefOf.ComponentIndustrial, ComponentsPerWorker)
-            || !TryAddStacks(inventory, ThingDefOf.Plasteel, PlasteelPerWorker)
-            || !TryAddStacks(inventory, ThingDefOf.Steel, (int)steelCount))
+        if (!PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.ComponentIndustrial, ComponentsPerWorker)
+            || !PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.Plasteel, PlasteelPerWorker)
+            || !PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.Steel, steelCount))
             return false;
 
         float loadedMass = MassUtility.GearAndInventoryMass(pawn);
         return loadedMass >= capacity * MinimumLoadFraction && loadedMass <= capacity;
-    }
-
-    private static bool TryAddStacks(ThingOwner inventory, ThingDef def, int count)
-    {
-        if (def.stackLimit < 1)
-            return false;
-
-        while (count > 0)
-        {
-            Thing stack = ThingMaker.MakeThing(def);
-            stack.stackCount = Math.Min(def.stackLimit, count);
-            count -= stack.stackCount;
-            if (!inventory.TryAdd(stack))
-            {
-                stack.Destroy();
-                return false;
-            }
-        }
-        return true;
     }
 }
