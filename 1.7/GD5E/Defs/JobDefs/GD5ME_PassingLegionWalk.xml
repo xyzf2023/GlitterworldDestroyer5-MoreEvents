@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>GD5ME_PassingLegionWalk</defName>
+    <driverClass>xyzf.GD5ME.PassingLegion.JobDriver_PassingLegionWalk</driverClass>
+    <reportString>正在穿越殖民地</reportString>
+    <neverFleeFromEnemies>true</neverFleeFromEnemies>
+  </JobDef>
+</Defs>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef MayRequire="Ludeon.RimWorld.Royalty">
+    <defName>GD5ME_PassingLegionProblemCauser</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <autoAccept>true</autoAccept>
+    <questAvailableLetterDef>NewQuest_ThreatBig</questAvailableLetterDef>
+    <questNameRules>
+      <rulesStrings><li>questName->机械集群与[deviceLabel]</li></rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings><li>questDescription->一个机械集群已经部署在[map_definite]不远处，它似乎由几天前路过殖民地的守御军团建成。\n\n集群中部署了[deviceLabel]，它会持续影响殖民地，直到你主动离开影响范围，或派遣一个远行队摧毁它。\n\n注意：这个集群中的守军规模似乎比常规集群更大。</li></rulesStrings>
+    </questDescriptionRules>
+    <root Class="xyzf.GD5ME.PassingLegion.QuestNode_LegionProblemCauser"/>
+  </QuestScriptDef>
+</Defs>

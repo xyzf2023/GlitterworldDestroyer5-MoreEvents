@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <DutyDef>
+    <defName>GD5ME_PassingLegionTransit</defName>
+    <thinkNode Class="xyzf.GD5ME.PassingLegion.JobGiver_PassingLegionTravel">
+      <targetAcquireRadius>35</targetAcquireRadius>
+      <targetKeepRadius>40</targetKeepRadius>
+    </thinkNode>
+  </DutyDef>
+</Defs>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>GD5ME_PassingLegion</defName>
+    <label>路过的守御军团</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <canOccurOnAllPlanetLayers>true</canOccurOnAllPlanetLayers>
+    <workerClass>xyzf.GD5ME.PassingLegion.IncidentWorker_PassingLegion</workerClass>
+    <baseChance>0.15</baseChance>
+    <minRefireDays>45</minRefireDays>
+    <letterLabel>路过的守御军团</letterLabel>
+    <letterText>一只守御军团正带着它的盾蟹穿越殖民地所在区域。它们似乎正在执行集群建设任务，因此对殖民地没什么兴趣。它们对殖民地暂时没有敌意——不过是在未受攻击的情况下\n\n注意不要让炮塔或别的什么误伤到它们，它们很快就会离开。</letterText>
+    <letterDef>ThreatSmall</letterDef>
+  </IncidentDef>
+</Defs>
