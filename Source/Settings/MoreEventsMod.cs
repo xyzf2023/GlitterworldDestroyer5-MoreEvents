@@ -13,6 +13,9 @@ public sealed class MoreEventsMod : Mod
     internal static bool EnableHostileMechRefits => HostileMechRefitsAvailable && settings?.enableHostileMechRefits == true;
     public static bool UseCuteTyrantEmote => settings != null && settings.useCuteTyrantEmote;
     public static bool EnableHostileTyrantArmor => settings?.enableHostileTyrantArmor ?? true;
+    internal static bool EnableHostileMarchRampart => settings?.enableHostileMarchRampart ?? true;
+    internal static bool EnableHostileCentipedeCharger => settings?.enableHostileCentipedeCharger ?? true;
+    internal static bool EnableHostileCentipedeAntenna => settings?.enableHostileCentipedeAntenna ?? true;
 
     public MoreEventsMod(ModContentPack content) : base(content)
     {
@@ -71,12 +74,19 @@ public sealed class MoreEventsSettings : ModSettings
     public bool useCuteTyrantEmote;
     public bool enableHostileMechRefits = true;
     public bool enableHostileTyrantArmor = true;
+    public bool enableHostileMarchRampart = true;
+    public bool enableHostileCentipedeCharger = true;
+    public bool enableHostileCentipedeAntenna = true;
 
     public override void ExposeData()
     {
         base.ExposeData();
         Scribe_Values.Look(ref useCuteTyrantEmote, "useCuteTyrantEmote", false);
         Scribe_Values.Look(ref enableHostileMechRefits, "enableHostileMechRefits", true);
-        Scribe_Values.Look(ref enableHostileTyrantArmor, "enableHostileTyrantArmor", true);
+        // 专属改件只在配置文件中设置，保留默认值以便直接编辑。
+        Scribe_Values.Look(ref enableHostileTyrantArmor, nameof(enableHostileTyrantArmor), true, forceSave: true);
+        Scribe_Values.Look(ref enableHostileMarchRampart, nameof(enableHostileMarchRampart), true, forceSave: true);
+        Scribe_Values.Look(ref enableHostileCentipedeCharger, nameof(enableHostileCentipedeCharger), true, forceSave: true);
+        Scribe_Values.Look(ref enableHostileCentipedeAntenna, nameof(enableHostileCentipedeAntenna), true, forceSave: true);
     }
 }

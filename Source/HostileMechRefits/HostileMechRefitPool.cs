@@ -10,8 +10,16 @@ internal static class HostileMechRefitPool
 {
     private const string ExpansionPackageId = "qiuci.GD5.Expansion";
     private const string ArrayDefName = "QCWF_MultispectralDetectionArray";
-    private const string TyrantArmorDefName = "QCWF_TheDemonOfSlaughter";
-    private const string TyrantRaceDefName = "Mech_tyrant";
+
+    private sealed record FixedRefitRule(string DefName, string RaceDefName, Func<bool> IsEnabled);
+
+    private static readonly FixedRefitRule[] FixedRefits =
+    [
+        new("QCWF_TheDemonOfSlaughter", "Mech_tyrant", () => MoreEventsMod.EnableHostileTyrantArmor),
+        new("QCWF_MarchRampart", "Mech_march", () => MoreEventsMod.EnableHostileMarchRampart),
+        new("QCWF_ElectricCharger", "Mech_CataphractCentipede", () => MoreEventsMod.EnableHostileCentipedeCharger),
+        new("QCWF_ClusterCentipede", "Mech_CataphractCentipede", () => MoreEventsMod.EnableHostileCentipedeAntenna)
+    ];
 
     private static readonly HashSet<string> ExcludedDefNames = new(StringComparer.Ordinal)
     {
@@ -37,23 +45,26 @@ internal static class HostileMechRefitPool
     internal static bool Apply(Pawn pawn, bool allowArray)
     {
         List<Refit> refits = loadedRefits ??= ReadRefits();
-        if (pawn.def.defName == TyrantRaceDefName && MoreEventsMod.EnableHostileTyrantArmor)
+        foreach (FixedRefitRule rule in FixedRefits)
         {
+            if (pawn.def.defName != rule.RaceDefName || !rule.IsEnabled())
+                continue;
+
             foreach (Refit refit in refits)
             {
-                if (refit.IsTyrantArmor && refit.TryInstall(pawn))
+                if (refit.FixedRule == rule && refit.TryInstall(pawn))
                 {
                     break;
                 }
             }
         }
 
-        // 具有相同安装效果的物品共用一个抽取名额，已有的改件也不再进入候选。
+        // 专属改件关闭后也不参与随机抽取；同一安装效果只占一个候选名额。
         List<Refit> candidates = new();
         HashSet<HediffDef> effects = new();
         foreach (Refit refit in refits)
         {
-            if (!refit.IsTyrantArmor && (allowArray || refit.Effect.defName != ArrayDefName)
+            if (refit.FixedRule == null && (allowArray || refit.Effect.defName != ArrayDefName)
                 && refit.CanInstall(pawn) && effects.Add(refit.Effect))
             {
                 candidates.Add(refit);
@@ -132,20 +143,21 @@ internal static class HostileMechRefitPool
                 continue;
             }
 
+            FixedRefitRule fixedRule = Array.Find(FixedRefits, rule => rule.DefName == item.defName || rule.DefName == effect.defName);
             refits.Add(new Refit(effect, target, racesField.GetValue(target) as List<ThingDef>,
                 conflictField.GetValue(target) as HediffDef, wholeBodyField.GetValue(installation) is true,
                 partField.GetValue(installation) as BodyPartDef, partTagField.GetValue(installation) as BodyPartTagDef,
-                item.defName == TyrantArmorDefName || effect.defName == TyrantArmorDefName));
+                fixedRule));
         }
 
         return refits;
     }
 
     private sealed class Refit(HediffDef effect, CompProperties_Targetable target, List<ThingDef> races,
-        HediffDef conflict, bool wholeBody, BodyPartDef partDef, BodyPartTagDef partTag, bool isTyrantArmor)
+        HediffDef conflict, bool wholeBody, BodyPartDef partDef, BodyPartTagDef partTag, FixedRefitRule fixedRule)
     {
         internal HediffDef Effect => effect;
-        internal bool IsTyrantArmor => isTyrantArmor;
+        internal FixedRefitRule FixedRule => fixedRule;
 
         internal bool CanInstall(Pawn pawn)
         {
