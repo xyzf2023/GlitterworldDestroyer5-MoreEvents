@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>GD5ME_SeedreaperCultivationRain</defName>
+    <label>谱育播雨</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <canOccurOnAllPlanetLayers>true</canOccurOnAllPlanetLayers>
+    <workerClass>xyzf.GD5ME.CultivationRain.IncidentWorker_SeedreaperCultivationRain</workerClass>
+    <gameCondition>MF_SeedreaperCultivationRainCondition</gameCondition>
+    <durationDays>3</durationDays>
+    <baseChance>0.5</baseChance>
+    <minRefireDays>30</minRefireDays>
+    <letterDef>PositiveEvent</letterDef>
+    <letterLabel>谱育播雨</letterLabel>
+    <letterText>一只噬种天鲲飞越殖民地，并引发了一场谱育播雨。这场雨会持续约三天，并能提升植物的生长速度。</letterText>
+  </IncidentDef>
+</Defs>

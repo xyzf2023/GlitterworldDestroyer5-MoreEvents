@@ -4,5 +4,6 @@
     <li>/</li>
     <li>1.7</li>
     <li IfModActive="qiuci.GD5.Expansion">1.7/GD5E</li>
+    <li IfModActive="jixuanming.mechfusion.onepointsix">1.7/GD5MF</li>
   </v1.7>
 </loadFolders>
