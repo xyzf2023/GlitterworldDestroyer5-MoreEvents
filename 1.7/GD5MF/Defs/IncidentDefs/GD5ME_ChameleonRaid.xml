@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>GD5ME_ChameleonRaid</defName>
+    <label>袭击：幻铸魔君</label>
+    <category>ThreatBig</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <canOccurOnAllPlanetLayers>true</canOccurOnAllPlanetLayers>
+    <workerClass>xyzf.GD5ME.ChameleonRaid.IncidentWorker_ChameleonRaid</workerClass>
+    <baseChance>0.5</baseChance>
+    <pointsScaleable>true</pointsScaleable>
+    <tale>Raid</tale>
+    <letterDef>ThreatBig</letterDef>
+    <letterLabel>伪装的幻铸魔君</letterLabel>
+    <letterText>这个{DISGUISE}是由幻铸魔君伪装的！小心应对！</letterText>
+  </IncidentDef>
+</Defs>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>GD5ME_ChameleonDisguise</defName>
+    <label>异构：幻形</label>
+    <description>这个幻铸魔君正在伪装成另一种机械族。是不是很厉害？</description>
+    <hediffClass>xyzf.GD5ME.ChameleonRaid.Hediff_ChameleonDisguise</hediffClass>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <!-- 原版开发工具会查询隐藏状态的阶段；实际可见性由状态类控制。 -->
+    <stages>
+      <li />
+    </stages>
+  </HediffDef>
+</Defs>
