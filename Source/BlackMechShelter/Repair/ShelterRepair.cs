@@ -17,17 +17,6 @@ public static class ShelterRepairDefOf
 
 internal static class ShelterRepairUtility
 {
-    internal static Hediff_Injury InjuryToHeal(Pawn target)
-    {
-        Hediff_Injury result = null;
-        if (target?.health?.hediffSet == null)
-            return null;
-        foreach (Hediff hediff in target.health.hediffSet.hediffs)
-            if (hediff is Hediff_Injury injury && (result == null || injury.Severity < result.Severity))
-                result = injury;
-        return result;
-    }
-
     internal static AcceptanceReport CanWork(Pawn worker)
     {
         if (worker?.jobs == null || !MechanitorUtility.IsMechanitor(worker))
@@ -56,8 +45,8 @@ internal static class ShelterRepairUtility
             return qualification;
         if (!CanAttend(worker, target) || ShelterBehavior.ShouldInterruptRepair(target))
             return "GD5ME_ShelterRepairUnsafe".Translate();
-        if (InjuryToHeal(target) == null)
-            return "GD5ME_ShelterRepairNoInjury".Translate();
+        if (!MechRepairUtility.CanRepair(target))
+            return "GD5ME_ShelterRepairNotNeeded".Translate();
         if (!worker.CanReach(target, PathEndMode.Touch, Danger.Deadly))
             return "NoPath".Translate().CapitalizeFirst();
         if (!worker.CanReserve(target))
@@ -166,7 +155,15 @@ public sealed class JobDriver_RepairShelteredMech : JobDriver
             ticksToNextRepair -= delta;
             if (ticksToNextRepair <= 0)
             {
-                ShelterRepairUtility.InjuryToHeal(Target)?.Heal(1f);
+                Pawn target = Target;
+                // 原版先修伤口和部位，轮到补武器时若生成失败，应结束本次工作。
+                bool repairingWeapon = !target.health.hediffSet.hediffs.Exists(h => h is Hediff_Injury or Hediff_MissingPart);
+                MechRepairUtility.RepairTick(target);
+                if (repairingWeapon && MechRepairUtility.IsMissingWeapon(target))
+                {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
                 ticksToNextRepair = TicksPerHeal();
             }
             pawn.rotationTracker.FaceTarget(Target);
@@ -177,13 +174,13 @@ public sealed class JobDriver_RepairShelteredMech : JobDriver
             if (forcedWaitId >= 0 && Target?.jobs?.curJob?.loadID == forcedWaitId)
                 Target.jobs.EndCurrentJob(JobCondition.InterruptForced);
         });
-        wait.AddEndCondition(() => ShelterRepairUtility.InjuryToHeal(Target) != null
+        wait.AddEndCondition(() => MechRepairUtility.CanRepair(Target)
             ? JobCondition.Ongoing : JobCondition.Succeeded);
         wait.activeSkill = () => SkillDefOf.Crafting;
         yield return wait;
     }
 
-    private int TicksPerHeal() => Mathf.Max(1, Mathf.RoundToInt(120f / pawn.GetStatValue(StatDefOf.MechRepairSpeed)));
+    private int TicksPerHeal() => Mathf.Max(1, Mathf.RoundToInt(40f / pawn.GetStatValue(StatDefOf.MechRepairSpeed)));
 
     public override void ExposeData()
     {
