@@ -74,7 +74,7 @@ public sealed class MoreEventsMod : Mod
 public sealed class MoreEventsSettings : ModSettings
 {
     public bool useCuteTyrantEmote;
-    public bool realtimeLastStand;
+    public bool realtimeLastStand = true;
     public bool enableHostileMechRefits = true;
     public bool enableHostileTyrantArmor = true;
     public bool enableHostileMarchRampart = true;
@@ -85,7 +85,7 @@ public sealed class MoreEventsSettings : ModSettings
     {
         base.ExposeData();
         Scribe_Values.Look(ref useCuteTyrantEmote, "useCuteTyrantEmote", false);
-        Scribe_Values.Look(ref realtimeLastStand, "realtimeLastStand");
+        Scribe_Values.Look(ref realtimeLastStand, "realtimeLastStand", true);
         Scribe_Values.Look(ref enableHostileMechRefits, "enableHostileMechRefits", true);
         // 专属改件只在配置文件中设置，保留默认值以便直接编辑。
         Scribe_Values.Look(ref enableHostileTyrantArmor, nameof(enableHostileTyrantArmor), true, forceSave: true);
