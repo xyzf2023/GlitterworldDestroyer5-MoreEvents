@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <xyzf.GD5ME.ChameleonRaid.ChameleonDisguiseBlacklistDef>
+    <defName>GD5ME_ChameleonDisguiseBlacklist</defName>
+    <!-- 填写 PawnKindDef 的 defName，每行一个伪装外观。 -->
+    <pawnKindDefNames>
+      <li>Mech_Annihilator</li> <!-- 机械湮黾 -->
+      <li>MAP_Mech_Magician</li> <!-- 魔术师 -->
+      <li>MAP_Mech_Moon</li> <!-- 月亮 -->
+      <li>Drone_ArchoHunter</li> <!-- 诡雷无人机 -->
+    </pawnKindDefNames>
+  </xyzf.GD5ME.ChameleonRaid.ChameleonDisguiseBlacklistDef>
+</Defs>

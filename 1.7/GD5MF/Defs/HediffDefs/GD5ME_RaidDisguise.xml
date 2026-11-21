@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>GD5ME_RaidDisguise</defName>
+    <label>异构：伪装</label>
+    <description>幻铸魔君伪造了这个单位的视觉讯息，暂时无法得知该单位的真实样貌。\n\n该状态会在幻铸魔君死亡或该单位受到伤害时解除。</description>
+    <hediffClass>xyzf.GD5ME.ChameleonRaid.Hediff_ChameleonDisguise</hediffClass>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <stages>
+      <li />
+    </stages>
+  </HediffDef>
+</Defs>

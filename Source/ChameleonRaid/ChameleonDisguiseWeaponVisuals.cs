@@ -25,6 +25,14 @@ internal static class ChameleonDisguiseWeaponVisuals
             || Hediff_ChameleonDisguise.For(pawn) is not { DisguiseKind: not null } disguise)
             return true;
 
+        if (disguise.IsRaidDisguise && pawn.CurJob?.def?.neverShowWeapon == false
+            && !flags.FlagSet(PawnRenderFlags.NeverAimWeapon)
+            && pawn.stances?.curStance is Stance_Busy { neverAimWeapon: false, focusTarg.IsValid: true } stance
+            && pawn.equipment?.Primary is { def.IsRangedWeapon: true } realWeapon
+            && stance.verb is { IsMeleeAttack: false } verb && verb.EquipmentSource == realWeapon
+            && IsMeleeAppearance(disguise))
+            return true;
+
         if (disguise.Weapon is { graphicData: not null, defName: not "Gun_SeedreaperMaw" }
             && pawn.CurJob?.def?.neverShowWeapon == false)
         {
@@ -37,6 +45,18 @@ internal static class ChameleonDisguiseWeaponVisuals
                 apparel.DrawWornExtras();
         }
         return false;
+    }
+
+    private static bool IsMeleeAppearance(Hediff_ChameleonDisguise disguise)
+    {
+        PawnKindDef kind = disguise.DisguiseKind;
+        ThingDef race = kind?.race;
+        if (race == null || race.Verbs.Exists(verb => !verb.IsMeleeAttack))
+            return false;
+
+        // 无武器不等于近战：有武器标签的机型可能原本使用远程武器。
+        return disguise.Weapon != null ? disguise.Weapon.IsMeleeWeapon
+            : kind.weaponTags.NullOrEmpty() && !race.tools.NullOrEmpty();
     }
 
     private static void DrawWeapon(Pawn pawn, Vector3 drawPos, Rot4 facing, PawnRenderFlags flags,

@@ -7,7 +7,7 @@ using Verse;
 
 namespace xyzf.GD5ME.ChameleonRaid;
 
-public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_RaidEnemy
+public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnemy
 {
     private const float MinimumWealth = 1000000f;
 
@@ -18,13 +18,14 @@ public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_RaidEnemy
     private static bool arrivalHookRegistered;
 
     [ThreadStatic]
-    private static (IncidentParms parms, PawnKindDef fallbackKind) activeRaid;
+    private static (IncidentParms parms, Action<Pawn, List<Pawn>> applyDisguises) activeRaid;
 
     internal static void Register(Action<MethodBase, MethodInfo, MethodInfo> patch)
     {
-        patch(typeof(PawnsArrivalModeWorker_EdgeWalkIn).GetMethod(nameof(PawnsArrivalModeWorker_EdgeWalkIn.Arrive)),
-            typeof(IncidentWorker_ChameleonRaid).GetMethod(nameof(AddChameleonToArrivals),
-                BindingFlags.Static | BindingFlags.NonPublic), null);
+        MethodInfo prefix = typeof(IncidentWorker_ChameleonRaidBase).GetMethod(nameof(AddChameleonToArrivals),
+            BindingFlags.Static | BindingFlags.NonPublic);
+        patch(typeof(PawnsArrivalModeWorker_EdgeWalkIn).GetMethod(nameof(PawnsArrivalModeWorker.Arrive)), prefix, null);
+        patch(typeof(PawnsArrivalModeWorker_EdgeDrop).GetMethod(nameof(PawnsArrivalModeWorker.Arrive)), prefix, null);
         arrivalHookRegistered = true;
     }
 
@@ -46,19 +47,19 @@ public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_RaidEnemy
 
     protected override bool CanFireNowSub(IncidentParms parms)
     {
-        return TryPrepareRaidParms(parms, debug: false, out _);
+        return TryPrepareRaidParms(parms, debug: false, select: false, out _);
     }
 
     protected override bool TryExecuteWorker(IncidentParms parms)
     {
         bool debug = Prefs.DevMode && parms is DebugIncidentParms;
-        if (activeRaid.parms != null || !TryPrepareRaidParms(parms, debug, out IncidentParms raidParms)
-            || Hediff_ChameleonDisguise.FindAvailableKind() is not PawnKindDef fallbackKind)
+        if (activeRaid.parms != null || !TryPrepareRaidParms(parms, debug, select: true, out IncidentParms raidParms)
+            || PrepareDisguises() is not { } applyDisguises)
         {
             return false;
         }
 
-        activeRaid = (raidParms, fallbackKind);
+        activeRaid = (raidParms, applyDisguises);
         try
         {
             return base.TryExecuteWorker(raidParms);
@@ -75,7 +76,7 @@ public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_RaidEnemy
             && faction == Faction.OfMechanoids && faction.HostileTo(Faction.OfPlayer);
     }
 
-    private bool TryPrepareRaidParms(IncidentParms parms, bool debug, out IncidentParms raidParms)
+    private bool TryPrepareRaidParms(IncidentParms parms, bool debug, bool select, out IncidentParms raidParms)
     {
         raidParms = null;
         if (!arrivalHookRegistered || !Hediff_ChameleonDisguise.Available
@@ -95,48 +96,74 @@ public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_RaidEnemy
         raidParms.pawnGroups = null;
         raidParms.attackTargets = null;
         raidParms.spawnCenter = IntVec3.Invalid;
-        raidParms.raidStrategy = RaidStrategyDefOf.ImmediateAttack;
-        raidParms.raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn;
+        raidParms.raidStrategy = null;
+        raidParms.raidArrivalMode = null;
         raidParms.points = parms.points < 0f ? StorytellerUtility.DefaultThreatPointsNow(map) : parms.points;
-        if (!float.IsFinite(raidParms.points) || raidParms.points <= 0f
-            || !base.FactionCanBeGroupSource(faction, raidParms, desperate: true)
-            || !raidParms.raidArrivalMode.Worker.CanUseWith(raidParms))
+        return float.IsFinite(raidParms.points) && raidParms.points > 0f && TryPrepareStrategy(raidParms, debug, select);
+    }
+
+    protected abstract bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select);
+
+    protected abstract Action<Pawn, List<Pawn>> PrepareDisguises();
+
+    protected static bool CanGenerateGroup(IncidentParms parms, PawnsArrivalModeDef mode)
+    {
+        // 用实际有效点数检查普通编组，原版执行时仍从传入的叙事者点数开始计算。
+        PawnGroupMakerParms groupParms = IncidentParmsUtility.GetDefaultPawnGroupMakerParms(parms.pawnGroupKind, parms);
+        groupParms.points = AdjustedRaidPoints(parms.points, mode, parms.raidStrategy,
+            parms.faction, parms.pawnGroupKind, parms.target, parms.raidAgeRestriction);
+        return float.IsFinite(groupParms.points) && groupParms.points > 0f
+            && parms.faction.def.pawnGroupMakers.Any(maker => maker.kindDef == groupParms.groupKind
+                && maker.commonality > 0f && maker.CanGenerateFrom(groupParms));
+    }
+
+    private static void AddChameleonToArrivals(List<Pawn> pawns, IncidentParms parms)
+    {
+        if (activeRaid.parms != parms || activeRaid.applyDisguises is not { } applyDisguises)
+            return;
+
+        // 原版已找到入口并成功生成普通队伍，追加后整队将一起入图、收信和编组。
+        activeRaid.applyDisguises = null;
+        Pawn boss = PawnGenerator.GeneratePawn(new PawnGenerationRequest(ChameleonRaidDefOf.Mech_Chameleon,
+            parms.faction, tile: parms.target.Tile, forceGenerateNewPawn: true));
+        applyDisguises(boss, pawns);
+        pawns.Add(boss);
+    }
+}
+
+public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_ChameleonRaidBase
+{
+    protected override bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select)
+    {
+        parms.raidStrategy = RaidStrategyDefOf.ImmediateAttack;
+        parms.raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn;
+        Faction faction = parms.faction;
+        Map map = (Map)parms.target;
+        if (!base.FactionCanBeGroupSource(faction, parms, desperate: true)
+            || !parms.raidArrivalMode.Worker.CanUseWith(parms))
         {
             return false;
         }
 
         // 原版只在随机挑选策略时检查派系权重。机械族对立即进攻的随机权重为零，
         // 本事件已指定该策略，仍遵守派系、地图和正常袭击的最低点数限制。
-        RaidStrategyDef strategy = raidParms.raidStrategy;
+        RaidStrategyDef strategy = parms.raidStrategy;
         if (faction.def.disallowedRaidStrategies.NotNullAndContains(strategy)
             || map.TileInfo.Mutators.Any(mutator => mutator.blacklistedRaidStrategies.NotNullAndContains(strategy))
             || (!strategy.layerWhitelist.NullOrEmpty() && !strategy.layerWhitelist.Contains(map.Tile.LayerDef))
             || strategy.layerBlacklist.NotNullAndContains(map.Tile.LayerDef)
-            || (!debug && raidParms.points < strategy.Worker.MinimumPoints(faction, raidParms.pawnGroupKind)))
+            || (!debug && parms.points < strategy.Worker.MinimumPoints(faction, parms.pawnGroupKind)))
         {
             return false;
         }
 
-        // 用实际有效点数检查普通编组，原版执行时仍从传入的叙事者点数开始计算。
-        PawnGroupMakerParms groupParms = IncidentParmsUtility.GetDefaultPawnGroupMakerParms(
-            raidParms.pawnGroupKind, raidParms);
-        groupParms.points = AdjustedRaidPoints(raidParms.points, raidParms.raidArrivalMode, raidParms.raidStrategy,
-            faction, raidParms.pawnGroupKind, map, raidParms.raidAgeRestriction);
-        return float.IsFinite(groupParms.points) && groupParms.points > 0f
-            && faction.def.pawnGroupMakers.Any(maker => maker.kindDef == groupParms.groupKind
-                && maker.commonality > 0f && maker.CanGenerateFrom(groupParms));
+        return CanGenerateGroup(parms, parms.raidArrivalMode);
     }
 
-    private static void AddChameleonToArrivals(List<Pawn> pawns, IncidentParms parms)
+    protected override Action<Pawn, List<Pawn>> PrepareDisguises()
     {
-        if (activeRaid.parms != parms || activeRaid.fallbackKind is not PawnKindDef fallbackKind)
-            return;
-
-        // 到这一步原版已找到入口并成功生成普通队伍；追加后整队将一起入图、收信和编组。
-        activeRaid.fallbackKind = null;
-        Pawn boss = PawnGenerator.GeneratePawn(new PawnGenerationRequest(ChameleonRaidDefOf.Mech_Chameleon,
-            parms.faction, tile: parms.target.Tile, forceGenerateNewPawn: true));
-        Hediff_ChameleonDisguise.ApplyFromRaid(boss, pawns, fallbackKind);
-        pawns.Add(boss);
+        PawnKindDef fallbackKind = Hediff_ChameleonDisguise.FindAvailableKind();
+        return fallbackKind == null ? null
+            : (boss, ordinary) => Hediff_ChameleonDisguise.ApplyFromRaid(boss, ordinary, fallbackKind);
     }
 }

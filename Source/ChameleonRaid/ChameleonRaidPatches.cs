@@ -30,7 +30,10 @@ internal static class ChameleonRaidPatches
         Register(typeof(Thing).GetMethod(nameof(Thing.TakeDamage), [typeof(DamageInfo)]),
             typeof(ChameleonRaidPatches).GetMethod(nameof(BeforeDamage), callbacks),
             typeof(ChameleonRaidPatches).GetMethod(nameof(AfterDamage), callbacks));
-        IncidentWorker_ChameleonRaid.Register(Register);
+        Register(typeof(Pawn).GetMethod(nameof(Pawn.Kill), [typeof(DamageInfo?), typeof(Hediff)]),
+            typeof(ChameleonRaidPatches).GetMethod(nameof(BeforeKill), callbacks),
+            typeof(ChameleonRaidPatches).GetMethod(nameof(AfterKill), callbacks));
+        IncidentWorker_ChameleonRaidBase.Register(Register);
         ChameleonDisguiseInspection.Register(Register);
         ChameleonDisguiseVisuals.Register(Register);
         ChameleonDisguiseWeaponUI.Register(Register);
@@ -41,14 +44,35 @@ internal static class ChameleonRaidPatches
     {
         // 伤害结算中就可能生成甚至销毁尸体，提前保留受击地点与这次伪装。
         __state = default;
-        if (__instance is Pawn { Dead: false } pawn && Hediff_ChameleonDisguise.For(pawn) is { } disguise
-            && pawn.MapHeld is Map map)
+        if (__instance is Pawn { Dead: false } pawn && Hediff_ChameleonDisguise.For(pawn) is { } disguise)
+        {
+            Map map = pawn.MapHeld;
+            if (map == null && !disguise.IsRaidDisguise)
+                return;
+
             __state = new DamageState(disguise, map, pawn.PositionHeld);
+        }
     }
 
     private static void AfterDamage(DamageWorker.DamageResult __result, DamageState __state)
     {
-        if (__state.Disguise != null && (__result is { totalDamageDealt: > 0f } || __state.Disguise.pawn.Dead))
-            __state.Disguise.Reveal(__state.Map, __state.Cell);
+        if (__state.Disguise is { } disguise
+            && (__result is { totalDamageDealt: > 0f } || (!disguise.IsRaidDisguise && disguise.pawn.Dead)))
+            disguise.Reveal(__state.Map, __state.Cell);
+    }
+
+    private static void BeforeKill(Pawn __instance, out DamageState __state)
+    {
+        __state = !__instance.Dead && Hediff_ChameleonDisguise.For(__instance) is { IsRaidDisguise: true } disguise
+            ? new DamageState(disguise, __instance.MapHeld, __instance.PositionHeld) : default;
+    }
+
+    private static void AfterKill(Pawn __instance, DamageState __state)
+    {
+        if (!__instance.Dead)
+            return;
+
+        Hediff_ChameleonDisguise.RevealRaidMembers(__instance);
+        __state.Disguise?.Reveal(__state.Map, __state.Cell);
     }
 }
