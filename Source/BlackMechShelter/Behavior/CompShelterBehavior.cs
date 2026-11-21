@@ -41,7 +41,7 @@ internal sealed class CompShelterBehavior : ThingComp
         if (job.CanFight)
         {
             Thing enemy = pawn.mindState.enemyTarget;
-            if (enemy != null && !JobGiver_BlackMechShelter.IsNearbyEnemy(pawn, enemy))
+            if (enemy != null && !JobGiver_BlackMechShelter.IsCombatTargetInRange(pawn, enemy))
                 StopMoving(pawn);
             return;
         }
@@ -49,6 +49,9 @@ internal sealed class CompShelterBehavior : ThingComp
         pawn.mindState.enemyTarget = null;
         // 原版寻路会主动攻击挡路的敌人，避战期间不启用这种碰撞反击。
         pawn.mindState.anyCloseHostilesRecently = false;
+        // 现场撤离时由原版作业处理阻挡建筑。
+        if (job.Leaving && ShelterBehavior.CanDigOnExit(pawn))
+            return;
         Pawn_PathFollower pather = pawn.pather;
         if (!pather.Moving)
             return;

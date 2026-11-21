@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using GD3;
 using RimWorld;
-using UnityEngine;
 using Verse;
 using Verse.AI;
+using xyzf.GD5ME.LastStand;
 
 namespace xyzf.GD5ME.BlackMechShelter;
 
 public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
 {
-    private const float MeleeResponseRange = 8f;
+    private const float CombatRange = 50f;
+    private const float RetreatRange = 8f;
 
     protected override Job TryGiveJob(Pawn pawn)
     {
@@ -18,6 +19,8 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
 
         if (job.Leaving)
         {
+            if (ShelterBehavior.CanDigOnExit(pawn))
+                return JobGiver_LastStandExit.Instance.Leave(pawn) ?? WaitJob();
             if (!pawn.Map.CanEverExit || !RCellFinder.TryFindBestExitSpot(pawn, out IntVec3 edge, canBash: false))
                 return WaitJob();
             Job exit = WalkJob(edge);
@@ -31,9 +34,10 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
 
         if (job.CanFight)
         {
-            Job attack = TryGetAttackJob(pawn);
-            if (attack != null)
-                return attack;
+            Thing target = FindAttackTarget(pawn);
+            Job combatJob = TryGetAttackJob(pawn, target, allowApproach: true);
+            if (combatJob != null)
+                return combatJob;
         }
 
         if (!area.Contains(pawn.Position))
@@ -47,7 +51,7 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
             Thing threat = FindNearbyThreat(pawn);
             if (threat != null)
             {
-                IntVec3 cell = area.FindRetreatCell(pawn, threat, MeleeResponseRange, onFoot: true);
+                IntVec3 cell = area.FindRetreatCell(pawn, threat, RetreatRange, onFoot: true);
                 if (cell.IsValid)
                 {
                     Job retreat = WalkJob(cell);
@@ -72,9 +76,9 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
 
     internal static Job WaitJob() => JobMaker.MakeJob(ShelterBehaviorDefOf.GD5ME_BlackMechShelterWait, 90, checkOverrideOnExpiry: true);
 
-    internal static bool IsNearbyEnemy(Pawn pawn, Thing enemy) => enemy.Spawned && enemy.Map == pawn.Map &&
+    internal static bool IsCombatTargetInRange(Pawn pawn, Thing enemy) => enemy.Spawned && enemy.Map == pawn.Map &&
         enemy.HostileTo(pawn) && enemy is IAttackTarget target && !target.ThreatDisabled(pawn) &&
-        enemy.Position.InHorDistOf(pawn.Position, ResponseRadius(pawn));
+        enemy.Position.InHorDistOf(pawn.Position, CombatRange);
 
     private static Job WalkJob(IntVec3 cell)
     {
@@ -84,17 +88,17 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
         return job;
     }
 
-    private static float ResponseRadius(Pawn pawn)
+    private static bool CanUseRangedVerb(Verb verb) => verb != null &&
+        !verb.verbProps.IsMeleeAttack && !verb.ApparelPreventsShooting();
+
+    internal static bool CanShootFromHere(Pawn pawn, Thing target)
     {
-        Verb verb = pawn.CurrentEffectiveVerb;
-        return pawn.kindDef == GDDefOf.Mech_BlackScyther || verb == null || verb.verbProps.IsMeleeAttack
-            ? MeleeResponseRange
-            : Mathf.Clamp(verb.EffectiveRange * 0.66f, 2f, 20f);
+        Verb verb = pawn.TryGetAttackVerb(target, allowManualCastWeapons: true);
+        return CanUseRangedVerb(verb) && verb.CanHitTarget(target);
     }
 
-    private static Job TryGetAttackJob(Pawn pawn)
+    internal static Job TryGetAttackJob(Pawn pawn, Thing target, bool allowApproach = false)
     {
-        Thing target = FindAttackTarget(pawn);
         pawn.mindState.enemyTarget = null;
         if (target == null)
             return null;
@@ -109,24 +113,55 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
         else
         {
             Verb verb = pawn.TryGetAttackVerb(target, allowManualCastWeapons: true);
-            if (verb == null || verb.verbProps.IsMeleeAttack || verb.ApparelPreventsShooting() || !verb.CanHitTarget(target))
+            if (!CanUseRangedVerb(verb))
                 return null;
-            attack = JobMaker.MakeJob(JobDefOf.AttackStatic, target);
-            attack.maxNumStaticAttacks = 2;
-            attack.expiryInterval = 2000;
-            attack.endIfCantShootTargetFromCurPos = true;
+            if (verb.CanHitTarget(target))
+            {
+                attack = JobMaker.MakeJob(JobDefOf.AttackStatic, target);
+                attack.maxNumStaticAttacks = 2;
+                attack.expiryInterval = 2000;
+                attack.endIfCantShootTargetFromCurPos = true;
+            }
+            else
+            {
+                attack = allowApproach ? TryGetApproachJob(pawn, target, verb) : null;
+            }
         }
 
-        pawn.mindState.enemyTarget = target;
+        if (attack != null)
+            pawn.mindState.enemyTarget = target;
         return attack;
+    }
+
+    private static Job TryGetApproachJob(Pawn pawn, Thing target, Verb verb)
+    {
+        CastPositionRequest request = new()
+        {
+            caster = pawn,
+            target = target,
+            verb = verb,
+            maxRangeFromTarget = verb.EffectiveRange
+        };
+        if (!CastPositionFinder.TryFindCastPosition(request, out IntVec3 destination))
+            return null;
+
+        Job approach = WalkJob(destination);
+        approach.targetB = target;
+        approach.locomotionUrgency = LocomotionUrgency.Jog;
+        // 目标可能移动，限时重新估算射击站位。
+        approach.expiryInterval = JobGiver_AIFightEnemy.ExpiryInterval_ShooterSucceeded.RandomInRange;
+        return approach;
     }
 
     internal static Thing FindAttackTarget(Pawn pawn)
     {
-        // 沿用殖民者“反击”的搜索条件和距离，由机型决定近战或远程。
-        const TargetScanFlags flags = TargetScanFlags.NeedLOSToAll | TargetScanFlags.NeedReachableIfCantHitFromMyPos |
-            TargetScanFlags.NeedThreat | TargetScanFlags.NeedAutoTargetable;
-        return AttackTargetFinder.BestAttackTarget(pawn, flags, maxDist: ResponseRadius(pawn))?.Thing;
+        Verb verb = pawn.CurrentEffectiveVerb;
+        if (verb == null || (pawn.kindDef != GDDefOf.Mech_BlackScyther && !CanUseRangedVerb(verb)))
+            return null;
+
+        // 近战由原版索敌检查能否接触目标，远程接敌只需要能抵达射击站位。
+        const TargetScanFlags flags = TargetScanFlags.NeedLOSToAll | TargetScanFlags.NeedThreat | TargetScanFlags.NeedAutoTargetable;
+        return AttackTargetFinder.BestAttackTarget(pawn, flags, maxDist: CombatRange)?.Thing;
     }
 
     internal static Thing FindNearbyThreat(Pawn pawn)
@@ -152,7 +187,7 @@ public sealed class JobDriver_BlackMechShelterWalk : JobDriver_Goto
 {
     public override void Notify_PatherFailed() => EndJobWith(JobCondition.Incompletable);
 
-    public override bool IsContinuation(Job nextJob) => job.targetA == nextJob.targetA &&
+    public override bool IsContinuation(Job nextJob) => job.targetA == nextJob.targetA && job.targetB == nextJob.targetB &&
         job.locomotionUrgency == nextJob.locomotionUrgency;
 
     protected override IEnumerable<Toil> MakeNewToils()
@@ -161,9 +196,16 @@ public sealed class JobDriver_BlackMechShelterWalk : JobDriver_Goto
         {
             toil.AddPreTickIntervalAction(delta =>
             {
-                if (!job.exitMapOnArrival && job.locomotionUrgency == LocomotionUrgency.Walk &&
+                if (job.targetB.Thing is { Spawned: true } target)
+                {
+                    if (pawn.IsHashIntervalTick(15, delta) && JobGiver_BlackMechShelter.CanShootFromHere(pawn, target))
+                        EndJobWith(JobCondition.Succeeded);
+                }
+                else if (!job.exitMapOnArrival && job.locomotionUrgency == LocomotionUrgency.Walk &&
                     pawn.IsHashIntervalTick(30, delta) && ShelterBehavior.ShouldInterruptRepair(pawn))
+                {
                     pawn.jobs.CheckForJobOverride();
+                }
             });
             yield return toil;
         }

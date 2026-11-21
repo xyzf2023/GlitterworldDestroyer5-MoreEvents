@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <xyzf.GD5ME.LastStand.LastStandCombatGroupsDef>
+    <defName>GD5ME_LastStandCombatGroups</defName>
+    <groups>
+      <!-- 复现原版机械巢的普通战斗模板及闪毁本体对它们的加权。破墙模板整组排除。 -->
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <Mech_Scyther>10</Mech_Scyther>
+          <Mech_Pikeman>10</Mech_Pikeman>
+          <Mech_Lancer>10</Mech_Lancer>
+          <Mech_CentipedeBlaster>10</Mech_CentipedeBlaster>
+          <Mech_Scorcher MayRequire="Ludeon.RimWorld.Biotech">5</Mech_Scorcher>
+          <Mech_Militor MayRequire="Ludeon.RimWorld.Biotech">20</Mech_Militor>
+          <Mech_Centurion MayRequire="Ludeon.RimWorld.Biotech">2</Mech_Centurion>
+          <Mech_Warqueen MayRequire="Ludeon.RimWorld.Biotech">1</Mech_Warqueen>
+          <Mech_Apocriton MayRequire="Ludeon.RimWorld.Biotech">1</Mech_Apocriton>
+          <Mech_CentipedeSword>5</Mech_CentipedeSword>
+          <Mech_MarineLancer>8</Mech_MarineLancer>
+          <Mech_ReconScyther>8</Mech_ReconScyther>
+          <Mech_Firefly>1</Mech_Firefly>
+          <Mech_KnightLegionary MayRequire="qiuci.GD5.Expansion">5</Mech_KnightLegionary>
+        </options>
+      </li>
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>80</commonality>
+        <options>
+          <Mech_Pikeman>10</Mech_Pikeman>
+          <Mech_Lancer>10</Mech_Lancer>
+          <Mech_Scorcher MayRequire="Ludeon.RimWorld.Biotech">5</Mech_Scorcher>
+          <Mech_Cyclops MayRequire="Ludeon.RimWorld.Odyssey">5</Mech_Cyclops>
+          <Mech_Tesseron MayRequire="Ludeon.RimWorld.Biotech">5</Mech_Tesseron>
+          <Mech_Legionary MayRequire="Ludeon.RimWorld.Biotech">2</Mech_Legionary>
+          <Mech_Diabolus MayRequire="Ludeon.RimWorld.Biotech">1</Mech_Diabolus>
+          <Mech_MarineLancer>10</Mech_MarineLancer>
+          <Mech_Firefly>1</Mech_Firefly>
+        </options>
+      </li>
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>70</commonality>
+        <options>
+          <Mech_Scyther>10</Mech_Scyther>
+          <Mech_ReconScyther>5</Mech_ReconScyther>
+        </options>
+      </li>
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>30</commonality>
+        <options>
+          <Mech_CentipedeBlaster>10</Mech_CentipedeBlaster>
+          <Mech_CentipedeGunner>5</Mech_CentipedeGunner>
+          <Mech_CentipedeBurner>5</Mech_CentipedeBurner>
+          <Mech_CentipedeSword>5</Mech_CentipedeSword>
+        </options>
+      </li>
+      <li MayRequire="Ludeon.RimWorld.Biotech">
+        <kindDef>Combat</kindDef>
+        <commonality>30</commonality>
+        <options>
+          <Mech_Militor>10</Mech_Militor>
+          <Mech_CentipedeSword>5</Mech_CentipedeSword>
+        </options>
+      </li>
+      <li MayRequire="qiuci.GD5.Expansion">
+        <kindDef>Combat</kindDef>
+        <commonality>48</commonality>
+        <options>
+          <Mech_KnightLegionary>8</Mech_KnightLegionary>
+          <Mech_Legionary MayRequire="Ludeon.RimWorld.Biotech">10</Mech_Legionary>
+          <Mech_Lancer>10</Mech_Lancer>
+          <Mech_MarineLancer>8</Mech_MarineLancer>
+        </options>
+      </li>
+    </groups>
+    <!-- 末波第二队固定从中远程主武器机型中购兵，使用该队自己的预算。 -->
+    <fireSupportGroup>
+      <kindDef>Combat</kindDef>
+      <options>
+        <Mech_Pikeman>10</Mech_Pikeman>
+        <Mech_Lancer>10</Mech_Lancer>
+        <Mech_MarineLancer>8</Mech_MarineLancer>
+      </options>
+    </fireSupportGroup>
+  </xyzf.GD5ME.LastStand.LastStandCombatGroupsDef>
+</Defs>

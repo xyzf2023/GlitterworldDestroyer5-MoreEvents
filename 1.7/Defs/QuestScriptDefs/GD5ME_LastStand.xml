@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef>
+    <defName>GD5ME_LastStand</defName>
+    <rootSelectionWeight>0.5</rootSelectionWeight>
+    <autoAccept>true</autoAccept>
+    <defaultChallengeRating>4</defaultChallengeRating>
+    <affectedByPoints>false</affectedByPoints>
+    <neverPossibleInSpace>true</neverPossibleInSpace>
+    <endOnColonyMove>false</endOnColonyMove>
+    <questAvailableLetterTextIsDescription>true</questAvailableLetterTextIsDescription>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName-&gt;背水一战</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription-&gt;一队附近的黑衣机械族向殖民地发来了紧急求援信号。\n\n它们在侦察途中被机械巢袭击，如今陷入重重包围中。虽然它们击退了一波敌人，但战斗发出的动静吸引了周围的机械族。面对不断赶来的敌人，仅靠它们自己恐怕难以全身而退。\n\n它们请求殖民地派出援军，协助消灭来袭的机械族。为了避免暴露黑衣机械巢据点的位置，它们必须清除所有追踪者，才能撤离。\n\n战况紧急。支援越早抵达，它们生还的机会就越大。做好准备，尽快出发。</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <questContentRules>
+      <rulesStrings>
+        <li>raidLetterLabel-&gt;机械族袭击</li>
+        <li>raidLetterText-&gt;一群[enemyFaction_name]的机械族到达战场，它们为剿灭黑衣机械族而来。\n\n做好战斗准备！</li>
+        <li>finalRaidLetterText-&gt;一大群[enemyFaction_name]的机械族到达战场，它们为剿灭黑衣机械族而来。\n\n这波的规模格外庞大，显然是机械巢的最后手段。坚持过去！</li>
+        <li>deathLetterLabel-&gt;{DEADPAWN}阵亡</li>
+        <li>deathLetterText-&gt;{DEADPAWN}在交战中阵亡。\n\n死因：{CAUSE}</li>
+        <li>timeoutLetterLabel-&gt;黑衣机械族已牺牲</li>
+        <li>beforeArrivalLostLabel-&gt;黑衣机械族已牺牲</li>
+        <li>beforeArrivalLostText-&gt;黑衣机械族们终究没能突出重围。</li>
+        <li>selfRetreatLabel-&gt;黑衣机械族已撤离</li>
+        <li>selfRetreatBothText-&gt;虽然战斗很激烈，但黑衣机械族赢得了最后的胜利。它们已经自行离开。</li>
+        <li>selfRetreatScytherText-&gt;虽然战斗取得了最终的胜利，但黑衣机械族们付出了惨痛的代价。黑衣静螳永远的留在了这片战场。</li>
+        <li>selfRetreatLancerText-&gt;虽然战斗取得了最终的胜利，但黑衣机械族们付出了惨痛的代价。黑衣飞螳永远的留在了这片战场。</li>
+        <li>timeoutLetterText-&gt;黑衣机械族们终究没能突出重围。</li>
+        <li>bothSurvivedLetterLabel-&gt;黑衣机械族成功撤离</li>
+        <li>bothSurvivedLetterText-&gt;我们成功帮助静螳和飞螳消灭所有敌军并撤离。\n\n黑衣机械巢向你表达由衷的感谢。</li>
+        <li>oneSurvivedLetterLabel-&gt;{SURVIVOR}成功撤离</li>
+        <li>oneSurvivedLetterText-&gt;虽然没能救下所有黑衣机械族，但至少{SURVIVOR}平安的离开了。\n\n黑衣机械巢向你表达感谢。</li>
+        <li>allLostLetterLabel-&gt;撤离失败</li>
+        <li>allLostLetterText-&gt;我们没能帮助静螳和飞螳成功撤离。</li>
+        <li>hostileLetterLabel-&gt;黑衣机械巢已敌对</li>
+        <li>hostileLetterText-&gt;由于黑衣机械巢转入敌对状态，任务失败了。</li>
+      </rulesStrings>
+    </questContentRules>
+    <root Class="xyzf.GD5ME.LastStand.QuestNode_Root_LastStand" />
+  </QuestScriptDef>
+</Defs>

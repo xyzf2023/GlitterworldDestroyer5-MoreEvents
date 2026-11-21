@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SitePartDef>
+    <defName>GD5ME_LastStandEncounter</defName>
+    <label>背水一战</label>
+    <description>黑衣机械族与机械巢战斗的地点。</description>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <expandingIconTexture>UI/Commands/AttackSettlement</expandingIconTexture>
+    <disallowsAutomaticDetectionTimerStart>true</disallowsAutomaticDetectionTimerStart>
+    <considerEnteringAsAttack>false</considerEnteringAsAttack>
+    <gravShipsCanLandOn>true</gravShipsCanLandOn>
+    <displayOnInspectPane>false</displayOnInspectPane>
+  </SitePartDef>
+</Defs>

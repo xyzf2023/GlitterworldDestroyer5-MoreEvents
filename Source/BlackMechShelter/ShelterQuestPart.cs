@@ -29,8 +29,6 @@ public sealed class ShelterQuestPart : QuestPartActivable
     private bool leftMap;
 
     private string VisitorTag => $"Quest{quest.id}.ShelterGuest";
-    private static readonly CachedTexture AvoidIcon = new("GD5ME/UI/Commands/BlackMechShelter/AvoidCombat");
-    private static readonly CachedTexture FightIcon = new("GD5ME/UI/Commands/BlackMechShelter/FightBack");
 
     public override bool QuestPartReserves(Pawn p) => p == visitor && !quest.Historical;
 
@@ -56,8 +54,6 @@ public sealed class ShelterQuestPart : QuestPartActivable
             && RCellFinder.TryFindRandomPawnEntryCell(out entry, map, CellFinder.EdgeRoadChance_Neutral,
                 extraValidator: c => c.Standable(map) && c.GetFirstPawn(map) == null);
     }
-
-    internal static bool IsSheltered(Pawn pawn) => pawn?.Spawned == true && ShelterBehavior.IsSheltering(pawn);
 
     protected override void Enable(SignalArgs receivedArgs)
     {
@@ -113,7 +109,7 @@ public sealed class ShelterQuestPart : QuestPartActivable
             return;
         }
         if (visitor.Map != mapParent.Map || visitor.Faction?.def != GDDefOf.BlackMechanoid
-            || visitor.HostileTo(Faction.OfPlayer) || (!departing && !IsSheltered(visitor)))
+            || visitor.HostileTo(Faction.OfPlayer) || (!departing && !ShelterBehavior.IsSheltering(visitor)))
         {
             Finish(failSignal);
             return;
@@ -177,17 +173,8 @@ public sealed class ShelterQuestPart : QuestPartActivable
 
     public override IEnumerable<Gizmo> ExtraGizmos(ISelectable target)
     {
-        if (target != visitor || departing || !IsSheltered(visitor))
-            yield break;
-
-        bool combat = ShelterBehavior.IsCombat(visitor);
-        yield return new Command_Action
-        {
-            defaultLabel = (combat ? "GD5ME_ShelterFight" : "GD5ME_ShelterAvoid").Translate(),
-            defaultDesc = (combat ? "GD5ME_ShelterFightDesc" : "GD5ME_ShelterAvoidDesc").Translate(),
-            icon = combat ? FightIcon.Texture : AvoidIcon.Texture,
-            action = () => ShelterBehavior.SetCombat(visitor, !combat)
-        };
+        if (target == visitor && !departing && ShelterBehavior.CombatGizmo(visitor) is { } gizmo)
+            yield return gizmo;
     }
 
     public override void Cleanup()
@@ -202,7 +189,7 @@ public sealed class ShelterQuestPart : QuestPartActivable
         if (visitor.Dead || !visitor.Spawned)
             return;
 
-        if (IsSheltered(visitor))
+        if (ShelterBehavior.IsSheltering(visitor))
             ShelterBehavior.Leave(visitor);
         else if (visitor.GetLord() == null && visitor.Faction != null)
             LordMaker.MakeNewLord(visitor.Faction, new LordJob_ExitMapBest(LocomotionUrgency.Walk), visitor.Map, new[] { visitor });

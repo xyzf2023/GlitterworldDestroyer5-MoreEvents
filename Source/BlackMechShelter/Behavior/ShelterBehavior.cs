@@ -3,19 +3,25 @@ using Verse;
 using Verse.AI;
 using Verse.AI.Group;
 using Verse.Sound;
+using xyzf.GD5ME.LastStand;
 
 namespace xyzf.GD5ME.BlackMechShelter;
 
 internal static class ShelterBehavior
 {
-    internal static bool Start(Pawn pawn)
+    internal static bool Start(Pawn pawn, IntVec3? fixedCenter = null, bool combat = false)
     {
         if (GetJob(pawn) is { Leaving: false })
             return true;
         if (pawn is not { Spawned: true, Dead: false, Faction: not null } || pawn.GetLord() != null || pawn.AllComps.Count == 0)
             return false;
 
-        LordJob_BlackMechShelter job = new();
+        LordJob_BlackMechShelter job = new()
+        {
+            FixedCenter = fixedCenter ?? IntVec3.Invalid,
+            Combat = combat,
+            Arriving = !fixedCenter.HasValue
+        };
         ShelterArea area = new(pawn.Map, job);
         if (!area.Contains(pawn.Position) && !area.FindReturnCell(pawn).IsValid)
             return false;
@@ -26,7 +32,26 @@ internal static class ShelterBehavior
         return IsSheltering(pawn);
     }
 
-    internal static bool IsSheltering(Pawn pawn) => GetJob(pawn) is { Leaving: false };
+    private static readonly CachedTexture AvoidIcon = new("GD5ME/UI/Commands/BlackMechShelter/AvoidCombat");
+    private static readonly CachedTexture FightIcon = new("GD5ME/UI/Commands/BlackMechShelter/FightBack");
+
+    internal static bool IsSheltering(Pawn pawn) => pawn is { Spawned: true } && GetJob(pawn) is { Leaving: false };
+
+    internal static Gizmo CombatGizmo(Pawn pawn)
+    {
+        if (!IsSheltering(pawn))
+            return null;
+
+        bool combat = IsCombat(pawn);
+        return new Command_Action
+        {
+            defaultLabel = (combat ? "GD5ME_ShelterFight" : "GD5ME_ShelterAvoid").Translate(),
+            defaultDesc = (combat ? "GD5ME_ShelterFightDesc" : "GD5ME_ShelterAvoidDesc").Translate(),
+            icon = combat ? FightIcon.Texture : AvoidIcon.Texture,
+            action = () => SetCombat(pawn, !combat)
+        };
+    }
+
 
     internal static bool IsCombat(Pawn pawn) => GetJob(pawn) is { Leaving: false, Combat: true };
 
@@ -64,6 +89,9 @@ internal static class ShelterBehavior
     }
 
     internal static LordJob_BlackMechShelter GetJob(Pawn pawn) => pawn?.GetLord()?.LordJob as LordJob_BlackMechShelter;
+
+    // 地点在任务结束后仍区分待回收的后台地图与玩家已接手的现场。
+    internal static bool CanDigOnExit(Pawn pawn) => pawn.Map?.Parent is LastStandSite { BackgroundActive: false };
 
     private static void ResetOrders(Pawn pawn)
     {
@@ -116,6 +144,7 @@ public sealed class LordJob_BlackMechShelter : LordJob
     internal bool Combat;
     internal bool Leaving;
     internal bool Arriving = true;
+    internal IntVec3 FixedCenter = IntVec3.Invalid;
     internal IntVec3 FallbackCenter = IntVec3.Invalid;
 
     internal bool CanFight => Combat && !Leaving && !Arriving;
@@ -138,6 +167,7 @@ public sealed class LordJob_BlackMechShelter : LordJob
         Scribe_Values.Look(ref Combat, "combat");
         Scribe_Values.Look(ref Leaving, "leaving");
         Scribe_Values.Look(ref Arriving, "arriving", true);
+        Scribe_Values.Look(ref FixedCenter, "fixedCenter", IntVec3.Invalid);
         Scribe_Values.Look(ref FallbackCenter, "fallbackCenter", IntVec3.Invalid);
     }
 

@@ -35,7 +35,7 @@ internal static class ShelterRepairUtility
         return target != null && target.Spawned && !target.Dead && !target.IsBurning()
             && !target.IsFighting() && !IsFleeing(target)
             && !target.InAggroMentalState && !target.HostileTo(worker)
-            && ShelterQuestPart.IsSheltered(target);
+            && ShelterBehavior.IsSheltering(target);
     }
 
     internal static AcceptanceReport CanOrderRepair(Pawn worker, Pawn target)
@@ -85,7 +85,7 @@ public sealed class FloatMenuOptionProvider_RepairShelteredMech : FloatMenuOptio
 
     public override IEnumerable<FloatMenuOption> GetOptionsFor(Pawn clickedPawn, FloatMenuContext context)
     {
-        if (!ShelterQuestPart.IsSheltered(clickedPawn))
+        if (!ShelterBehavior.IsSheltering(clickedPawn))
             yield break;
 
         Pawn worker = context.FirstSelectedPawn;

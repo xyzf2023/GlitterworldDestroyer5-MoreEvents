@@ -12,6 +12,7 @@ public sealed class MoreEventsMod : Mod
     internal static bool HostileMechRefitsAvailable { get; } = ModsConfig.IsActive("qiuci.gd5.expansion");
     internal static bool EnableHostileMechRefits => HostileMechRefitsAvailable && settings?.enableHostileMechRefits == true;
     public static bool UseCuteTyrantEmote => settings != null && settings.useCuteTyrantEmote;
+    internal static bool UseRealtimeLastStand => settings?.realtimeLastStand == true;
     public static bool EnableHostileTyrantArmor => settings?.enableHostileTyrantArmor ?? true;
     internal static bool EnableHostileMarchRampart => settings?.enableHostileMarchRampart ?? true;
     internal static bool EnableHostileCentipedeCharger => settings?.enableHostileCentipedeCharger ?? true;
@@ -32,6 +33,7 @@ public sealed class MoreEventsMod : Mod
         Listing_Standard listing = new Listing_Standard();
         listing.Begin(inRect);
         listing.CheckboxLabeled("GD5ME_UseCuteTyrantEmote".Translate(), ref settings.useCuteTyrantEmote);
+        listing.CheckboxLabeled("GD5ME_RealtimeLastStand".Translate(), ref settings.realtimeLastStand);
         if (HostileMechRefitsAvailable)
             DrawHostileMechRefitSetting(listing);
         listing.End();
@@ -72,6 +74,7 @@ public sealed class MoreEventsMod : Mod
 public sealed class MoreEventsSettings : ModSettings
 {
     public bool useCuteTyrantEmote;
+    public bool realtimeLastStand;
     public bool enableHostileMechRefits = true;
     public bool enableHostileTyrantArmor = true;
     public bool enableHostileMarchRampart = true;
@@ -82,6 +85,7 @@ public sealed class MoreEventsSettings : ModSettings
     {
         base.ExposeData();
         Scribe_Values.Look(ref useCuteTyrantEmote, "useCuteTyrantEmote", false);
+        Scribe_Values.Look(ref realtimeLastStand, "realtimeLastStand");
         Scribe_Values.Look(ref enableHostileMechRefits, "enableHostileMechRefits", true);
         // 专属改件只在配置文件中设置，保留默认值以便直接编辑。
         Scribe_Values.Look(ref enableHostileTyrantArmor, nameof(enableHostileTyrantArmor), true, forceSave: true);

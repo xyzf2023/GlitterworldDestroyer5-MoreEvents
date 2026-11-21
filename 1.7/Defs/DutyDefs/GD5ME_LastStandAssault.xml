@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <DutyDef>
+    <defName>GD5ME_LastStandAssault</defName>
+    <thinkNode Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="xyzf.GD5ME.LastStand.JobGiver_LastStandAssault" />
+        <li Class="JobGiver_WanderNearDutyLocation">
+          <wanderRadius>12</wanderRadius>
+          <locomotionUrgency>Walk</locomotionUrgency>
+          <expireOnNearbyEnemy>true</expireOnNearbyEnemy>
+        </li>
+      </subNodes>
+    </thinkNode>
+  </DutyDef>
+</Defs>

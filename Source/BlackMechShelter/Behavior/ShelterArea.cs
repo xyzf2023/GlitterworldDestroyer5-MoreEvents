@@ -15,18 +15,18 @@ internal readonly struct ShelterArea
     internal ShelterArea(Map map, LordJob_BlackMechShelter job)
     {
         this.map = map;
-        home = map.areaManager.Home;
-        if (home.TrueCount == 0 && !job.FallbackCenter.IsValid)
+        home = job.FixedCenter.IsValid ? null : map.areaManager.Home;
+        if (home?.TrueCount == 0 && !job.FallbackCenter.IsValid)
             job.FallbackCenter = FindColonyCenter(map);
-        center = job.FallbackCenter;
+        center = job.FixedCenter.IsValid ? job.FixedCenter : job.FallbackCenter;
     }
 
     internal bool Contains(IntVec3 cell) => cell.InBounds(map) &&
-        (home.TrueCount > 0 ? home[cell] : cell.InHorDistOf(center, FallbackRadius));
+        (home is { TrueCount: > 0 } ? home[cell] : cell.InHorDistOf(center, FallbackRadius));
 
     internal IntVec3 FindReturnCell(Pawn pawn, bool onFoot = true)
     {
-        IEnumerable<IntVec3> candidates = home.TrueCount > 0
+        IEnumerable<IntVec3> candidates = home is { TrueCount: > 0 }
             ? home.ActiveCells
             : GenRadial.RadialCellsAround(center, FallbackRadius, useCenter: true);
         int bestDistance = int.MaxValue;
