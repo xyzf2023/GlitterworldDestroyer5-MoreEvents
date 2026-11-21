@@ -4,6 +4,7 @@ using GD3;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using xyzf.GD5ME.SoulReturn;
 
 namespace xyzf.GD5ME.LastStand;
 
@@ -280,9 +281,21 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
         else
             Find.SignalManager.SendSignal(new Signal(signal));
         LastStandSite battlefield = site;
+        // 原任务结算会释放守军引用，先记下这次遭遇的实际遗体。
+        Corpse scytherCorpse = scyther?.Corpse;
+        Corpse lancerCorpse = lancer?.Corpse;
         quest.End(outcome, sendLetter: false, playSound: false);
         battlefield?.RemoveUnvisitedBattlefield();
+        if (battlefield?.Map is { Disposed: false } map &&
+            map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer).Count > 0 &&
+            (HasFallenDefender(map, scytherCorpse) || HasFallenDefender(map, lancerCorpse)))
+        {
+            SoulReturnOffers.TryOfferAfterLastStand(map);
+        }
     }
+
+    private static bool HasFallenDefender(Map map, Corpse corpse) =>
+        corpse?.MapHeld == map && SoulReturnQuestPart.IsEligibleCorpse(corpse);
 
     private void EndUnavailable(string reason)
     {

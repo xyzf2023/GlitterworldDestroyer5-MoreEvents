@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef>
+    <defName>GD5ME_SoulReturn</defName>
+    <isRootSpecial>true</isRootSpecial>
+    <randomlySelectable>false</randomlySelectable>
+    <defaultChallengeRating>3</defaultChallengeRating>
+    <affectedByPoints>false</affectedByPoints>
+    <everAcceptableInSpace>true</everAcceptableInSpace>
+    <endOnColonyMove>false</endOnColonyMove>
+    <questAvailableLetterTextIsDescription>true</questAvailableLetterTextIsDescription>
+    <questNameRules>
+      <rulesStrings><li>questName->魂归枯海</li></rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->殖民地接收到一段简短的通讯。\n\n&lt;i&gt;“至[soulReturnRecipientName]，\n\n我们得知有[soulReturnNumber]黑衣同伴倒在你们附近。能否将[soulReturnPronoun]的遗体归还？我们希望将[soulReturnPronoun]葬入枯海。\n\n如果你同意，选中遗体并打上灵能印记。我们稍后会取走。\n\n此致，\n\n黑衣机械巢。”&lt;/i&gt;</li>
+        <li>soulReturnNumber(soulReturnCorpseCount==1)->一位</li>
+        <li>soulReturnNumber(soulReturnCorpseCount&gt;=2)->几位</li>
+        <li>soulReturnPronoun(soulReturnCorpseCount==1)->它</li>
+        <li>soulReturnPronoun(soulReturnCorpseCount&gt;=2)->它们</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <questContentRules>
+      <rulesStrings>
+        <li>successLetterLabel->TODO</li>
+        <li>successLetterText->TODO</li>
+      </rulesStrings>
+    </questContentRules>
+    <root Class="xyzf.GD5ME.SoulReturn.QuestNode_Root_SoulReturn" />
+  </QuestScriptDef>
+</Defs>

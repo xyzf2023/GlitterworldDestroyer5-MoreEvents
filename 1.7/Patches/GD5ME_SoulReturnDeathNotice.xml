@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/ThingDef[defName="Mech_BlackScyther" or defName="Mech_BlackLancer"]/comps</xpath>
+    <value>
+      <li Class="xyzf.GD5ME.SoulReturn.CompProperties_SoulReturnDeathNotice" />
+    </value>
+  </Operation>
+</Patch>
