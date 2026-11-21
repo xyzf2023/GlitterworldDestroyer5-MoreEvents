@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME.PassingLegion.PlayerAttack>The hermit crab has taken damage and is now attacking the colony.</GD5ME.PassingLegion.PlayerAttack>
+  <GD5ME.PassingLegion.PathBlocked>The hermit crab cannot find a way through and is now attacking the colony.</GD5ME.PassingLegion.PathBlocked>
+  <GD5ME.ConstructionCrew.PlayerAttack>The mechanoid construction crew has taken damage and is now attacking the colony.</GD5ME.ConstructionCrew.PlayerAttack>
+  <GD5ME.ConstructionCrew.PathBlocked>The mechanoid construction crew cannot find a way through and is now attacking the colony.</GD5ME.ConstructionCrew.PathBlocked>
+</LanguageData>

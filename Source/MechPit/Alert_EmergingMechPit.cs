@@ -11,10 +11,12 @@ public sealed class Alert_EmergingMechPit : Alert_Critical
     public override string GetLabel()
     {
         MechPitGroundSpawner spawner = FindNextSpawner();
-        return spawner == null ? "机械族破土而出" : $"机械族即将破土而出：{spawner.TicksUntilSpawn.ToStringTicksToPeriodVerbose()}";
+        return spawner == null
+            ? "GD5ME_MechPitEmerging".Translate()
+            : "GD5ME_MechPitEmergingIn".Translate(spawner.TicksUntilSpawn.ToStringTicksToPeriodVerbose());
     }
 
-    public override TaggedString GetExplanation() => "一大批机械族即将通过地下通道进攻殖民地。做好战斗准备！";
+    public override TaggedString GetExplanation() => "GD5ME_MechPitEmergingDesc".Translate();
 
     public override AlertReport GetReport() => AlertReport.CulpritIs(FindNextSpawner());
 

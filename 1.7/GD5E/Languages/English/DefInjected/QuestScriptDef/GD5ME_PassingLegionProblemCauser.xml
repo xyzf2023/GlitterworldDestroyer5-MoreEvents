@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_PassingLegionProblemCauser.questNameRules.rulesStrings>
+    <li>questName->Mech cluster with [deviceLabel]</li>
+  </GD5ME_PassingLegionProblemCauser.questNameRules.rulesStrings>
+  <GD5ME_PassingLegionProblemCauser.questDescriptionRules.rulesStrings>
+    <li>questDescription->A mech cluster has been deployed near [map_definite]. It appears to have been built by the hermit crab that passed through the colony a few days ago.\n\nThe cluster contains a [deviceLabel]. It will continue to affect the colony until you move out of range or send a caravan to destroy it.\n\nThe garrison appears to be larger than usual for a mech cluster.</li>
+  </GD5ME_PassingLegionProblemCauser.questDescriptionRules.rulesStrings>
+</LanguageData>

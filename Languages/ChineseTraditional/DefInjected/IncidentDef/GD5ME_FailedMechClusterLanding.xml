@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_FailedMechClusterLanding.label>墜毀的機械集群</GD5ME_FailedMechClusterLanding.label>
+  <GD5ME_FailedMechClusterLanding.letterLabel>墜毀的機械集群</GD5ME_FailedMechClusterLanding.letterLabel>
+  <GD5ME_FailedMechClusterLanding.letterText>一個機械戰鬥集群嘗試在附近降落，但空投艙似乎出了點故障，集群的大部分建築與機械族都直接墜毀了。\n\n你可以透過拆解機械族屍體和建築殘骸來回收資源。</GD5ME_FailedMechClusterLanding.letterText>
+</LanguageData>

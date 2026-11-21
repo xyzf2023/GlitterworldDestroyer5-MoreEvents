@@ -117,7 +117,7 @@ namespace xyzf.GD5ME.MechBurrow
             base.Tick();
             if (Spawned && Find.TickManager.TicksGame > collapseTick)
             {
-                Messages.Message("一处坑洞坍塌了。", new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent,
+                Messages.Message("GD5ME_MechBurrowCollapsed".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent,
                     historical: false);
                 EffecterDefOf.ImpactSmallDustCloud.Spawn(Position, Map).Cleanup();
                 FillIn();

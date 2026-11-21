@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_SoulReturn.questNameRules.rulesStrings>
+    <li>questName->Return to the Dry Sea</li>
+  </GD5ME_SoulReturn.questNameRules.rulesStrings>
+  <GD5ME_SoulReturn.questDescriptionRules.rulesStrings>
+    <li>questDescription->The colony has received a short message.\n\n&lt;i&gt;“To [soulReturnRecipientName],\n\nWe have learned that [soulReturnNumber] of our black-clad comrades fell near your colony. Could you send [soulReturnPronoun] back to us? We wish to lay [soulReturnPronoun] to rest in the dry sea.\n\nIf you agree, select the remains and apply a psychic mark. We will retrieve them later.\n\nSincerely,\n\nThe Black Mechanoid Hive”&lt;/i&gt;</li>
+    <li>soulReturnNumber(soulReturnCorpseCount==1)->one</li>
+    <li>soulReturnNumber(soulReturnCorpseCount&gt;=2)->several</li>
+    <li>soulReturnPronoun(soulReturnCorpseCount==1)->it</li>
+    <li>soulReturnPronoun(soulReturnCorpseCount&gt;=2)->them</li>
+  </GD5ME_SoulReturn.questDescriptionRules.rulesStrings>
+  <GD5ME_SoulReturn.questContentRules.rulesStrings>
+    <li>successLetterLabel->Remains returned</li>
+    <li>successLetterText->You sense gratitude in the psychic waves.</li>
+  </GD5ME_SoulReturn.questContentRules.rulesStrings>
+</LanguageData>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_MechPitEmerging>机械族破土而出</GD5ME_MechPitEmerging>
+  <GD5ME_MechPitEmergingIn>机械族即将破土而出：{0}</GD5ME_MechPitEmergingIn>
+  <GD5ME_MechPitEmergingDesc>一大批机械族即将通过地下通道进攻殖民地。做好战斗准备！</GD5ME_MechPitEmergingDesc>
+  <GD5ME_MechPitOpenedLabel>地面被凿穿</GD5ME_MechPitOpenedLabel>
+  <GD5ME_MechPitOpenedText>地下的机械族破开地面，形成了一个庞大的通道。它们要出来了！</GD5ME_MechPitOpenedText>
+  <GD5ME_MechPitAttackLabel>机械族进攻</GD5ME_MechPitAttackLabel>
+  <GD5ME_MechPitAttackText>一个强袭暴君带着大量机械族蜂拥而出，准备战斗！</GD5ME_MechPitAttackText>
+  <GD5ME_MechPitCollapsed>地下通道自然坍塌了。</GD5ME_MechPitCollapsed>
+  <GD5ME_MechBurrowCollapsed>一处坑洞坍塌了。</GD5ME_MechBurrowCollapsed>
+  <GD5ME_MechPitHaulingFallback>正在将物品搬运到巨型机械族地下通道并丢弃。</GD5ME_MechPitHaulingFallback>
+  <GD5ME_MechPitHauling>正在将{0}搬运到{1}并丢弃。</GD5ME_MechPitHauling>
+</LanguageData>

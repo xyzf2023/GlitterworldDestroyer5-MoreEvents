@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_SoulReturn.questNameRules.rulesStrings>
+    <li>questName-&gt;魂歸枯海</li>
+  </GD5ME_SoulReturn.questNameRules.rulesStrings>
+  <GD5ME_SoulReturn.questDescriptionRules.rulesStrings>
+    <li>questDescription-&gt;殖民地接收到一段簡短的通訊。\n\n&lt;i&gt;「至[soulReturnRecipientName]，\n\n我們得知有[soulReturnNumber]黑衣同伴倒在你們附近。能否將[soulReturnPronoun]的遺體歸還？我們希望將[soulReturnPronoun]葬入枯海。\n\n如果你同意，選取遺體並打上靈能印記。我們稍後會取走。\n\n此致，\n\n黑衣機械巢。」&lt;/i&gt;</li>
+    <li>soulReturnNumber(soulReturnCorpseCount==1)-&gt;一位</li>
+    <li>soulReturnNumber(soulReturnCorpseCount&gt;=2)-&gt;幾位</li>
+    <li>soulReturnPronoun(soulReturnCorpseCount==1)-&gt;它</li>
+    <li>soulReturnPronoun(soulReturnCorpseCount&gt;=2)-&gt;它們</li>
+  </GD5ME_SoulReturn.questDescriptionRules.rulesStrings>
+  <GD5ME_SoulReturn.questContentRules.rulesStrings>
+    <li>successLetterLabel-&gt;遺體已歸還</li>
+    <li>successLetterText-&gt;你能感受到靈能波動中蘊含的謝意。</li>
+  </GD5ME_SoulReturn.questContentRules.rulesStrings>
+</LanguageData>

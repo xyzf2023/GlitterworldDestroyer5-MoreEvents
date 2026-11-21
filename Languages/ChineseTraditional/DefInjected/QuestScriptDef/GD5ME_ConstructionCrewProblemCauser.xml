@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_ConstructionCrewProblemCauser.questNameRules.rulesStrings>
+    <li>questName-&gt;機械集群與[deviceLabel]</li>
+  </GD5ME_ConstructionCrewProblemCauser.questNameRules.rulesStrings>
+  <GD5ME_ConstructionCrewProblemCauser.questDescriptionRules.rulesStrings>
+    <li>questDescription-&gt;一個機械集群已經部署在[map_definite]不遠處，它似乎由幾天前路過殖民地的機械族建設隊建成。\n\n集群中部署了一台[deviceLabel]，它會持續影響殖民地，直到你主動離開影響範圍，或派遣一個遠行隊摧毀它。</li>
+  </GD5ME_ConstructionCrewProblemCauser.questDescriptionRules.rulesStrings>
+</LanguageData>

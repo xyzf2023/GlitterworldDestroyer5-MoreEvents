@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_MechTunnel.label>巨型機械族地下通道</GD5ME_MechTunnel.label>
+  <GD5ME_MechTunnel.description>一個由強襲暴君掘出的臨時地下通道，讓大量機械族能透過地下靠近殖民地。這個通道粗糙且不穩定，我們最好別貿然探索——不過，或許我們能把一些不需要的垃圾丟進去？\n\n這個巨型機械族地下通道會在一段時間後坍塌，不過我們也能主動回填。</GD5ME_MechTunnel.description>
+  <GD5ME_MechTunnelSpawner.label>正在塌陷的地面</GD5ME_MechTunnelSpawner.label>
+  <GD5ME_MechTunnelSpawner.description>有什麼東西破土而出</GD5ME_MechTunnelSpawner.description>
+</LanguageData>

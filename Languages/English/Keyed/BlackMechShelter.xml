@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_ShelterAvoid>Avoid combat</GD5ME_ShelterAvoid>
+  <GD5ME_ShelterAvoidDesc>Order this unit to avoid combat and protect itself as best it can.</GD5ME_ShelterAvoidDesc>
+  <GD5ME_ShelterFight>Fight</GD5ME_ShelterFight>
+  <GD5ME_ShelterFightDesc>Order this unit to fight back when it encounters enemies.</GD5ME_ShelterFightDesc>
+  <GD5ME_ShelterRepairNeedsMechanitor>Requires a mechanitor</GD5ME_ShelterRepairNeedsMechanitor>
+  <GD5ME_ShelterRepairNoSpeed>Repair speed is zero</GD5ME_ShelterRepairNoSpeed>
+  <GD5ME_ShelterRepairUnsafe>Cannot safely receive repairs</GD5ME_ShelterRepairUnsafe>
+  <GD5ME_ShelterRepairNotNeeded>No repairs needed</GD5ME_ShelterRepairNotNeeded>
+  <GD5ME_ShelterBeingRepaired>Being repaired by {0}</GD5ME_ShelterBeingRepaired>
+  <GD5ME_ShelterRepairCannotReserve>Cannot arrange repairs at the moment</GD5ME_ShelterRepairCannotReserve>
+  <GD5ME_ShelterArrivalUnavailable>The mechanoid could not safely reach the colony from the map edge. The shelter quest has ended.</GD5ME_ShelterArrivalUnavailable>
+  <GD5ME_ShelterMapUnavailable>The original location is no longer available. The shelter quest has ended.</GD5ME_ShelterMapUnavailable>
+  <GD5ME_ShelterRaidUnavailable>The pursuers could not arrive. The shelter quest has ended.</GD5ME_ShelterRaidUnavailable>
+  <GD5ME_ShelterRaidPursuit>These mechanoids are here to hunt down {0}.</GD5ME_ShelterRaidPursuit>
+</LanguageData>

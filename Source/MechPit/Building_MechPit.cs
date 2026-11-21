@@ -74,7 +74,7 @@ public sealed partial class Building_MechPit : Crater, IThingHolder
         base.Tick();
         if (Spawned && Find.TickManager.TicksGame >= collapseTick)
         {
-            Messages.Message("地下通道自然坍塌了。", new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent, historical: false);
+            Messages.Message("GD5ME_MechPitCollapsed".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent, historical: false);
             FillIn();
         }
         if (Spawned && HasDisposalOrders && this.IsHashIntervalTick(60))

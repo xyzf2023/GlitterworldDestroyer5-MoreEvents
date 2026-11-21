@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_MechPitEmerging>Mechanoids emerging</GD5ME_MechPitEmerging>
+  <GD5ME_MechPitEmergingIn>Mechanoids emerging in {0}</GD5ME_MechPitEmergingIn>
+  <GD5ME_MechPitEmergingDesc>A large force of mechanoids is about to attack the colony through the tunnel. Prepare for battle!</GD5ME_MechPitEmergingDesc>
+  <GD5ME_MechPitOpenedLabel>The ground has been breached</GD5ME_MechPitOpenedLabel>
+  <GD5ME_MechPitOpenedText>The mechanoids underground have broken through the surface, opening a huge tunnel. They're coming out!</GD5ME_MechPitOpenedText>
+  <GD5ME_MechPitAttackLabel>Mechanoid attack</GD5ME_MechPitAttackLabel>
+  <GD5ME_MechPitAttackText>A mole cricket and a swarm of mechanoids have poured out of the tunnel. Prepare for battle!</GD5ME_MechPitAttackText>
+  <GD5ME_MechPitCollapsed>The tunnel has collapsed on its own.</GD5ME_MechPitCollapsed>
+  <GD5ME_MechBurrowCollapsed>A burrow has collapsed.</GD5ME_MechBurrowCollapsed>
+  <GD5ME_MechPitHaulingFallback>Hauling items to the large mechanoid tunnel for disposal.</GD5ME_MechPitHaulingFallback>
+  <GD5ME_MechPitHauling>Hauling {0} to {1} for disposal.</GD5ME_MechPitHauling>
+</LanguageData>

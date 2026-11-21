@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_BlackMechShelter.questNameRules.rulesStrings>
+    <li>questName->Shelter [visitorName]</li>
+  </GD5ME_BlackMechShelter.questNameRules.rulesStrings>
+  <GD5ME_BlackMechShelter.questDescriptionRules.rulesStrings>
+    <li>questDescription->A [visitorName] has sent a distress signal to the colony. Badly wounded and separated from his companions during a mechanoid hive raid, he is still being hunted. He asks for shelter, help dealing with his pursuers, and two days to recover at the colony.\n\nIf you agree, the hive's pursuers will arrive soon. They may attack in multiple waves. Prepare for a fight.\n\nHe has taken heavy damage, but a mechanitor can repair him. With repairs, he may be able to help in the fighting.</li>
+  </GD5ME_BlackMechShelter.questDescriptionRules.rulesStrings>
+  <GD5ME_BlackMechShelter.questContentRules.rulesStrings>
+    <li>successLetterLabel->[visitorName] has left safely</li>
+    <li>successLetterText->[visitorName] has safely left the colony. The Black Mechanoid Hive sends the colony its deepest regards.</li>
+  </GD5ME_BlackMechShelter.questContentRules.rulesStrings>
+</LanguageData>

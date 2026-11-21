@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_LastStand.questNameRules.rulesStrings>
+    <li>questName->Last Stand</li>
+  </GD5ME_LastStand.questNameRules.rulesStrings>
+  <GD5ME_LastStand.questDescriptionRules.rulesStrings>
+    <li>questDescription->A group of black-clad mechanoids nearby has sent an urgent distress signal to the colony.\n\nThe mechanoid hive ambushed them on a scouting mission, and now they're surrounded. They fought off one wave, but the noise of the fighting drew more mechanoids to the area. With enemies still closing in, they stand little chance of getting out on their own.\n\nThey ask the colony to send reinforcements to help destroy the attackers. They must eliminate all pursuers before they can withdraw without revealing the location of the Black Mechanoid Hive's base.\n\nTime is short. The sooner help arrives, the better their chances of survival. Get ready and set out as soon as you can.</li>
+  </GD5ME_LastStand.questDescriptionRules.rulesStrings>
+  <GD5ME_LastStand.questContentRules.rulesStrings>
+    <li>raidLetterLabel->Mechanoid raid</li>
+    <li>raidLetterText->A group of mechanoids from [enemyFaction_name] has reached the battlefield. They're here to destroy the black-clad mechanoids.\n\nPrepare for battle!</li>
+    <li>finalRaidLetterText->A large force of mechanoids from [enemyFaction_name] has reached the battlefield to destroy the black-clad mechanoids.\n\nThis wave is much larger than the others. The hive is clearly making one last push. Hold out!</li>
+    <li>deathLetterLabel->{DEADPAWN} has fallen</li>
+    <li>deathLetterText->{DEADPAWN} fell in battle.\n\nCause of death: {CAUSE}</li>
+    <li>timeoutLetterLabel->The black-clad mechanoids have fallen</li>
+    <li>beforeArrivalLostLabel->The black-clad mechanoids have fallen</li>
+    <li>beforeArrivalLostText->The black-clad mechanoids never made it out.</li>
+    <li>selfRetreatLabel->The black-clad mechanoids have withdrawn</li>
+    <li>selfRetreatBothText->The black-clad mechanoids won a hard fight and have left on their own.</li>
+    <li>selfRetreatScytherText->The black-clad mechanoids won the battle at a heavy cost. The black-clad lancer never left the battlefield.</li>
+    <li>selfRetreatLancerText->The black-clad mechanoids won the battle at a heavy cost. The black-clad scyther never left the battlefield.</li>
+    <li>timeoutLetterText->The black-clad mechanoids never made it out.</li>
+    <li>bothSurvivedLetterLabel->The black-clad mechanoids have escaped</li>
+    <li>bothSurvivedLetterText->We helped the lancer and scyther defeat the enemy and withdraw safely.\n\nThe Black Mechanoid Hive sends you its sincere thanks.</li>
+    <li>oneSurvivedLetterLabel->{SURVIVOR} escaped</li>
+    <li>oneSurvivedLetterText->We could only get {SURVIVOR} out safely.\n\nThe Black Mechanoid Hive thanks you for your help.</li>
+    <li>allLostLetterLabel->Withdrawal failed</li>
+    <li>allLostLetterText->We were unable to help the lancer and scyther escape.</li>
+    <li>hostileLetterLabel->The Black Mechanoid Hive has turned hostile</li>
+    <li>hostileLetterText->The quest failed because the Black Mechanoid Hive turned hostile.</li>
+  </GD5ME_LastStand.questContentRules.rulesStrings>
+</LanguageData>

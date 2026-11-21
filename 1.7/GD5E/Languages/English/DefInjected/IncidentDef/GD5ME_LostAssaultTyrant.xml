@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_LostAssaultTyrant.label>lost mole cricket</GD5ME_LostAssaultTyrant.label>
+  <GD5ME_LostAssaultTyrant.letterLabel>Threat below ground</GD5ME_LostAssaultTyrant.letterLabel>
+  <GD5ME_LostAssaultTyrant.letterText>Something underground is closing in fast. It appears to be heading straight for the colony's most lavish room! Is it going to destroy the place?!</GD5ME_LostAssaultTyrant.letterText>
+  <GD5ME_LostAssaultTyrant.modExtensions.0.approachLetterLabel>A mole cricket?!</GD5ME_LostAssaultTyrant.modExtensions.0.approachLetterLabel>
+  <GD5ME_LostAssaultTyrant.modExtensions.0.approachLetterText>From the sound of metal grinding against earth and stone, it's a mole cricket in &lt;b&gt;Bloodbath&lt;/b&gt;! Why is it coming here?!\n\nIt's about to emerge!</GD5ME_LostAssaultTyrant.modExtensions.0.approachLetterText>
+  <GD5ME_LostAssaultTyrant.modExtensions.0.departureLetterLabel>A false alarm...?</GD5ME_LostAssaultTyrant.modExtensions.0.departureLetterLabel>
+  <GD5ME_LostAssaultTyrant.modExtensions.0.departureLetterText>The mole cricket looks confused... It heads back underground without attacking the colony. It almost looks embarrassed as it leaves. Maybe it just got lost...?\n\nWhatever happened, the danger has passed.</GD5ME_LostAssaultTyrant.modExtensions.0.departureLetterText>
+</LanguageData>

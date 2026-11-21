@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_SoulReturnDeliver>打上靈能印記</GD5ME_SoulReturnDeliver>
+  <GD5ME_SoulReturnDeliverDesc>為這具遺體標記特殊的靈能訊號，稍後黑衣機械巢會傳送走這具遺體。</GD5ME_SoulReturnDeliverDesc>
+  <GD5ME_SoulReturnNoCorpses>任務地點已沒有可交付的遺骸</GD5ME_SoulReturnNoCorpses>
+  <GD5ME_SoulReturnFollowUpLabel>一封信</GD5ME_SoulReturnFollowUpLabel>
+  <GD5ME_SoulReturnFollowUpText>一封字跡工整的信被靈能傳送到殖民地的桌上。\n\n&lt;i&gt;「我們已經將犧牲者埋入枯海。黑衣機械巢不會忘記是你們讓這群戰士能埋葬在他們應在的地方。由衷感謝。\n\n此致，\n\n黑衣機械巢。」&lt;/i&gt;\n\n信的旁邊，還放著一束潔白的安靈百合。</GD5ME_SoulReturnFollowUpText>
+</LanguageData>

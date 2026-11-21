@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_DamagedMF_SeedreaperAircraftFacility.label>受損的試驗場航空構築體</GD5ME_DamagedMF_SeedreaperAircraftFacility.label>
+  <GD5ME_DamagedMF_SeedreaperAircraftFacility.description>為噬種天鯤校準航線並持續部署機械伊蚊的高空構築體。四座構築體共同維持試驗場上空的航跡鎖定；全部摧毀後，噬種天鯤將被迫親自降臨。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedMF_SeedreaperAircraftFacility.description>
+  <GD5ME_DamagedMF_SeedreaperFlightStabilizer.label>受損的滅種航跡穩定器</GD5ME_DamagedMF_SeedreaperFlightStabilizer.label>
+  <GD5ME_DamagedMF_SeedreaperFlightStabilizer.description>維持天鯤試驗場航跡鎖定的裝置。全部四座被摧毀後，天鯤才會降臨。每輪部署四隻機械伊蚊；全圖存活數量達到上限時暫停補充。採用與心靈遮蔽髓相同的結構強度和傷害減免。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedMF_SeedreaperFlightStabilizer.description>
+</LanguageData>

@@ -244,7 +244,8 @@ public sealed class MechPitRaidController : MapComponent, IThingHolder
                 : null;
             sound ??= DefDatabase<SoundDef>.GetNamedSilentFail("Tunnel_End");
             sound?.PlayOneShot(SoundInfo.InMap(target));
-            Find.LetterStack.ReceiveLetter("机械族进攻", "一个强袭暴君带着大量机械族蜂拥而出，准备战斗！", LetterDefOf.ThreatBig, target, faction);
+            Find.LetterStack.ReceiveLetter("GD5ME_MechPitAttackLabel".Translate(), "GD5ME_MechPitAttackText".Translate(),
+                LetterDefOf.ThreatBig, target, faction);
         }
 
         public IThingHolder ParentHolder => controller;

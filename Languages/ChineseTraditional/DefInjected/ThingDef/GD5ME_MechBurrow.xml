@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_MechBurrow.label>坑洞</GD5ME_MechBurrow.label>
+  <GD5ME_MechBurrow.description>機械族掘出的地下通道。洞壁過於陡峭，無法攀爬。它本身就不穩定，一段時間後便會坍塌。</GD5ME_MechBurrow.description>
+  <GD5ME_MechBurrowSpawner.label>正在塌陷的地面</GD5ME_MechBurrowSpawner.label>
+  <GD5ME_MechBurrowSpawner.description>有什麼東西破土而出。</GD5ME_MechBurrowSpawner.description>
+</LanguageData>

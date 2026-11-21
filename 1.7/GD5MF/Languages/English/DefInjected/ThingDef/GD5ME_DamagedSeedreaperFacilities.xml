@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_DamagedMF_SeedreaperAircraftFacility.label>damaged trial-site aviation facility</GD5ME_DamagedMF_SeedreaperAircraftFacility.label>
+  <GD5ME_DamagedMF_SeedreaperAircraftFacility.description>A high-altitude facility that calibrates the Seedreaper Leviathan's flightpath and continuously deploys mechanoid mosquitoes. Four facilities maintain its flightpath lock above the trial site. With all four destroyed, the Seedreaper Leviathan is forced to descend.\n\nThe crash damaged this device. We can safely dismantle it and salvage some useful materials.</GD5ME_DamagedMF_SeedreaperAircraftFacility.description>
+  <GD5ME_DamagedMF_SeedreaperFlightStabilizer.label>damaged ecocide flightpath stabilizer</GD5ME_DamagedMF_SeedreaperFlightStabilizer.label>
+  <GD5ME_DamagedMF_SeedreaperFlightStabilizer.description>A device that maintains the flightpath lock above the Seedreaper trial site. The Seedreaper descends once all four devices have been destroyed. Each wave deploys four mechanoid mosquitoes, with reinforcements paused when the map reaches the cap on living mosquitoes. The device has the same durability and damage reduction as psychic shielding marrow.\n\nThe crash damaged this device. We can safely dismantle it and salvage some useful materials.</GD5ME_DamagedMF_SeedreaperFlightStabilizer.description>
+</LanguageData>

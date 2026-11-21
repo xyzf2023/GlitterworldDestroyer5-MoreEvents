@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_LastStand.questNameRules.rulesStrings>
+    <li>questName-&gt;背水一戰</li>
+  </GD5ME_LastStand.questNameRules.rulesStrings>
+  <GD5ME_LastStand.questDescriptionRules.rulesStrings>
+    <li>questDescription-&gt;一隊附近的黑衣機械族向殖民地發來了緊急求援訊號。\n\n它們在偵察途中被機械巢襲擊，如今陷入重重包圍中。雖然它們擊退了一波敵人，但戰鬥發出的動靜吸引了周圍的機械族。面對不斷趕來的敵人，僅靠它們自己恐怕難以全身而退。\n\n它們請求殖民地派出援軍，協助消滅來襲的機械族。為了避免暴露黑衣機械巢據點的位置，它們必須清除所有追蹤者，才能撤離。\n\n戰況緊急。支援越早抵達，它們生還的機會就越大。做好準備，盡快出發。</li>
+  </GD5ME_LastStand.questDescriptionRules.rulesStrings>
+  <GD5ME_LastStand.questContentRules.rulesStrings>
+    <li>raidLetterLabel-&gt;機械族襲擊</li>
+    <li>raidLetterText-&gt;一群[enemyFaction_name]的機械族到達戰場，它們為殲滅黑衣機械族而來。\n\n做好戰鬥準備！</li>
+    <li>finalRaidLetterText-&gt;一大群[enemyFaction_name]的機械族到達戰場，它們為殲滅黑衣機械族而來。\n\n這波的規模格外龐大，顯然是機械巢的最後手段。堅持過去！</li>
+    <li>deathLetterLabel-&gt;{DEADPAWN}陣亡</li>
+    <li>deathLetterText-&gt;{DEADPAWN}在交戰中陣亡。\n\n死因：{CAUSE}</li>
+    <li>timeoutLetterLabel-&gt;黑衣機械族已犧牲</li>
+    <li>beforeArrivalLostLabel-&gt;黑衣機械族已犧牲</li>
+    <li>beforeArrivalLostText-&gt;黑衣機械族們終究沒能突出重圍。</li>
+    <li>selfRetreatLabel-&gt;黑衣機械族已撤離</li>
+    <li>selfRetreatBothText-&gt;雖然戰鬥很激烈，但黑衣機械族贏得了最後的勝利。它們已經自行離開。</li>
+    <li>selfRetreatScytherText-&gt;雖然戰鬥取得了最終的勝利，但黑衣機械族們付出了慘痛的代價。黑衣靜螳永遠地留在了這片戰場。</li>
+    <li>selfRetreatLancerText-&gt;雖然戰鬥取得了最終的勝利，但黑衣機械族們付出了慘痛的代價。黑衣飛螳永遠地留在了這片戰場。</li>
+    <li>timeoutLetterText-&gt;黑衣機械族們終究沒能突出重圍。</li>
+    <li>bothSurvivedLetterLabel-&gt;黑衣機械族成功撤離</li>
+    <li>bothSurvivedLetterText-&gt;我們成功幫助靜螳和飛螳消滅所有敵軍並撤離。\n\n黑衣機械巢向你表達由衷的感謝。</li>
+    <li>oneSurvivedLetterLabel-&gt;{SURVIVOR}成功撤離</li>
+    <li>oneSurvivedLetterText-&gt;雖然沒能救下所有黑衣機械族，但至少{SURVIVOR}平安地離開了。\n\n黑衣機械巢向你表達感謝。</li>
+    <li>allLostLetterLabel-&gt;撤離失敗</li>
+    <li>allLostLetterText-&gt;我們沒能幫助靜螳和飛螳成功撤離。</li>
+    <li>hostileLetterLabel-&gt;黑衣機械巢已敵對</li>
+    <li>hostileLetterText-&gt;由於黑衣機械巢轉入敵對狀態，任務失敗了。</li>
+  </GD5ME_LastStand.questContentRules.rulesStrings>
+</LanguageData>

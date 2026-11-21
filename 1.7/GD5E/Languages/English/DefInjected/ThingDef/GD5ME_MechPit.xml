@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_MechTunnel.label>large mechanoid tunnel</GD5ME_MechTunnel.label>
+  <GD5ME_MechTunnel.description>A temporary tunnel dug by a mole cricket so a large force of mechanoids can approach the colony underground. The tunnel is rough and unstable. We'd best stay out of it, but perhaps we could throw some unwanted junk down there.\n\nThe tunnel will collapse after a while. We can also fill it in ourselves.</GD5ME_MechTunnel.description>
+  <GD5ME_MechTunnelSpawner.label>collapsing ground</GD5ME_MechTunnelSpawner.label>
+  <GD5ME_MechTunnelSpawner.description>Something is breaking through the surface.</GD5ME_MechTunnelSpawner.description>
+</LanguageData>

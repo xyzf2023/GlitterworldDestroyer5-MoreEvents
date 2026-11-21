@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_BlackMechShelter.questNameRules.rulesStrings>
+    <li>questName-&gt;庇護[visitorName]</li>
+  </GD5ME_BlackMechShelter.questNameRules.rulesStrings>
+  <GD5ME_BlackMechShelter.questDescriptionRules.rulesStrings>
+    <li>questDescription-&gt;一名[visitorName]向殖民地發來了求援訊號。他在一次機械巢的突襲中與同伴失散，身受重傷，還有機械族正在追捕他。他請求殖民地的庇護，幫他解決追兵，並讓他在殖民地休整兩天。\n\n如果同意，機械巢的追兵很快會抵達殖民地。追兵可能分成多波來襲，準備好戰鬥。\n\n雖然他受損很嚴重，但並非不可修復。如果能指派機械師維修，他或許也能在戰鬥中出一份力。</li>
+  </GD5ME_BlackMechShelter.questDescriptionRules.rulesStrings>
+  <GD5ME_BlackMechShelter.questContentRules.rulesStrings>
+    <li>successLetterLabel-&gt;[visitorName]安全撤離</li>
+    <li>successLetterText-&gt;[visitorName]已安全地離開殖民地。黑衣機械巢對殖民地致以崇高的敬意。</li>
+  </GD5ME_BlackMechShelter.questContentRules.rulesStrings>
+</LanguageData>

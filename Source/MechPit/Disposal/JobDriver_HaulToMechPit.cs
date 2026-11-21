@@ -19,9 +19,9 @@ public sealed class JobDriver_HaulToMechPit : JobDriver
         Thing load = TargetThingA;
         Building_MechPit pit = Pit;
         if (load == null || pit == null)
-            return "正在将物品搬运到巨型机械族地下通道并丢弃。";
+            return "GD5ME_MechPitHaulingFallback".Translate();
 
-        return $"正在将{load.Label}搬运到{pit.LabelShort}并丢弃。";
+        return "GD5ME_MechPitHauling".Translate(load.Label, pit.LabelShort);
     }
 
     public override bool TryMakePreToilReservations(bool errorOnFailed)

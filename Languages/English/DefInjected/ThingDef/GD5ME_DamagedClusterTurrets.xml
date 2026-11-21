@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_DamagedTurret_AutoMiniTurret.label>damaged mini-slugger turret</GD5ME_DamagedTurret_AutoMiniTurret.label>
+  <GD5ME_DamagedTurret_AutoMiniTurret.description>A self-powered turret armed with a mini-slugger. It deals little damage, but it has a long range.\n\nThe crash left this turret unable to fire. We can safely dismantle it and salvage some useful materials.</GD5ME_DamagedTurret_AutoMiniTurret.description>
+  <GD5ME_DamagedTurret_AutoChargeBlaster.label>damaged auto charge turret</GD5ME_DamagedTurret_AutoChargeBlaster.label>
+  <GD5ME_DamagedTurret_AutoChargeBlaster.description>A self-powered turret armed with a charge blaster. It cannot fire at close targets.\n\nThe crash left this turret unable to fire. We can safely dismantle it and salvage some useful materials.</GD5ME_DamagedTurret_AutoChargeBlaster.description>
+  <GD5ME_DamagedTurret_AutoInferno.label>damaged auto inferno turret</GD5ME_DamagedTurret_AutoInferno.label>
+  <GD5ME_DamagedTurret_AutoInferno.description>A self-powered turret armed with an inferno cannon. It cannot fire at close targets.\n\nThe crash left this turret unable to fire. We can safely dismantle it and salvage some useful materials.</GD5ME_DamagedTurret_AutoInferno.description>
+  <GD5ME_DamagedTurret_AutoMortar.label>damaged auto mortar</GD5ME_DamagedTurret_AutoMortar.label>
+  <GD5ME_DamagedTurret_AutoMortar.description>A self-powered mortar that loads itself. It can lob shells over walls, though its accuracy is poor.\n\nThe crash left this turret unable to fire. We can safely dismantle it and salvage some useful materials.</GD5ME_DamagedTurret_AutoMortar.description>
+  <GD5ME_DamagedTurret_LandingAutoMortar.label>damaged landing mortar</GD5ME_DamagedTurret_LandingAutoMortar.label>
+  <GD5ME_DamagedTurret_LandingAutoMortar.description>A self-powered automatic mortar that loads quickly. Its shots are relatively weak.\n\nThe crash left this turret unable to fire. We can safely dismantle it and salvage some useful materials.</GD5ME_DamagedTurret_LandingAutoMortar.description>
+</LanguageData>

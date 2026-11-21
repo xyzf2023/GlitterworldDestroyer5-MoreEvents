@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_LostAssaultTyrant.label>迷路的強襲暴君</GD5ME_LostAssaultTyrant.label>
+  <GD5ME_LostAssaultTyrant.letterLabel>地下威脅</GD5ME_LostAssaultTyrant.letterLabel>
+  <GD5ME_LostAssaultTyrant.letterText>一個地下的物體正在快速接近殖民地，看起來它的目標是殖民地最富麗堂皇的房間！它要摧毀這裡嗎？！</GD5ME_LostAssaultTyrant.letterText>
+  <GD5ME_LostAssaultTyrant.modExtensions.0.approachLetterLabel>強襲暴君？！</GD5ME_LostAssaultTyrant.modExtensions.0.approachLetterLabel>
+  <GD5ME_LostAssaultTyrant.modExtensions.0.approachLetterText>從土石與機械的摩擦聲來看，這是一隻處於&lt;b&gt;鏖戰狀態&lt;/b&gt;的強襲暴君！它為什麼要來這裡？！\n\n它要出來了！！</GD5ME_LostAssaultTyrant.modExtensions.0.approachLetterText>
+  <GD5ME_LostAssaultTyrant.modExtensions.0.departureLetterLabel>…誤會？</GD5ME_LostAssaultTyrant.modExtensions.0.departureLetterLabel>
+  <GD5ME_LostAssaultTyrant.modExtensions.0.departureLetterText>這隻強襲暴君看起來很困惑…？它並沒有對殖民地發起進攻，而是回到地下並離開了這裡，動作間似乎還帶著一絲尷尬。或許它只是迷路了…？\n\n不過不管怎麼樣，這次危機算是解除了。</GD5ME_LostAssaultTyrant.modExtensions.0.departureLetterText>
+</LanguageData>

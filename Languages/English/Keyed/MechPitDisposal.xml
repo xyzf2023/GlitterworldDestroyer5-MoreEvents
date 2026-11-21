@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_MechPitDisposal>Discard items</GD5ME_MechPitDisposal>
+  <GD5ME_MechPitDisposalDesc>This tunnel is too dangerous to explore, but we can throw unwanted items down it.\n\nWarning: Discarded items cannot be recovered.</GD5ME_MechPitDisposalDesc>
+  <GD5ME_MechPitCancelDisposal>Cancel disposal</GD5ME_MechPitCancelDisposal>
+  <GD5ME_MechPitDisposalConfirm>Anything thrown down this tunnel will be lost for good.\n\nAre you sure?</GD5ME_MechPitDisposalConfirm>
+</LanguageData>

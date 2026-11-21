@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_MechBurrow.label>burrow</GD5ME_MechBurrow.label>
+  <GD5ME_MechBurrow.description>An underground passage dug by mechanoids. The sides are too steep to climb. The burrow is unstable and will collapse after a while.</GD5ME_MechBurrow.description>
+  <GD5ME_MechBurrowSpawner.label>collapsing ground</GD5ME_MechBurrowSpawner.label>
+  <GD5ME_MechBurrowSpawner.description>Something is breaking through the surface.</GD5ME_MechBurrowSpawner.description>
+</LanguageData>

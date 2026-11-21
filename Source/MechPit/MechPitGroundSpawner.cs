@@ -50,7 +50,8 @@ public sealed class MechPitGroundSpawner : BuildingGroundSpawner, IThingHolder
     {
         base.Spawn(map, pos);
         if (thingToSpawn is { Spawned: true })
-            Find.LetterStack.ReceiveLetter("地面被凿穿", "地下的机械族破开地面，形成了一个庞大的通道。它们要出来了！", LetterDefOf.NegativeEvent, new TargetInfo(thingToSpawn));
+            Find.LetterStack.ReceiveLetter("GD5ME_MechPitOpenedLabel".Translate(), "GD5ME_MechPitOpenedText".Translate(),
+                LetterDefOf.NegativeEvent, new TargetInfo(thingToSpawn));
     }
 
     protected override void Tick()

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_FailedMechClusterLanding.label>crashed mech cluster</GD5ME_FailedMechClusterLanding.label>
+  <GD5ME_FailedMechClusterLanding.letterLabel>Crashed mech cluster</GD5ME_FailedMechClusterLanding.letterLabel>
+  <GD5ME_FailedMechClusterLanding.letterText>A mech cluster attempted to land nearby, but its drop pods appear to have malfunctioned. Most of the buildings and mechanoids crashed into the ground.\n\nYou can salvage resources by dismantling the mechanoid corpses and building wreckage.</GD5ME_FailedMechClusterLanding.letterText>
+</LanguageData>

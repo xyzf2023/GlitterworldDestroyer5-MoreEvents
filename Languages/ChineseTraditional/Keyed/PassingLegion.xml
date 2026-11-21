@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME.PassingLegion.PlayerAttack>由於受到傷害，守御軍團開始對殖民地發起進攻</GD5ME.PassingLegion.PlayerAttack>
+  <GD5ME.PassingLegion.PathBlocked>由於找不到前進的路線，守御軍團開始對殖民地發起進攻</GD5ME.PassingLegion.PathBlocked>
+  <GD5ME.ConstructionCrew.PlayerAttack>由於受到傷害，機械族建設隊開始對殖民地發起進攻</GD5ME.ConstructionCrew.PlayerAttack>
+  <GD5ME.ConstructionCrew.PathBlocked>由於找不到前進的路線，機械族建設隊開始對殖民地發起進攻</GD5ME.ConstructionCrew.PathBlocked>
+</LanguageData>

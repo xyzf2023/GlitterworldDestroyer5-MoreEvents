@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_SoulReturnDeliver>Apply psychic mark</GD5ME_SoulReturnDeliver>
+  <GD5ME_SoulReturnDeliverDesc>Mark these remains with a distinctive psychic signal. The Black Mechanoid Hive will teleport them away later.</GD5ME_SoulReturnDeliverDesc>
+  <GD5ME_SoulReturnNoCorpses>There are no remains left to return at the quest site</GD5ME_SoulReturnNoCorpses>
+  <GD5ME_SoulReturnFollowUpLabel>A letter</GD5ME_SoulReturnFollowUpLabel>
+  <GD5ME_SoulReturnFollowUpText>A neatly written letter has been psychically delivered to a table in the colony.\n\n&lt;i&gt;“We have buried our fallen in the dry sea. The Black Mechanoid Hive will remember that you gave these warriors a chance to rest where they belong. You have our sincere thanks.\n\nSincerely,\n\nThe Black Mechanoid Hive”&lt;/i&gt;\n\nBeside the letter lies a bouquet of pure white peace lilies.</GD5ME_SoulReturnFollowUpText>
+</LanguageData>
