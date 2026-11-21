@@ -3,12 +3,20 @@
   <name>Glitterworld Destroyer 5 - More Events</name>
   <author>星羽枝繁</author>
   <packageId>xyzf.gd5.moreevents</packageId>
-  <modVersion>0.0.0</modVersion>
+  <modVersion>1.0.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>闪耀世界毁灭者的事件拓展</description>
+  <description>闪耀世界毁灭者5的事件拓展。</description>
   <modDependencies>
+    <li>
+      <packageId>Ludeon.RimWorld.Royalty</packageId>
+      <displayName>Royalty</displayName>
+    </li>
+    <li>
+      <packageId>Ludeon.RimWorld.Biotech</packageId>
+      <displayName>Biotech</displayName>
+    </li>
     <li>
       <packageId>brrainz.harmony</packageId>
       <displayName>Harmony</displayName>
@@ -21,6 +29,8 @@
     </li>
   </modDependencies>
   <loadAfter>
+    <li>Ludeon.RimWorld.Royalty</li>
+    <li>Ludeon.RimWorld.Biotech</li>
     <li>brrainz.harmony</li>
     <li>fxz.glitterworlddestroyer.mk5</li>
     <li>qiuci.GD5.Expansion</li>
