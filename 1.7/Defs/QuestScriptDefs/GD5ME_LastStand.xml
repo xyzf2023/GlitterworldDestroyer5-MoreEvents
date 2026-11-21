@@ -31,13 +31,13 @@
         <li>beforeArrivalLostText-&gt;黑衣机械族们终究没能突出重围。</li>
         <li>selfRetreatLabel-&gt;黑衣机械族已撤离</li>
         <li>selfRetreatBothText-&gt;虽然战斗很激烈，但黑衣机械族赢得了最后的胜利。它们已经自行离开。</li>
-        <li>selfRetreatScytherText-&gt;虽然战斗取得了最终的胜利，但黑衣机械族们付出了惨痛的代价。黑衣静螳永远的留在了这片战场。</li>
-        <li>selfRetreatLancerText-&gt;虽然战斗取得了最终的胜利，但黑衣机械族们付出了惨痛的代价。黑衣飞螳永远的留在了这片战场。</li>
+        <li>selfRetreatScytherText-&gt;虽然战斗取得了最终的胜利，但黑衣机械族们付出了惨痛的代价。黑衣静螳永远地留在了这片战场。</li>
+        <li>selfRetreatLancerText-&gt;虽然战斗取得了最终的胜利，但黑衣机械族们付出了惨痛的代价。黑衣飞螳永远地留在了这片战场。</li>
         <li>timeoutLetterText-&gt;黑衣机械族们终究没能突出重围。</li>
         <li>bothSurvivedLetterLabel-&gt;黑衣机械族成功撤离</li>
         <li>bothSurvivedLetterText-&gt;我们成功帮助静螳和飞螳消灭所有敌军并撤离。\n\n黑衣机械巢向你表达由衷的感谢。</li>
         <li>oneSurvivedLetterLabel-&gt;{SURVIVOR}成功撤离</li>
-        <li>oneSurvivedLetterText-&gt;虽然没能救下所有黑衣机械族，但至少{SURVIVOR}平安的离开了。\n\n黑衣机械巢向你表达感谢。</li>
+        <li>oneSurvivedLetterText-&gt;虽然没能救下所有黑衣机械族，但至少{SURVIVOR}平安地离开了。\n\n黑衣机械巢向你表达感谢。</li>
         <li>allLostLetterLabel-&gt;撤离失败</li>
         <li>allLostLetterText-&gt;我们没能帮助静螳和飞螳成功撤离。</li>
         <li>hostileLetterLabel-&gt;黑衣机械巢已敌对</li>

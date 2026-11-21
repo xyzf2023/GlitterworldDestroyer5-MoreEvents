@@ -23,8 +23,8 @@
     </questDescriptionRules>
     <questContentRules>
       <rulesStrings>
-        <li>successLetterLabel->TODO</li>
-        <li>successLetterText->TODO</li>
+        <li>successLetterLabel->遗体已归还</li>
+        <li>successLetterText->你能感受到灵能波动中蕴含的谢意。</li>
       </rulesStrings>
     </questContentRules>
     <root Class="xyzf.GD5ME.SoulReturn.QuestNode_Root_SoulReturn" />

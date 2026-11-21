@@ -18,7 +18,7 @@
         <approachLetterLabel>强袭暴君？！</approachLetterLabel>
         <approachLetterText>从土石与机械的摩擦声来看，这是一只处于&lt;b&gt;鏖战状态&lt;/b&gt;的强袭暴君！它为什么要来这里？！\n\n它要出来了！！</approachLetterText>
         <departureLetterLabel>…误会？</departureLetterLabel>
-        <departureLetterText>这只强袭暴君看起来很困惑…？它对并没有对殖民地发起进攻，而是回到地下并离开了这里，动作间似乎还带着一丝尴尬。或许它只是迷路了…？\n\n不过不管怎么样，这次危机算是解除了。</departureLetterText>
+        <departureLetterText>这只强袭暴君看起来很困惑…？它并没有对殖民地发起进攻，而是回到地下并离开了这里，动作间似乎还带着一丝尴尬。或许它只是迷路了…？\n\n不过不管怎么样，这次危机算是解除了。</departureLetterText>
       </li>
     </modExtensions>
   </IncidentDef>

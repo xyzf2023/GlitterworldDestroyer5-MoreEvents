@@ -14,6 +14,6 @@
     <pointsScaleable>true</pointsScaleable>
     <letterDef>PositiveEvent</letterDef>
     <letterLabel>坠毁的机械集群</letterLabel>
-    <letterText>一个机械战斗集群尝试在附近降落，但空投仓似乎出了点故障，集群的大部分建筑与机械族都直接坠毁了。\n\n你通过拆解机械族尸体和建筑残骸以回收资源。</letterText>
+    <letterText>一个机械战斗集群尝试在附近降落，但空投仓似乎出了点故障，集群的大部分建筑与机械族都直接坠毁了。\n\n你可以通过拆解机械族尸体和建筑残骸来回收资源。</letterText>
   </IncidentDef>
 </Defs>
