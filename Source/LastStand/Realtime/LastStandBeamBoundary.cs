@@ -12,10 +12,15 @@ internal static class LastStandBeamBoundary
 {
     static LastStandBeamBoundary()
     {
-        MethodInfo transpiler = typeof(LastStandBeamBoundary).GetMethod(nameof(ReplaceEffectPosition),
-            BindingFlags.Static | BindingFlags.NonPublic);
         LastStandPatches.Register(typeof(Verb_ShootBeam).GetMethod(nameof(Verb_ShootBeam.BurstingTick)),
-            transpiler: transpiler.MakeGenericMethod(LastStandPatches.InstructionType));
+            transpiler: typeof(LastStandBeamBoundary).GetMethod(nameof(CreateBeamTranspiler),
+                BindingFlags.Static | BindingFlags.NonPublic));
+    }
+
+    private static MethodInfo CreateBeamTranspiler(MethodBase original)
+    {
+        return typeof(LastStandBeamBoundary).GetMethod(nameof(ReplaceEffectPosition),
+            BindingFlags.Static | BindingFlags.NonPublic).MakeGenericMethod(LastStandPatches.InstructionType);
     }
 
     // 原版效果每刻读取两次插值坐标，两处需要使用同一个终点，伤害照常使用原始轨迹。

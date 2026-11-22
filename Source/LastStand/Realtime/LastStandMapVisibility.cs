@@ -15,7 +15,7 @@ internal static class LastStandMapVisibility
         const BindingFlags callbacks = BindingFlags.Static | BindingFlags.NonPublic;
         MethodInfo Callback(string name) => typeof(LastStandMapVisibility).GetMethod(name, callbacks);
         LastStandPatches.Register(typeof(ColonistBar).GetMethod("CheckRecacheEntries", BindingFlags.NonPublic | BindingFlags.Instance),
-            transpiler: Callback(nameof(FilterColonistBarInput)).MakeGenericMethod(LastStandPatches.InstructionType));
+            transpiler: Callback(nameof(CreateColonistBarTranspiler)));
         LastStandPatches.Register(typeof(Game).GetProperty(nameof(Game.CurrentMap)).SetMethod, Callback(nameof(CanSelectMap)));
         LastStandPatches.Register(typeof(Storyteller).GetProperty(nameof(Storyteller.AllIncidentTargets)).GetMethod,
             postfix: Callback(nameof(FilterIncidentTargets)));
@@ -43,6 +43,14 @@ internal static class LastStandMapVisibility
             if (target.WorldObject != null || !Hidden(target.Map))
                 return false;
         return true;
+    }
+
+    // Harmony 保存工厂方法，每次重建补丁时由工厂绑定实际的指令类型。
+    private static MethodInfo CreateColonistBarTranspiler(MethodBase original)
+    {
+        MethodInfo transpiler = typeof(LastStandMapVisibility).GetMethod(nameof(FilterColonistBarInput),
+            BindingFlags.Static | BindingFlags.NonPublic);
+        return transpiler.MakeGenericMethod(LastStandPatches.InstructionType);
     }
 
     // 原版会为零殖民者的地图也创建可点击的空头像。仅替换殖民者栏的输入，保留地图的原版 Tick 和存档。
