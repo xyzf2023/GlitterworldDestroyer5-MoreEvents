@@ -5,6 +5,7 @@ using Verse;
 
 namespace xyzf.GD5ME.CrashedMechCluster;
 
+[StaticConstructorOnStartup]
 public sealed class CrashedClusterPod : Skyfaller
 {
     // 舱体距落点这么多格时，阴影达到落地时一半的浓度。
