@@ -4,6 +4,6 @@
     <li>questName->Mech cluster with [deviceLabel]</li>
   </GD5ME_ConstructionCrewProblemCauser.questNameRules.rulesStrings>
   <GD5ME_ConstructionCrewProblemCauser.questDescriptionRules.rulesStrings>
-    <li>questDescription->A mech cluster has been deployed near [map_definite]. It appears to have been built by the mechanoid construction crew that passed through the colony a few days ago.\n\nThe cluster contains a [deviceLabel]. It will continue to affect the colony until you move out of range or send a caravan to destroy it.</li>
+    <li>questDescription->A mech cluster has been deployed near [map_definite]. It appears to have been built by the mechanoid construction crew that passed through the colony a few days ago.\n\nThe [deviceLabel] in the cluster will continue to affect the colony until you move out of range or send a caravan to destroy it.</li>
   </GD5ME_ConstructionCrewProblemCauser.questDescriptionRules.rulesStrings>
 </LanguageData>

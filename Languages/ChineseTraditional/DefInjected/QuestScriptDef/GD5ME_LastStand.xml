@@ -4,12 +4,12 @@
     <li>questName-&gt;背水一戰</li>
   </GD5ME_LastStand.questNameRules.rulesStrings>
   <GD5ME_LastStand.questDescriptionRules.rulesStrings>
-    <li>questDescription-&gt;一隊附近的黑衣機械族向殖民地發來了緊急求援訊號。\n\n它們在偵察途中被機械巢襲擊，如今陷入重重包圍中。雖然它們擊退了一波敵人，但戰鬥發出的動靜吸引了周圍的機械族。面對不斷趕來的敵人，僅靠它們自己恐怕難以全身而退。\n\n它們請求殖民地派出援軍，協助消滅來襲的機械族。為了避免暴露黑衣機械巢據點的位置，它們必須清除所有追蹤者，才能撤離。\n\n戰況緊急。支援越早抵達，它們生還的機會就越大。做好準備，盡快出發。</li>
+    <li>questDescription-&gt;一隊附近的黑衣機械族向殖民地發來了緊急求援訊號。\n\n它們在偵察途中被機械族巢穴襲擊，如今陷入重重包圍中。雖然它們擊退了一波敵人，但戰鬥發出的動靜吸引了周圍的機械族。面對不斷趕來的敵人，僅靠它們自己恐怕難以全身而退。\n\n它們請求殖民地派出援軍，協助消滅來襲的機械族。為了避免暴露黑衣機械巢據點的位置，它們必須清除所有追蹤者，才能撤離。\n\n戰況緊急。支援越早抵達，它們生還的機會就越大。做好準備，盡快出發。</li>
   </GD5ME_LastStand.questDescriptionRules.rulesStrings>
   <GD5ME_LastStand.questContentRules.rulesStrings>
     <li>raidLetterLabel-&gt;機械族襲擊</li>
     <li>raidLetterText-&gt;一群[enemyFaction_name]的機械族到達戰場，它們為殲滅黑衣機械族而來。\n\n做好戰鬥準備！</li>
-    <li>finalRaidLetterText-&gt;一大群[enemyFaction_name]的機械族到達戰場，它們為殲滅黑衣機械族而來。\n\n這波的規模格外龐大，顯然是機械巢的最後手段。堅持過去！</li>
+    <li>finalRaidLetterText-&gt;一大群[enemyFaction_name]的機械族到達戰場，它們為殲滅黑衣機械族而來。\n\n這波的規模格外龐大，顯然是機械族巢穴的最後手段。堅持過去！</li>
     <li>deathLetterLabel-&gt;{DEADPAWN}陣亡</li>
     <li>deathLetterText-&gt;{DEADPAWN}在交戰中陣亡。\n\n死因：{CAUSE}</li>
     <li>timeoutLetterLabel-&gt;黑衣機械族已犧牲</li>

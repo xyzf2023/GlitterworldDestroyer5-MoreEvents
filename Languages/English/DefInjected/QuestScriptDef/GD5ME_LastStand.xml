@@ -17,15 +17,15 @@
     <li>beforeArrivalLostText->The black-clad mechanoids never made it out.</li>
     <li>selfRetreatLabel->The black-clad mechanoids have withdrawn</li>
     <li>selfRetreatBothText->The black-clad mechanoids won a hard fight and have left on their own.</li>
-    <li>selfRetreatScytherText->The black-clad mechanoids won the battle at a heavy cost. The black-clad lancer never left the battlefield.</li>
-    <li>selfRetreatLancerText->The black-clad mechanoids won the battle at a heavy cost. The black-clad scyther never left the battlefield.</li>
+    <li>selfRetreatScytherText->The black-clad mechanoids won the battle at a heavy cost. The lancer in black never left the battlefield.</li>
+    <li>selfRetreatLancerText->The black-clad mechanoids won the battle at a heavy cost. The scyther in black never left the battlefield.</li>
     <li>timeoutLetterText->The black-clad mechanoids never made it out.</li>
     <li>bothSurvivedLetterLabel->The black-clad mechanoids have escaped</li>
-    <li>bothSurvivedLetterText->We helped the lancer and scyther defeat the enemy and withdraw safely.\n\nThe Black Mechanoid Hive sends you its sincere thanks.</li>
+    <li>bothSurvivedLetterText->We helped the lancer in black and scyther in black defeat the enemy and withdraw safely.\n\nThe Black Mechanoid Hive sends you its sincere thanks.</li>
     <li>oneSurvivedLetterLabel->{SURVIVOR} escaped</li>
     <li>oneSurvivedLetterText->We could only get {SURVIVOR} out safely.\n\nThe Black Mechanoid Hive thanks you for your help.</li>
     <li>allLostLetterLabel->Withdrawal failed</li>
-    <li>allLostLetterText->We were unable to help the lancer and scyther escape.</li>
+    <li>allLostLetterText->We were unable to help the lancer in black and scyther in black escape.</li>
     <li>hostileLetterLabel->The Black Mechanoid Hive has turned hostile</li>
     <li>hostileLetterText->The quest failed because the Black Mechanoid Hive turned hostile.</li>
   </GD5ME_LastStand.questContentRules.rulesStrings>

@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <GD5ME_DamagedSunBlocker.label>受損的黑幕產生器</GD5ME_DamagedSunBlocker.label>
-  <GD5ME_DamagedSunBlocker.description>一種極致科技裝置，能夠產生奇異的磁場來影響大氣，使大氣變得不透明，從而擋住太陽。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedSunBlocker.description>
+  <GD5ME_DamagedSunBlocker.label>受損的遮陽器</GD5ME_DamagedSunBlocker.label>
+  <GD5ME_DamagedSunBlocker.description>一種超高科技裝置，能夠產生奇異的磁場來影響大氣，使大氣變得不透明，從而擋住太陽。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedSunBlocker.description>
   <GD5ME_DamagedSmokeSpewer.label>受損的煙霧產生器</GD5ME_DamagedSmokeSpewer.label>
-  <GD5ME_DamagedSmokeSpewer.description>一種設計用於區域內大規模殺傷的極致科技武器。透過收集附近的化合物並將其轉化成可自我複製的不透明分子，它能夠發出足夠的煙霧來阻擋星球上整個區域的陽光。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedSmokeSpewer.description>
-  <GD5ME_DamagedToxicSpewer.label>受損的空氣污染器</GD5ME_DamagedToxicSpewer.label>
-  <GD5ME_DamagedToxicSpewer.description>一種設計用於區域內大規模殺傷的極致科技武器。透過收集附近可用的化合物並將其轉化成可以自我複製的有毒物質。透過散佈這些有毒物質，它能夠有效對星球上一片區域產生足夠的毒霧。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedToxicSpewer.description>
-  <GD5ME_DamagedWeatherController.label>受損的氣象操縱儀</GD5ME_DamagedWeatherController.label>
-  <GD5ME_DamagedWeatherController.description>一種用於操縱天氣的極致科技裝置。基於化學物質和奇特磁場，它能夠強行將區域的天氣改變為內建電腦所設定的天氣。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedWeatherController.description>
-  <GD5ME_DamagedClimateAdjuster.label>受損的氣候調節器</GD5ME_DamagedClimateAdjuster.label>
-  <GD5ME_DamagedClimateAdjuster.description>一種用於調節氣候的極致科技裝置。它利用化學物質和奇異的磁場來影響大氣，從而改變這塊區域的溫度。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedClimateAdjuster.description>
-  <GD5ME_DamagedPsychicDroner.label>受損的心靈干擾器</GD5ME_DamagedPsychicDroner.label>
-  <GD5ME_DamagedPsychicDroner.description>一個傳遞瘋狂超凡智能的思想的超凡科技裝置。它能產生一個巨大的心靈場，影響星球上某個區域內所有特定性別的人類。受影響者的心情會持續低落，並可能因此狂暴。這種影響會因為個人的心靈敏感度而有所不同。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedPsychicDroner.description>
+  <GD5ME_DamagedSmokeSpewer.description>一種設計用於區域內大規模殺傷的超科技武器。透過收集附近的化合物並將其轉化成可自我複製的不透明分子，它能夠發出足夠的煙霧來阻擋星球上整個區域的陽光。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedSmokeSpewer.description>
+  <GD5ME_DamagedToxicSpewer.label>受損的毒霧產生器</GD5ME_DamagedToxicSpewer.label>
+  <GD5ME_DamagedToxicSpewer.description>一種設計用於區域內大規模殺傷的超科技武器。透過收集附近可用的化合物並將其轉化成可以自我複製的有毒物質。透過散佈這些有毒物質，它能夠有效對星球上一片區域產生足夠的毒霧。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedToxicSpewer.description>
+  <GD5ME_DamagedWeatherController.label>受損的天氣控制器</GD5ME_DamagedWeatherController.label>
+  <GD5ME_DamagedWeatherController.description>一種用於操縱天氣的超科技裝置。基於化學物質和奇特磁場，它能夠強行將區域的天氣改變為內建電腦所設定的天氣。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedWeatherController.description>
+  <GD5ME_DamagedClimateAdjuster.label>受損的氣候控制器</GD5ME_DamagedClimateAdjuster.label>
+  <GD5ME_DamagedClimateAdjuster.description>一種用於調節氣候的超科技裝置。它利用化學物質和奇異的磁場來影響大氣，從而改變這塊區域的溫度。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedClimateAdjuster.description>
+  <GD5ME_DamagedPsychicDroner.label>受損的干擾電波發射器</GD5ME_DamagedPsychicDroner.label>
+  <GD5ME_DamagedPsychicDroner.description>一個傳遞瘋狂超級智慧思緒的遠古科技裝置。它能產生一個巨大的心靈場，影響星球上某個區域內所有特定性別的人類。受影響者的心情會持續低落，並可能因此狂暴。這種影響會因為個人的心靈敏感度而有所不同。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedPsychicDroner.description>
   <GD5ME_DamagedPsychicSuppressor.label>受損的心靈抑制器</GD5ME_DamagedPsychicSuppressor.label>
-  <GD5ME_DamagedPsychicSuppressor.description>一個能產生影響特定性別的巨大心靈抑制場的超凡科技裝置。這種性別的人心靈活躍度會受到抑制，這會降低他們的意識。這種影響會因為個人的心靈敏感度有所不同。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedPsychicSuppressor.description>
-  <GD5ME_DamagedEMIDynamo.label>受損的電磁干擾器</GD5ME_DamagedEMIDynamo.label>
+  <GD5ME_DamagedPsychicSuppressor.description>一個能產生影響特定性別的巨大心靈抑制場的遠古科技裝置。這種性別的人心靈活躍度會受到抑制，這會降低他們的意識。這種影響會因為個人的心靈敏感度有所不同。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedPsychicSuppressor.description>
+  <GD5ME_DamagedEMIDynamo.label>受損的電磁干擾裝置</GD5ME_DamagedEMIDynamo.label>
   <GD5ME_DamagedEMIDynamo.description>一個能產生巨大電磁干擾的裝置，它能夠干擾或者關閉附近區域的電力裝置。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedEMIDynamo.description>
   <GD5ME_DamagedDefoliator.label>受損的蝕葉器</GD5ME_DamagedDefoliator.label>
   <GD5ME_DamagedDefoliator.description>一種能在不影響周圍動物情況下殺死附近植物的區域封鎖裝置。\n\n在星際戰爭中，用以在不損壞領地的情況下除掉敵人的糧食供應和避難所。它們通常與軌道空投的機械族敵人相關。\n\n這個裝置已因墜毀而損壞，我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedDefoliator.description>

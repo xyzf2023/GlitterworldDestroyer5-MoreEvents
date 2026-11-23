@@ -5,7 +5,7 @@
   <GD5ME_ShelterFight>Fight</GD5ME_ShelterFight>
   <GD5ME_ShelterFightDesc>Order this unit to fight back when it encounters enemies.</GD5ME_ShelterFightDesc>
   <GD5ME_ShelterRepairNeedsMechanitor>Requires a mechanitor</GD5ME_ShelterRepairNeedsMechanitor>
-  <GD5ME_ShelterRepairNoSpeed>Repair speed is zero</GD5ME_ShelterRepairNoSpeed>
+  <GD5ME_ShelterRepairNoSpeed>Mech repair speed is zero</GD5ME_ShelterRepairNoSpeed>
   <GD5ME_ShelterRepairUnsafe>Cannot safely receive repairs</GD5ME_ShelterRepairUnsafe>
   <GD5ME_ShelterRepairNotNeeded>No repairs needed</GD5ME_ShelterRepairNotNeeded>
   <GD5ME_ShelterBeingRepaired>Being repaired by {0}</GD5ME_ShelterBeingRepaired>

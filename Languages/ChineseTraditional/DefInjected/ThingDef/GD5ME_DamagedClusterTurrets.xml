@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <GD5ME_DamagedTurret_AutoMiniTurret.label>受損的小型射彈砲塔</GD5ME_DamagedTurret_AutoMiniTurret.label>
-  <GD5ME_DamagedTurret_AutoMiniTurret.description>一種安裝有小型射彈槍的自供電式砲塔，雖然傷害較低，但射程很遠。\n\n這座砲塔已因墜毀而損壞，無法再開火。我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedTurret_AutoMiniTurret.description>
-  <GD5ME_DamagedTurret_AutoChargeBlaster.label>受損的自動電荷衝擊砲塔</GD5ME_DamagedTurret_AutoChargeBlaster.label>
-  <GD5ME_DamagedTurret_AutoChargeBlaster.description>一種安裝有電荷衝擊砲的自供電式砲塔。它不能向近距離的目標開火。\n\n這座砲塔已因墜毀而損壞，無法再開火。我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedTurret_AutoChargeBlaster.description>
+  <GD5ME_DamagedTurret_AutoMiniTurret.label>受損的小型衝擊砲塔</GD5ME_DamagedTurret_AutoMiniTurret.label>
+  <GD5ME_DamagedTurret_AutoMiniTurret.description>一種安裝有小型衝擊槍的自供電式砲塔，雖然傷害較低，但射程很遠。\n\n這座砲塔已因墜毀而損壞，無法再開火。我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedTurret_AutoMiniTurret.description>
+  <GD5ME_DamagedTurret_AutoChargeBlaster.label>受損的自動電能衝擊砲塔</GD5ME_DamagedTurret_AutoChargeBlaster.label>
+  <GD5ME_DamagedTurret_AutoChargeBlaster.description>一種安裝有電能衝擊砲的自供電式砲塔。它不能向近距離的目標開火。\n\n這座砲塔已因墜毀而損壞，無法再開火。我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedTurret_AutoChargeBlaster.description>
   <GD5ME_DamagedTurret_AutoInferno.label>受損的自動地獄火加農砲塔</GD5ME_DamagedTurret_AutoInferno.label>
   <GD5ME_DamagedTurret_AutoInferno.description>一種安裝有地獄火加農砲的自供電式砲塔。它不能向近距離的目標開火。\n\n這座砲塔已因墜毀而損壞，無法再開火。我們可以安全拆解，回收一些有用的材料。</GD5ME_DamagedTurret_AutoInferno.description>
   <GD5ME_DamagedTurret_AutoMortar.label>受損的自動迫擊砲</GD5ME_DamagedTurret_AutoMortar.label>

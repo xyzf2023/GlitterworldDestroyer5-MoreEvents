@@ -4,14 +4,14 @@
   <GD5ME_ShelterAvoidDesc>命令該單位避免戰鬥，並盡可能保護自己。</GD5ME_ShelterAvoidDesc>
   <GD5ME_ShelterFight>作戰</GD5ME_ShelterFight>
   <GD5ME_ShelterFightDesc>命令該單位在遇見敵人時積極反擊。</GD5ME_ShelterFightDesc>
-  <GD5ME_ShelterRepairNeedsMechanitor>需要機械師</GD5ME_ShelterRepairNeedsMechanitor>
-  <GD5ME_ShelterRepairNoSpeed>維修速度為零</GD5ME_ShelterRepairNoSpeed>
-  <GD5ME_ShelterRepairUnsafe>無法安全接受維修</GD5ME_ShelterRepairUnsafe>
-  <GD5ME_ShelterRepairNotNeeded>無需維修</GD5ME_ShelterRepairNotNeeded>
-  <GD5ME_ShelterBeingRepaired>正在被{0}維修</GD5ME_ShelterBeingRepaired>
-  <GD5ME_ShelterRepairCannotReserve>暫時無法安排維修</GD5ME_ShelterRepairCannotReserve>
+  <GD5ME_ShelterRepairNeedsMechanitor>需要御機使</GD5ME_ShelterRepairNeedsMechanitor>
+  <GD5ME_ShelterRepairNoSpeed>機械族修復速度為零</GD5ME_ShelterRepairNoSpeed>
+  <GD5ME_ShelterRepairUnsafe>目前無法安全修復</GD5ME_ShelterRepairUnsafe>
+  <GD5ME_ShelterRepairNotNeeded>無需修復</GD5ME_ShelterRepairNotNeeded>
+  <GD5ME_ShelterBeingRepaired>正由{0}修復</GD5ME_ShelterBeingRepaired>
+  <GD5ME_ShelterRepairCannotReserve>暫時無法安排修復</GD5ME_ShelterRepairCannotReserve>
   <GD5ME_ShelterArrivalUnavailable>目標機械族無法從地圖邊緣安全抵達，庇護任務結束。</GD5ME_ShelterArrivalUnavailable>
   <GD5ME_ShelterMapUnavailable>原地點已無法使用，庇護任務結束。</GD5ME_ShelterMapUnavailable>
-  <GD5ME_ShelterRaidUnavailable>追兵生成失敗，庇護任務結束。</GD5ME_ShelterRaidUnavailable>
+  <GD5ME_ShelterRaidUnavailable>追兵無法抵達，庇護任務結束。</GD5ME_ShelterRaidUnavailable>
   <GD5ME_ShelterRaidPursuit>這群機械族為追殺{0}而來。</GD5ME_ShelterRaidPursuit>
 </LanguageData>

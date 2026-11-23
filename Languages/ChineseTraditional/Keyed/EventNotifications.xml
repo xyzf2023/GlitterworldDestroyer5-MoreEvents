@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <!-- 事件与任务通知 -->
-  <GD5ME_HostileMechRefitsUnlockedText>隨著殖民地進一步發展，以及和機械巢長久的對抗，機械巢已將殖民地視作&lt;b&gt;必須抹除&lt;/b&gt;的目標。\n\n由於殖民地的總財富已達到{0}，機械巢進一步升級了其戰鬥單位的武裝配件。保持謹慎——這將使它們變得格外難纏。</GD5ME_HostileMechRefitsUnlockedText>
+  <GD5ME_HostileMechRefitsUnlockedText>殖民地日益壯大，與機械族巢穴的對抗也持續至今。如今，機械族巢穴已將殖民地列為&lt;b&gt;必須抹除&lt;/b&gt;的目標。\n\n殖民地的總財富已達到{0}，機械族巢穴進一步升級了戰鬥單位的武裝配件。小心，這些機械族將更難對付。</GD5ME_HostileMechRefitsUnlockedText>
   <GD5ME_LastStandNextWaveAlert>下一波機械族預計{0}小時後到達</GD5ME_LastStandNextWaveAlert>
   <GD5ME_LastStandNextWaveImminent>機械族即將到達</GD5ME_LastStandNextWaveImminent>
 </LanguageData>
