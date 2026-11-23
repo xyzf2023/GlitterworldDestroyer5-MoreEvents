@@ -13,8 +13,6 @@ public sealed class IncidentWorker_PassingLegion : IncidentWorker_PassingGroup<L
     private const int Gold = 100;
     private const int Plasteel = 150;
 
-    protected override float RequiredWealth => 1000000f;
-
     private static bool GetKinds(out PawnKindDef commander, out PawnKindDef escort)
     {
         commander = DefDatabase<PawnKindDef>.GetNamedSilentFail(CommanderKindName);

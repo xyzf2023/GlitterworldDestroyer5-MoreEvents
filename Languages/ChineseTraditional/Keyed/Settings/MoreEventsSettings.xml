@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 介面標題與分組 -->
+  <GD5ME_SettingsGroupBase>閃耀世界毀滅者5</GD5ME_SettingsGroupBase>
+  <GD5ME_SettingsGroupExpansion>閃耀世界毀滅者5：拓展</GD5ME_SettingsGroupExpansion>
+  <GD5ME_SettingsGroupFusion>閃耀世界毀滅者5：融合拓展</GD5ME_SettingsGroupFusion>
+
+
+
+  <!-- 事件通用設定 -->
+  <GD5ME_SettingsTriggerWealth>觸發財富門檻</GD5ME_SettingsTriggerWealth>
+  <GD5ME_SettingsTriggerWealthTip>殖民地財富達到此門檻後，就有機會觸發此事件。</GD5ME_SettingsTriggerWealthTip>
+  <GD5ME_SettingsEarliestDay>最早觸發天數</GD5ME_SettingsEarliestDay>
+  <GD5ME_SettingsEarliestDayTip>開局後滿此天數，就有機會觸發此事件。</GD5ME_SettingsEarliestDayTip>
+  <GD5ME_SettingsCooldownDays>冷卻天數</GD5ME_SettingsCooldownDays>
+  <GD5ME_SettingsCooldownDaysTip>此事件連續兩次觸發之間的最短間隔天數。</GD5ME_SettingsCooldownDaysTip>
+  <GD5ME_SettingsEventWeight>權重</GD5ME_SettingsEventWeight>
+  <GD5ME_SettingsEventWeightTip>此事件出現的權重。</GD5ME_SettingsEventWeightTip>
+  <GD5ME_SettingsQuestWeightTip>此任務出現的權重。</GD5ME_SettingsQuestWeightTip>
+  <GD5ME_SettingsWealthInTenThousands>{0}萬</GD5ME_SettingsWealthInTenThousands>
+
+
+
+  <!-- 恢復預設設定 -->
+  <GD5ME_SettingsResetAll>恢復預設值</GD5ME_SettingsResetAll>
+  <GD5ME_SettingsConfirmResetAll>要將此模組的所有設定和事件開關恢復為預設值嗎？</GD5ME_SettingsConfirmResetAll>
+  <GD5ME_ResetEventSettings>恢復此事件的預設設定</GD5ME_ResetEventSettings>
+  <GD5ME_ResetQuestSettings>恢復此任務的預設設定</GD5ME_ResetQuestSettings>
+  <GD5ME_ConfirmResetEntry>要將「{0}」的開關和所有參數恢復為預設值嗎？</GD5ME_ConfirmResetEntry>
+
+
+
+  <!-- 譜育播雨設定 -->
+  <GD5ME_CultivationRainRandom>隨機決定譜育播雨的持續時間</GD5ME_CultivationRainRandom>
+  <GD5ME_CultivationRainRandomTip>啟用後，譜育播雨的持續時間會在設定的範圍內隨機決定。</GD5ME_CultivationRainRandomTip>
+  <GD5ME_CultivationRainDuration>持續時間</GD5ME_CultivationRainDuration>
+
+
+
+  <!-- 後續集群設定 -->
+  <GD5ME_PassingGroupAftermath>後續集群</GD5ME_PassingGroupAftermath>
+  <GD5ME_PassingGroupAftermathTip>若隊伍中的建造者離開地圖，一段時間後，世界地圖上將出現一個包含環境影響建築的機械集群。</GD5ME_PassingGroupAftermathTip>
+  <GD5ME_AllowAftermathCluster>允許生成後續集群</GD5ME_AllowAftermathCluster>
+  <GD5ME_CrewAftermathTip>啟用後，若有建造機離開地圖，幾天後將出現一個包含環境影響建築的機械集群。</GD5ME_CrewAftermathTip>
+  <GD5ME_LegionAftermathTip>啟用後，若守御軍團指揮官正常離開地圖，且隊伍直到過境結束都未轉為進攻，幾天後將出現一個包含環境影響建築的機械集群。</GD5ME_LegionAftermathTip>
+  <GD5ME_AftermathClusterStrength>集群強度倍率</GD5ME_AftermathClusterStrength>
+  <GD5ME_AftermathClusterStrengthTip>後續生成的機械集群強度倍率。</GD5ME_AftermathClusterStrengthTip>
+
+
+
+  <!-- 其他事件與任務設定 -->
+  <GD5ME_BlackMechShelter_SettingsName>庇護黑衣機械族</GD5ME_BlackMechShelter_SettingsName>
+  <GD5ME_AllowRepeatLostAssaultTyrant>允許此事件多次出現</GD5ME_AllowRepeatLostAssaultTyrant>
+  <GD5ME_AllowRepeatLostAssaultTyrantTip>啟用後，同一個存檔可多次觸發此事件。</GD5ME_AllowRepeatLostAssaultTyrantTip>
+  <GD5ME_UseCuteTyrantEmote>更可愛的強襲暴君！</GD5ME_UseCuteTyrantEmote>
+  <GD5ME_UseCuteTyrantEmoteTip>這是強襲暴君！它很可愛！</GD5ME_UseCuteTyrantEmoteTip>
+  <GD5ME_RealtimeLastStand>背水一戰：啟用背景即時交戰</GD5ME_RealtimeLastStand>
+  <GD5ME_RealtimeLastStandTip>啟用後，此任務會在背景進行輕量的即時戰鬥模擬，讓戰況更真實。任務生成時可能會短暫卡頓，通常不影響遊戲後續運行的效能。</GD5ME_RealtimeLastStandTip>
+
+  <!-- 機械族武備升級 -->
+  <GD5ME_EnableHostileMechRefits>啟用額外機械族強化</GD5ME_EnableHostileMechRefits>
+  <GD5ME_HostileMechRefitsDisabledByBase>請先在閃耀世界毀滅者5的設定中取消勾選「禁用強化機械族威脅」。</GD5ME_HostileMechRefitsDisabledByBase>
+  <GD5ME_HostileMechRefitsUnlockedLabel>機械族武備升級</GD5ME_HostileMechRefitsUnlockedLabel>
+  <GD5ME_HostileRefitRules>配裝規則</GD5ME_HostileRefitRules>
+  <GD5ME_HostileRefitCountRange>隨機改造配件數量</GD5ME_HostileRefitCountRange>
+  <GD5ME_HostileRefitCustomizeCountWeights>調整配件數量的機率分布</GD5ME_HostileRefitCustomizeCountWeights>
+  <GD5ME_HostileRefitCustomizeCountWeightsTip>啟用後，可調整各種改造配件數量的權重。關閉時，各種數量的權重皆為 1。\n切換此選項會重設現有的機率分布設定。</GD5ME_HostileRefitCustomizeCountWeightsTip>
+  <GD5ME_HostileRefitCountValue>{0} 件</GD5ME_HostileRefitCountValue>
+  <GD5ME_HostileRefitCountColumn>件數</GD5ME_HostileRefitCountColumn>
+  <GD5ME_HostileRefitChanceColumn>抽取機率</GD5ME_HostileRefitChanceColumn>
+  <GD5ME_HostileRefitWeightColumn>權重</GD5ME_HostileRefitWeightColumn>
+  <GD5ME_HostileRefitCountWeightsFallback>目前範圍內的數量權重皆為 0，將以相同機率抽取各種數量。</GD5ME_HostileRefitCountWeightsFallback>
+  <GD5ME_HostileRefitEditItemWeights>調整改造配件的出現權重</GD5ME_HostileRefitEditItemWeights>
+  <GD5ME_HostileRefitEditItemWeightsTip>啟用後，可自訂各種改造配件安裝在敵方機械族身上的權重。\n關閉此選項後，已設定的權重仍會保留。</GD5ME_HostileRefitEditItemWeightsTip>
+  <GD5ME_HostileRefitSpecialItems>專屬改造配件</GD5ME_HostileRefitSpecialItems>
+  <GD5ME_HostileRefitSpecialItemsTip>設定各種專屬改造配件如何安裝在對應的敵方機械族身上。</GD5ME_HostileRefitSpecialItemsTip>
+  <GD5ME_HostileRefitGeneralItems>通用改造配件</GD5ME_HostileRefitGeneralItems>
+  <GD5ME_HostileRefitGeneralItemsTip>設定可供多種敵方機械族使用的改造配件如何安裝。</GD5ME_HostileRefitGeneralItemsTip>
+  <GD5ME_HostileRefitModeDisabled>不安裝</GD5ME_HostileRefitModeDisabled>
+  <GD5ME_HostileRefitModeDisabledTip>敵方機械族不會安裝這種改造配件。</GD5ME_HostileRefitModeDisabledTip>
+  <GD5ME_HostileRefitModeGuaranteed>必定安裝</GD5ME_HostileRefitModeGuaranteed>
+  <GD5ME_HostileRefitModeGuaranteedTip>武備升級後，對應的敵方機械族必定安裝這種改造配件。此配件不計入隨機配件數量上限。</GD5ME_HostileRefitModeGuaranteedTip>
+  <GD5ME_HostileRefitModeOptional>可隨機安裝</GD5ME_HostileRefitModeOptional>
+  <GD5ME_HostileRefitModeOptionalTip>對應的敵方機械族有機率隨機安裝這種改造配件。此配件計入隨機配件數量上限。</GD5ME_HostileRefitModeOptionalTip>
+  <GD5ME_HostileRefitBlacklisted>敵方不會安裝以下改造配件</GD5ME_HostileRefitBlacklisted>
+  <GD5ME_HostileRefitBlacklistedTip>這些配件已由閃耀世界毀滅者5提供，或不適合用於作戰，因此敵方機械族不會安裝。</GD5ME_HostileRefitBlacklistedTip>
+</LanguageData>

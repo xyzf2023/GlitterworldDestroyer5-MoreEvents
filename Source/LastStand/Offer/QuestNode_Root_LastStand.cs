@@ -10,12 +10,11 @@ namespace xyzf.GD5ME.LastStand;
 
 public sealed class QuestNode_Root_LastStand : QuestNode
 {
-    private const string DefName = "GD5ME_LastStand";
+    internal const string DefName = "GD5ME_LastStand";
     private const string SiteDefName = "GD5ME_LastStandSite";
     private const string SitePartDefName = "GD5ME_LastStandEncounter";
     private const string DebugMapKey = "debugLastStandMap";
     private const int CooperationScriptId = 300;
-    private const float MinimumColonyWealth = 1500000f;
 
     protected override bool TestRunInt(Slate slate)
     {
@@ -44,6 +43,7 @@ public sealed class QuestNode_Root_LastStand : QuestNode
             startedAt = Find.TickManager.TicksGame,
             seed = Rand.Int,
             realtime = MoreEventsMod.UseRealtimeLastStand,
+            recordOfferForCooldown = !debug,
             inSignalEnable = slate.Get<string>("inSignal"),
             timeoutSignal = QuestGen.GenerateNewSignal("LastStandTimeout"),
             bothSurvivedSignal = QuestGen.GenerateNewSignal("LastStandBothSurvived"),
@@ -126,6 +126,14 @@ public sealed class QuestNode_Root_LastStand : QuestNode
         tile = PlanetTile.Invalid;
         siteDef = DefDatabase<WorldObjectDef>.GetNamedSilentFail(SiteDefName);
         sitePartDef = DefDatabase<SitePartDef>.GetNamedSilentFail(SitePartDefName);
+        if (!debug)
+        {
+            if (!MoreEventsMod.IsEventEnabled(DefName))
+                return "背水一战已在模组设置中关闭。";
+            if (!MoreEventsMod.MeetsEarliestDay(DefName))
+                return "尚未达到背水一战的最早触发天数。";
+        }
+
         if (siteDef?.worldObjectClass != typeof(LastStandSite) || sitePartDef == null)
             return "任务地点定义未正确加载。";
 
@@ -143,7 +151,7 @@ public sealed class QuestNode_Root_LastStand : QuestNode
             if (Find.World.GetComponent<MissionComponent>()?.script_Finished?.Contains(CooperationScriptId) != true)
                 return "尚未开启黑衣机械族贸易。";
 
-            if (Find.World.GetComponent<LastStandQuestCooldown>().IsCoolingDown)
+            if (Find.World.GetComponent<LastStandQuestCooldown>().IsLastStandCoolingDown)
                 return "背水一战仍在冷却。";
         }
 
@@ -151,7 +159,7 @@ public sealed class QuestNode_Root_LastStand : QuestNode
             return "需要已加载的玩家地面殖民地。";
 
         IEnumerable<Map> colonies = debug ? Gen.YieldSingle(debugMap) : Find.Maps.Where(map =>
-            IsGroundColony(map) && map.wealthWatcher.WealthTotal >= MinimumColonyWealth);
+            IsGroundColony(map) && MoreEventsMod.MeetsWealthThreshold(DefName, map));
 
         return LastStandSiteSelection.TryFind(colonies, out tile) ? null : "没有可用的地面殖民地或可达的任务地点。";
     }

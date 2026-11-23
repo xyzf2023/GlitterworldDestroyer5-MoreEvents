@@ -9,11 +9,7 @@ namespace xyzf.GD5ME.ChameleonRaid;
 
 public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnemy
 {
-    private const float MinimumWealth = 1000000f;
-
-    private sealed class DebugIncidentParms : IncidentParms
-    {
-    }
+    protected virtual float RaidPointsMultiplier => 1f;
 
     private static bool arrivalHookRegistered;
 
@@ -40,8 +36,7 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
         return TryExecute(new DebugIncidentParms
         {
             target = map,
-            points = 10000f,
-            forced = true
+            points = 10000f
         });
     }
 
@@ -81,7 +76,7 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
         raidParms = null;
         if (!arrivalHookRegistered || !Hediff_ChameleonDisguise.Available
             || parms.target is not Map map || !map.Tile.Valid
-            || (!debug && (!map.IsPlayerHome || map.wealthWatcher.WealthTotal < MinimumWealth))
+            || (!debug && !map.IsPlayerHome)
             || !float.IsFinite(parms.points) || Faction.OfMechanoids is not Faction faction
             || (parms.faction != null && parms.faction != faction)
             || faction.def.raidsForbidden || faction.def.pawnGroupMakers.NullOrEmpty())
@@ -99,18 +94,30 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
         raidParms.raidStrategy = null;
         raidParms.raidArrivalMode = null;
         raidParms.points = parms.points < 0f ? StorytellerUtility.DefaultThreatPointsNow(map) : parms.points;
-        return float.IsFinite(raidParms.points) && raidParms.points > 0f && TryPrepareStrategy(raidParms, debug, select);
+        if (!float.IsFinite(raidParms.points) || raidParms.points <= 0f)
+            return false;
+
+        // 保留原始点数门槛和策略权重，另按实际生成的点数预检编组。
+        float groupBasePoints = raidParms.points * RaidPointsMultiplier;
+        if (!float.IsFinite(groupBasePoints) || groupBasePoints <= 0f
+            || !TryPrepareStrategy(raidParms, debug, select, groupBasePoints))
+        {
+            return false;
+        }
+
+        raidParms.points = groupBasePoints;
+        return true;
     }
 
-    protected abstract bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select);
+    protected abstract bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select, float groupBasePoints);
 
     protected abstract Action<Pawn, List<Pawn>> PrepareDisguises();
 
-    protected static bool CanGenerateGroup(IncidentParms parms, PawnsArrivalModeDef mode)
+    protected static bool CanGenerateGroup(IncidentParms parms, PawnsArrivalModeDef mode, float groupBasePoints)
     {
-        // 用实际有效点数检查普通编组，原版执行时仍从传入的叙事者点数开始计算。
+        // 使用与原版执行一致的点数基准检查普通编组。
         PawnGroupMakerParms groupParms = IncidentParmsUtility.GetDefaultPawnGroupMakerParms(parms.pawnGroupKind, parms);
-        groupParms.points = AdjustedRaidPoints(parms.points, mode, parms.raidStrategy,
+        groupParms.points = AdjustedRaidPoints(groupBasePoints, mode, parms.raidStrategy,
             parms.faction, parms.pawnGroupKind, parms.target, parms.raidAgeRestriction);
         return float.IsFinite(groupParms.points) && groupParms.points > 0f
             && parms.faction.def.pawnGroupMakers.Any(maker => maker.kindDef == groupParms.groupKind
@@ -133,7 +140,9 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
 
 public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_ChameleonRaidBase
 {
-    protected override bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select)
+    protected override float RaidPointsMultiplier => MoreEventsMod.RaidStrength.chameleonRaid;
+
+    protected override bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select, float groupBasePoints)
     {
         parms.raidStrategy = RaidStrategyDefOf.ImmediateAttack;
         parms.raidArrivalMode = PawnsArrivalModeDefOf.EdgeWalkIn;
@@ -157,7 +166,7 @@ public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_ChameleonRaidB
             return false;
         }
 
-        return CanGenerateGroup(parms, parms.raidArrivalMode);
+        return CanGenerateGroup(parms, parms.raidArrivalMode, groupBasePoints);
     }
 
     protected override Action<Pawn, List<Pawn>> PrepareDisguises()

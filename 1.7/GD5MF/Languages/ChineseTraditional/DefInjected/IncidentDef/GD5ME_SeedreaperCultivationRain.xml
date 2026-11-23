@@ -2,5 +2,5 @@
 <LanguageData>
   <GD5ME_SeedreaperCultivationRain.label>譜育播雨</GD5ME_SeedreaperCultivationRain.label>
   <GD5ME_SeedreaperCultivationRain.letterLabel>譜育播雨</GD5ME_SeedreaperCultivationRain.letterLabel>
-  <GD5ME_SeedreaperCultivationRain.letterText>一隻噬種天鯤飛越殖民地，並引發了一場譜育播雨。這場雨會持續約三天，並能提升植物的生長速度。</GD5ME_SeedreaperCultivationRain.letterText>
+  <GD5ME_SeedreaperCultivationRain.letterText>一隻噬種天鯤飛越殖民地，並引發了一場譜育播雨。這場雨會持續約{0}天，並能提升植物的生長速度。</GD5ME_SeedreaperCultivationRain.letterText>
 </LanguageData>

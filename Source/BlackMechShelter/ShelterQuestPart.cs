@@ -5,6 +5,8 @@ using RimWorld.Planet;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
+using xyzf.GD5ME.LastStand;
+using xyzf.GD5ME.Settings;
 
 namespace xyzf.GD5ME.BlackMechShelter;
 
@@ -17,6 +19,8 @@ public sealed class ShelterQuestPart : QuestPartActivable
     public MapParent mapParent;
     public int tier;
     public float basePoints;
+    internal bool recordOfferForCooldown;
+    internal List<float> waveMultipliers;
     public int firstRaidDelay;
     public string successSignal;
     public string failSignal;
@@ -29,6 +33,14 @@ public sealed class ShelterQuestPart : QuestPartActivable
     private bool leftMap;
 
     private string VisitorTag => $"Quest{quest.id}.ShelterGuest";
+
+    public override void PostQuestAdded()
+    {
+        base.PostQuestAdded();
+        // 成功发布就计入冷却，无需等待玩家接取。
+        if (recordOfferForCooldown && !quest.hidden && quest.State == QuestState.NotYetAccepted)
+            Find.World.GetComponent<LastStandQuestCooldown>().MarkShelterOffered();
+    }
 
     public override bool QuestPartReserves(Pawn p) => p == visitor && !quest.Historical;
 
@@ -123,7 +135,8 @@ public sealed class ShelterQuestPart : QuestPartActivable
             bool sent;
             try
             {
-                sent = ShelterRaids.TrySend(mapParent.Map, quest, visitor, wavesSent, basePoints);
+                float multiplier = waveMultipliers?[wavesSent] ?? RaidStrengthSettings.DefaultShelterWaveMultiplier(wavesSent);
+                sent = ShelterRaids.TrySend(mapParent.Map, quest, visitor, basePoints * multiplier);
             }
             catch (System.Exception exception)
             {
@@ -202,6 +215,7 @@ public sealed class ShelterQuestPart : QuestPartActivable
         Scribe_References.Look(ref mapParent, "mapParent");
         Scribe_Values.Look(ref tier, "tier");
         Scribe_Values.Look(ref basePoints, "basePoints");
+        Scribe_Collections.Look(ref waveMultipliers, nameof(waveMultipliers), LookMode.Value);
         Scribe_Values.Look(ref firstRaidDelay, "firstRaidDelay");
         Scribe_Values.Look(ref successSignal, "successSignal");
         Scribe_Values.Look(ref failSignal, "failSignal");

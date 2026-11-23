@@ -16,6 +16,7 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
     public LastStandSite site;
     public int startedAt;
     public int seed;
+    internal bool recordOfferForCooldown;
     internal string timeoutSignal, bothSurvivedSignal, oneSurvivedSignal, allLostSignal, hostileSignal;
 
     private readonly List<PawnKindDef>[] rosters = new List<PawnKindDef>[LastStandForces.TotalGroupCount];
@@ -164,10 +165,15 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
 
     protected override void Enable(SignalArgs receivedArgs)
     {
-        Find.World.GetComponent<LastStandQuestCooldown>().MarkTriggered();
         if (realtime)
             site.BackgroundTemperature = GenTemperature.GetTemperatureFromSeasonAtTile(GenTicks.TicksAbs, site.Tile);
         base.Enable(receivedArgs);
+        // 自动接取时，登记已成功生成战场的任务。此标志只用于本次发布。
+        if (recordOfferForCooldown && !quest.hidden && quest.State == QuestState.Ongoing && site is { Spawned: true })
+        {
+            Find.World.GetComponent<LastStandQuestCooldown>().MarkLastStandOffered();
+            recordOfferForCooldown = false;
+        }
     }
 
     public override void QuestPartTick()

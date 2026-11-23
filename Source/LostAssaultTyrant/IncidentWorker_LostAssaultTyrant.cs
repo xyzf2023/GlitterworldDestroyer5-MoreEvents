@@ -10,12 +10,6 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
     internal const string IncidentDefName = "GD5ME_LostAssaultTyrant";
 
     private const string SequenceDefName = "GD5ME_LostAssaultTyrantSequence";
-    private const float MinimumWealth = 1000000f;
-
-    private sealed class DebugIncidentParms : IncidentParms
-    {
-        internal string FailureReason;
-    }
 
     internal string ExecuteDebug(Map map)
     {
@@ -24,7 +18,7 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
             return "开发者模式未启用。";
         }
 
-        DebugIncidentParms parms = new() { target = map, forced = true };
+        DebugIncidentParms parms = new() { target = map };
         return TryExecute(parms) ? null : parms.FailureReason;
     }
 
@@ -151,7 +145,7 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
             return "当前存档的事件状态组件未初始化。";
         }
 
-        if (!debug && !(state.CanStartNaturally && map.IsPlayerHome && map.wealthWatcher.WealthTotal >= MinimumWealth))
+        if (!debug && !(state.CanStartNaturally && map.IsPlayerHome))
         {
             return "当前存档或地图不符合自然触发条件。";
         }

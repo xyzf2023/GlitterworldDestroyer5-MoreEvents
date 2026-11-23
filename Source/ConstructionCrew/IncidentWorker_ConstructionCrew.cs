@@ -8,14 +8,13 @@ namespace xyzf.GD5ME.ConstructionCrew;
 public sealed class IncidentWorker_ConstructionCrew : IncidentWorker_PassingGroup<LordJob_ConstructionCrew>
 {
     internal const string IncidentDefName = "GD5ME_MechConstructionCrew";
+    internal const string TermiteKindName = "Mech_Termite_Breach";
     internal const string BuilderKindName = "Mech_Constructoid";
-    internal const float MinimumWealth = 500000f;
     internal const int EngineeringMemberCount = 5;
-    protected override float RequiredWealth => MinimumWealth;
 
     private static bool GetWorkers(out PawnKindDef termite, out PawnKindDef builder)
     {
-        termite = DefDatabase<PawnKindDef>.GetNamedSilentFail("Mech_Termite_Breach");
+        termite = DefDatabase<PawnKindDef>.GetNamedSilentFail(TermiteKindName);
         builder = DefDatabase<PawnKindDef>.GetNamedSilentFail(BuilderKindName);
         return termite != null && builder != null;
     }

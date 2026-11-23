@@ -20,8 +20,7 @@ public sealed class LordJob_ConstructionCrew : LordJob_PassingGroup
         if (constructionScheduled || pawn.kindDef.defName != IncidentWorker_ConstructionCrew.BuilderKindName)
             return;
 
-        constructionScheduled = true;
-        map.GetComponent<ConstructionCrewAftermath>().Schedule();
+        constructionScheduled = map.GetComponent<ConstructionCrewAftermath>().TrySchedule();
     }
 
     public override void ExposeData()

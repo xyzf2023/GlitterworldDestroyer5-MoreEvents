@@ -8,23 +8,17 @@ namespace xyzf.GD5ME.PassingGroups;
 
 public abstract class IncidentWorker_PassingGroup<TLord> : IncidentWorker where TLord : LordJob_PassingGroup
 {
-    protected abstract float RequiredWealth { get; }
     protected abstract bool CanEnter(Map map, Faction hive);
     protected abstract string Enter(IncidentParms parms, Map map, Faction hive);
     protected virtual string PreparePawn(Pawn pawn, int index) => null;
-
-    private sealed class DebugIncidentParms : IncidentParms
-    {
-        internal string Failure;
-    }
 
     internal string ExecuteDebug(Map map)
     {
         if (!Prefs.DevMode)
             return "未启用开发者模式。";
 
-        DebugIncidentParms parms = new() { target = map, forced = true };
-        return TryExecute(parms) ? null : parms.Failure;
+        DebugIncidentParms parms = new() { target = map };
+        return TryExecute(parms) ? null : parms.FailureReason;
     }
 
     protected sealed override bool CanFireNowSub(IncidentParms parms) =>
@@ -34,7 +28,7 @@ public abstract class IncidentWorker_PassingGroup<TLord> : IncidentWorker where 
     {
         string failure = GetContext(parms, out Map map, out Faction hive) ?? Enter(parms, map, hive);
         if (parms is DebugIncidentParms debug)
-            debug.Failure = failure;
+            debug.FailureReason = failure;
         return failure == null;
     }
 
@@ -46,8 +40,6 @@ public abstract class IncidentWorker_PassingGroup<TLord> : IncidentWorker where 
             return "当前地图不是玩家定居点。";
         if (hive == null || hive.deactivated || !hive.HostileTo(Faction.OfPlayer))
             return "当前世界缺少与玩家敌对的机械巢。";
-        if (parms is not DebugIncidentParms && (map.wealthWatcher.WealthTotal < RequiredWealth || FiredTooRecently(map)))
-            return "该定居点的财富不足，或事件仍在冷却。";
         if (map.lordManager.lords.Exists(group => group.LordJob is TLord))
             return $"已有{def.label}在地图上。";
         return null;
@@ -87,9 +79,6 @@ public abstract class IncidentWorker_PassingGroup<TLord> : IncidentWorker where 
             if (group == null || group.ownedPawns.Count != pawns.Count)
                 return "队伍未能完整编组。";
             SendStandardLetter(parms, pawns[0]);
-            // 每个事件从成功入场开始记录自己的冷却，开发测试不写入此记录。
-            if (parms is not DebugIncidentParms)
-                map.StoryState.lastFireTicks[def] = Find.TickManager.TicksGame;
             complete = true;
             return null;
         }

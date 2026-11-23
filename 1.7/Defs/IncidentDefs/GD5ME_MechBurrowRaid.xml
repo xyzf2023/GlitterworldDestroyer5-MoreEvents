@@ -9,7 +9,6 @@
     </targetTags>
     <workerClass>xyzf.GD5ME.MechBurrow.IncidentWorker_MechBurrowRaid</workerClass>
     <baseChance>2</baseChance>
-    <earliestDay>15</earliestDay>
     <pointsScaleable>true</pointsScaleable>
     <letterDef>ThreatBig</letterDef>
     <letterLabel>地下机械族袭击</letterLabel>

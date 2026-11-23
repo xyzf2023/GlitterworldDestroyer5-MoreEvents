@@ -13,7 +13,7 @@ internal static class HostileMechRefitStartup
         if (!MoreEventsMod.HostileMechRefitsAvailable)
             return;
 
-        // 机械体尸体沿用生前的种族数据，配装组件只挂到 Pawn 类别的定义上。
+        // 机械族尸体沿用生前的种族数据，配装组件只挂到 Pawn 类别的定义上。
         var properties = new CompProperties(typeof(CompHostileMechRefit));
         foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
         {
@@ -21,16 +21,23 @@ internal static class HostileMechRefitStartup
                 def.comps.Add(properties);
         }
 
-        // 通过已加载的 Harmony 注册本体设置界面的回调，项目无需额外的程序集引用。
-        Type harmonyType = Type.GetType("HarmonyLib.Harmony, 0Harmony", throwOnError: true);
-        Type methodType = harmonyType.Assembly.GetType("HarmonyLib.HarmonyMethod", throwOnError: true);
         MethodInfo drawSettings = typeof(GDSettings).GetMethod(nameof(GDSettings.DoWindowContents));
         MethodInfo syncSettings = typeof(MoreEventsMod).GetMethod(nameof(MoreEventsMod.SyncHostileMechRefitsWithBase),
             BindingFlags.Static | BindingFlags.NonPublic);
-        object harmony = Activator.CreateInstance(harmonyType, "xyzf.gd5.moreevents");
-        object postfix = Activator.CreateInstance(methodType, syncSettings);
-        MethodInfo patch = harmonyType.GetMethod("Patch", [typeof(MethodBase), methodType, methodType, methodType, methodType]);
-        patch.Invoke(harmony, [drawSettings, null, postfix, null, null]);
+        HostileRefitPatches.RegisterPostfix(drawSettings, syncSettings);
         MoreEventsMod.SyncHostileMechRefitsWithBase();
     }
+}
+
+internal static class HostileRefitPatches
+{
+    // 从已加载的 Harmony 注册回调，保留 XML 解析和 Def 初始化各自的时机。
+    private static readonly Type HarmonyType = Type.GetType("HarmonyLib.Harmony, 0Harmony", throwOnError: true);
+    private static readonly Type MethodType = HarmonyType.Assembly.GetType("HarmonyLib.HarmonyMethod", throwOnError: true);
+    private static readonly object Harmony = Activator.CreateInstance(HarmonyType, "xyzf.gd5.moreevents");
+    private static readonly MethodInfo Patch = HarmonyType.GetMethod("Patch",
+        [typeof(MethodBase), MethodType, MethodType, MethodType, MethodType]);
+
+    internal static void RegisterPostfix(MethodInfo target, MethodInfo postfix) =>
+        Patch.Invoke(Harmony, [target, null, Activator.CreateInstance(MethodType, postfix), null, null]);
 }

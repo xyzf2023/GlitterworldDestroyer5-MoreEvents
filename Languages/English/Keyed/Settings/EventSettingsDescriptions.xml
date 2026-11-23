@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 闪耀世界毁灭者5事件与任务描述 -->
+  <GD5ME_MechBurrowRaid_SettingsDescription>The mechanoids have learned to tunnel like fleshbeasts. You can hear them digging somewhere below.</GD5ME_MechBurrowRaid_SettingsDescription>
+  <GD5ME_ScrapMechRaid_SettingsDescription>The mechanoid hive has run out of uses for this pile of junk. Why not send it to harass the colony as cannon fodder?</GD5ME_ScrapMechRaid_SettingsDescription>
+  <GD5ME_FailedMechClusterLanding_SettingsDescription>Looks like the mechanoid hive had some trouble with its drop pods. The buildings in this cluster hit the ground hard.</GD5ME_FailedMechClusterLanding_SettingsDescription>
+  <GD5ME_MechConstructionCrew_SettingsDescription>A mechanoid construction crew is hauling building materials through the colony. They seem peaceful for now. Will we let them pass?</GD5ME_MechConstructionCrew_SettingsDescription>
+  <GD5ME_BlackMechShelter_SettingsDescription>A badly wounded black-clad mechanoid asks the colony for shelter. Its mechanoid pursuers are close behind.</GD5ME_BlackMechShelter_SettingsDescription>
+  <GD5ME_LastStand_SettingsDescription>A group of black-clad mechanoids is surrounded on a scouting mission and has sent the colony an urgent distress signal. Time is short. Can we help them get out safely?</GD5ME_LastStand_SettingsDescription>
+  <GD5ME_SoulReturn_SettingsDescription>If a black-clad mechanoid falls in the colony, you may receive a letter. With your permission, the Black Mechanoid Hive will come to take its fallen comrade home.</GD5ME_SoulReturn_SettingsDescription>
+
+
+
+  <!-- 闪耀世界毁灭者5：拓展事件描述 -->
+  <GD5ME_MechTunnelRaid_SettingsDescription>The ground begins to give way. A mole cricket digs open a large pit and leads a swarm of mechanoids straight toward the colony.</GD5ME_MechTunnelRaid_SettingsDescription>
+  <GD5ME_PassingLegion_SettingsDescription>A hermit crab and its Legion hermit crabs are passing through with a large load of advanced supplies. They appear to be on their way to build a mech cluster. Leave them alone and they should cross the colony peacefully. Could there be trouble later?</GD5ME_PassingLegion_SettingsDescription>
+  <HostileMechRefits_SettingsDescription>Once colony wealth reaches {0}, the mechanoid hive starts outfitting its forces with modification parts from Glitterworld Destroyer 5 Expansion. You used to have those parts all to yourself. Can you still handle what the hive sends your way?\n\nWho says the Expansion only gives the player an edge? Hmph.</HostileMechRefits_SettingsDescription>
+  <GD5ME_LostAssaultTyrant_SettingsDescription>Did this mole cricket get lost? What happens now?</GD5ME_LostAssaultTyrant_SettingsDescription>
+
+
+
+  <!-- 闪耀世界毁灭者5：融合拓展事件描述 -->
+  <GD5ME_SeedreaperCultivationRain_SettingsDescription>A Seedreaper Leviathan flies over the colony, leaving behind rain that makes crops grow faster.</GD5ME_SeedreaperCultivationRain_SettingsDescription>
+  <GD5ME_ChameleonRaid_SettingsDescription>It's an ordinary mechanoid raid… Wait, is that a Phantomforged Overlord disguised as another type of mechanoid?</GD5ME_ChameleonRaid_SettingsDescription>
+  <GD5ME_AllDisguisedRaid_SettingsDescription>You've never seen a mechanoid raid this strange… A Phantomforged Overlord must be behind it.</GD5ME_AllDisguisedRaid_SettingsDescription>
+</LanguageData>

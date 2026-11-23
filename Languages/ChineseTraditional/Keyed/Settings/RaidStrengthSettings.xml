@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 襲擊強度設定 -->
+  <GD5ME_RaidStrengthMultiplier>襲擊點數倍率（%）</GD5ME_RaidStrengthMultiplier>
+  <GD5ME_RaidStrengthMultiplierTip>調整此事件生成的襲擊威脅點數。</GD5ME_RaidStrengthMultiplierTip>
+
+
+
+  <!-- 庇護任務追擊設定 -->
+  <GD5ME_ShelterRaidWaveMultiplier>第 {0} 波追擊點數倍率（%）</GD5ME_ShelterRaidWaveMultiplier>
+  <GD5ME_ShelterRaidWaveMultiplierTip>調整此任務第 {0} 波襲擊的威脅點數。</GD5ME_ShelterRaidWaveMultiplierTip>
+  <GD5ME_ShelterRaidWaveWealthTip>殖民地財富達到 {0} 後會追加這波襲擊。</GD5ME_ShelterRaidWaveWealthTip>
+</LanguageData>

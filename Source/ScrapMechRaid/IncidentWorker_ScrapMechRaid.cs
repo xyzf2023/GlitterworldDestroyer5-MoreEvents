@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using GD3;
@@ -9,10 +10,6 @@ namespace xyzf.GD5ME.ScrapMechRaid;
 
 public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
 {
-    private sealed class DebugIncidentParms : IncidentParms
-    {
-    }
-
     private bool executing;
 
     internal bool TryExecuteDebug(Map map)
@@ -24,8 +21,7 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
         return TryExecute(new DebugIncidentParms
         {
             target = map,
-            points = 10000f,
-            forced = true
+            points = 10000f
         });
     }
 
@@ -39,7 +35,13 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
         if (!TryGetRaidFaction(parms, Prefs.DevMode && parms is DebugIncidentParms, out Faction faction))
             return false;
 
+        // 原始点数用于判断袭击资格，选定派系后再计算实际袭击点数。
+        float points = parms.points * MoreEventsMod.RaidStrength.scrapMechRaid;
+        if (!float.IsFinite(points) || points <= 0f)
+            return false;
+
         parms.faction = faction;
+        parms.points = Math.Max(points, faction.def.MinPointsToGeneratePawnGroup(PawnGroupKindDefOf.Combat));
         return true;
     }
 

@@ -12,7 +12,6 @@
     <letterText>一大片地面开始下陷，显然有什么东西在试图开辟一个通往地面的通道。你隐约听到机械掘开土石的轰鸣。尽快将危险地点处的设施和物品转移走，并尽快做好战斗准备。</letterText>
     <letterDef>ThreatBig</letterDef>
     <baseChance>0.75</baseChance>
-    <earliestDay>60</earliestDay>
     <minThreatPoints>2000</minThreatPoints>
     <minRefireDays>45</minRefireDays>
   </IncidentDef>

@@ -2,13 +2,13 @@ using LudeonTK;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using xyzf.GD5ME.Settings;
 
 namespace xyzf.GD5ME.HostileMechRefits;
 
 public sealed class HostileMechRefitWorld : WorldComponent
 {
     private const int WealthCheckInterval = 30000;
-    private const float UnlockWealth = 2000000f;
 
     private bool unlocked;
 
@@ -28,15 +28,18 @@ public sealed class HostileMechRefitWorld : WorldComponent
 
     public override void WorldComponentTick()
     {
+        const string eventId = EventWealthThresholds.HostileRefits;
         if (unlocked || !MoreEventsMod.EnableHostileMechRefits
-            || !GenTicks.IsTickInterval(WealthCheckInterval))
+            || !GenTicks.IsTickInterval(WealthCheckInterval)
+            || !MoreEventsMod.MeetsEarliestDay(eventId))
             return;
 
-        if (WealthUtility.PlayerWealth >= UnlockWealth)
+        float threshold = MoreEventsMod.GetWealthThreshold(eventId);
+        if (WealthUtility.PlayerWealth >= threshold)
         {
             unlocked = true;
             Find.LetterStack.ReceiveLetter("GD5ME_HostileMechRefitsUnlockedLabel".Translate(),
-                "GD5ME_HostileMechRefitsUnlockedText".Translate(), LetterDefOf.NeutralEvent);
+                "GD5ME_HostileMechRefitsUnlockedText".Translate(threshold.ToStringMoney()), LetterDefOf.NeutralEvent);
         }
     }
 

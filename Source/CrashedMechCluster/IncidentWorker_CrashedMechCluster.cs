@@ -7,8 +7,6 @@ namespace xyzf.GD5ME.CrashedMechCluster;
 
 public sealed class IncidentWorker_CrashedMechCluster : IncidentWorker_MechCluster
 {
-    private sealed class DebugIncidentParms : IncidentParms { }
-
     internal bool TryExecuteDebug(Map map)
     {
         if (!Prefs.DevMode || map == null || !map.Tile.Valid)
@@ -18,8 +16,7 @@ public sealed class IncidentWorker_CrashedMechCluster : IncidentWorker_MechClust
         return TryExecuteWorker(new DebugIncidentParms
         {
             target = map,
-            points = Math.Max(2500f, StorytellerUtility.DefaultThreatPointsNow(map)),
-            forced = true
+            points = Math.Max(2500f, StorytellerUtility.DefaultThreatPointsNow(map))
         });
     }
 

@@ -12,19 +12,26 @@ public sealed class PassingLegionAftermath : MapComponent
 {
     internal const string QuestName = "GD5ME_PassingLegionProblemCauser";
     internal const string SiteName = "GD5ME_LegionClusterSite";
-    private const float ThreatFactor = 3f;
     private List<int> dueTicks = new();
 
     public PassingLegionAftermath(Map map) : base(map) { }
 
     internal void Schedule()
     {
-        if (ModsConfig.RoyaltyActive)
+        if (ModsConfig.RoyaltyActive && MoreEventsMod.LegionAftermath.enabled)
             dueTicks.Add(ClusterAftermathUtility.NewDueTick());
     }
 
     public override void MapComponentTick()
     {
+        if (dueTicks.Count == 0)
+            return;
+        if (!MoreEventsMod.LegionAftermath.enabled)
+        {
+            dueTicks.Clear();
+            return;
+        }
+
         for (int i = dueTicks.Count - 1; i >= 0; i--)
         {
             if (Find.TickManager.TicksGame < dueTicks[i])
@@ -50,7 +57,7 @@ public sealed class PassingLegionAftermath : MapComponent
         var siteDef = DefDatabase<WorldObjectDef>.GetNamedSilentFail(SiteName);
         if (!ModsConfig.RoyaltyActive || questDef?.root is not QuestNode_LegionProblemCauser || siteDef == null)
             return "需要启用闪拓与皇权，并加载后续任务定义。";
-        string failure = ClusterAftermathUtility.TryIssueQuest(map, questDef, siteDef, ThreatFactor, debug);
+        string failure = ClusterAftermathUtility.TryIssueQuest(map, questDef, siteDef, MoreEventsMod.LegionAftermath.strengthMultiplier, debug);
         if (failure == null && debug)
         {
             // 已有自然倒计时时，直接测试相当于提前发出这一份任务。

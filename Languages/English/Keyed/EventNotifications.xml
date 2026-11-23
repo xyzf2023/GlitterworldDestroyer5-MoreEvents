@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 事件与任务通知 -->
+  <GD5ME_HostileMechRefitsUnlockedText>As the colony has grown and its conflict with the mechanoid hive has dragged on, the hive has marked the colony for &lt;b&gt;extermination&lt;/b&gt;.\n\nNow that the colony's total wealth has reached {0}, the hive has upgraded the combat gear on its units. Be careful. They will be much harder to deal with.</GD5ME_HostileMechRefitsUnlockedText>
+  <GD5ME_LastStandNextWaveAlert>Next mechanoid wave expected in {0} h</GD5ME_LastStandNextWaveAlert>
+  <GD5ME_LastStandNextWaveImminent>Mechanoids are about to arrive</GD5ME_LastStandNextWaveImminent>
+</LanguageData>

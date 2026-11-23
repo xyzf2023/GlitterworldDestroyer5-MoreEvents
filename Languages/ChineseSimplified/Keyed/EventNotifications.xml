@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 事件与任务通知 -->
+  <GD5ME_HostileMechRefitsUnlockedText>随着殖民地进一步发展，以及和机械巢长久的对抗，机械巢已将殖民地视作&lt;b&gt;必须抹除&lt;/b&gt;的目标。\n\n由于殖民地的总财富数量已达到{0}，机械巢进一步升级了其战斗单位的武装配件。保持谨慎——这将使它们变得格外难缠。</GD5ME_HostileMechRefitsUnlockedText>
+  <GD5ME_LastStandNextWaveAlert>下一波机械族预计{0}小时后到达</GD5ME_LastStandNextWaveAlert>
+  <GD5ME_LastStandNextWaveImminent>机械族即将到达</GD5ME_LastStandNextWaveImminent>
+</LanguageData>

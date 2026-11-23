@@ -8,11 +8,13 @@ namespace xyzf.GD5ME.ChameleonRaid;
 
 public sealed class IncidentWorker_AllDisguisedRaid : IncidentWorker_ChameleonRaidBase
 {
+    protected override float RaidPointsMultiplier => MoreEventsMod.RaidStrength.allDisguisedRaid;
+
     private readonly record struct ArrivalChoice(PawnsArrivalModeDef Mode, float Weight);
 
     private sealed record StrategyChoice(RaidStrategyDef Strategy, float Weight, List<ArrivalChoice> Arrivals);
 
-    protected override bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select)
+    protected override bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select, float groupBasePoints)
     {
         if (ChameleonRaidDefOf.GD5ME_RaidDisguise == null || ChameleonRaidDefOf.GD5ME_ChameleonRaid == null
             || !base.FactionCanBeGroupSource(parms.faction, parms, desperate: debug))
@@ -20,7 +22,7 @@ public sealed class IncidentWorker_AllDisguisedRaid : IncidentWorker_ChameleonRa
             return false;
         }
 
-        IEnumerable<StrategyChoice> choices = GetStrategyChoices(parms);
+        IEnumerable<StrategyChoice> choices = GetStrategyChoices(parms, groupBasePoints);
         if (!select)
             return choices.Any();
 
@@ -36,7 +38,7 @@ public sealed class IncidentWorker_AllDisguisedRaid : IncidentWorker_ChameleonRa
         return parms.raidArrivalMode != PawnsArrivalModeDefOf.EdgeDrop || TryPrepareDropCenter(parms);
     }
 
-    private static IEnumerable<StrategyChoice> GetStrategyChoices(IncidentParms parms)
+    private static IEnumerable<StrategyChoice> GetStrategyChoices(IncidentParms parms, float groupBasePoints)
     {
         Map map = (Map)parms.target;
         foreach (RaidStrategyDef strategy in DefDatabase<RaidStrategyDef>.AllDefs)
@@ -64,7 +66,7 @@ public sealed class IncidentWorker_AllDisguisedRaid : IncidentWorker_ChameleonRa
                 if (map.Tile.LayerDef.isSpace)
                     arrivalWeight = Math.Max(arrivalWeight, mode.minSpaceSelectionWeight);
 
-                if (float.IsFinite(arrivalWeight) && arrivalWeight > 0f && CanGenerateGroup(candidate, mode))
+                if (float.IsFinite(arrivalWeight) && arrivalWeight > 0f && CanGenerateGroup(candidate, mode, groupBasePoints))
                     arrivals.Add(new ArrivalChoice(mode, arrivalWeight));
             }
 

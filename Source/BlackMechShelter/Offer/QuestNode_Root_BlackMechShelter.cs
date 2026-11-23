@@ -4,6 +4,7 @@ using GD3;
 using RimWorld;
 using RimWorld.QuestGen;
 using Verse;
+using xyzf.GD5ME.LastStand;
 
 namespace xyzf.GD5ME.BlackMechShelter;
 
@@ -13,13 +14,13 @@ public sealed class QuestNode_Root_BlackMechShelter : QuestNode
     internal const string DebugMapKey = "debugBlackMechShelterMap";
 
     private const int CooperationScriptId = 300;
-    private const float WealthPerTier = 500000f;
+    internal const int WealthPerTier = 500000;
     private static readonly int[] PersonaDataCounts = { 1, 2, 3, 5 };
 
     protected override bool TestRunInt(Slate slate)
     {
         bool debug = TryGetDebugMap(slate, out Map debugMap);
-        return GetFactionFailure(debug, out _) == null
+        return GetOfferFailure(debug, out _) == null
             && (debug ? GetMapFailure(debugMap, debug: true) == null : EligibleMaps().Any());
     }
 
@@ -28,7 +29,7 @@ public sealed class QuestNode_Root_BlackMechShelter : QuestNode
         Quest quest = QuestGen.quest;
         Slate slate = QuestGen.slate;
         bool debug = TryGetDebugMap(slate, out Map map);
-        if (GetFactionFailure(debug, out Faction blackFaction) != null
+        if (GetOfferFailure(debug, out Faction blackFaction) != null
             || (debug ? GetMapFailure(map, debug: true) != null : !EligibleMaps().TryRandomElement(out map)))
         {
             // 原版会在同一游戏刻复用资格检查结果，生成时仍须复核地图与重复任务。
@@ -37,6 +38,7 @@ public sealed class QuestNode_Root_BlackMechShelter : QuestNode
             return;
         }
 
+        // 追兵和奖励仍按每 50 万财富升档，低财富殖民地至少使用第一档。
         int tier = (int)(map.wealthWatcher.WealthTotal / WealthPerTier);
         tier = System.Math.Clamp(tier, 1, 4);
         float basePoints = StorytellerUtility.DefaultThreatPointsNow(map);
@@ -58,6 +60,8 @@ public sealed class QuestNode_Root_BlackMechShelter : QuestNode
             mapParent = map.Parent,
             tier = tier,
             basePoints = basePoints,
+            recordOfferForCooldown = !debug,
+            waveMultipliers = MoreEventsMod.RaidStrength.CaptureShelterWaveMultipliers(),
             firstRaidDelay = Rand.RangeInclusive(5000, 15000),
             inSignalEnable = slate.Get<string>("inSignal"),
             successSignal = successSignal,
@@ -76,7 +80,7 @@ public sealed class QuestNode_Root_BlackMechShelter : QuestNode
 
     internal static string GetDebugFailure(Map map)
     {
-        return GetFactionFailure(debug: true, out _) ?? GetMapFailure(map, debug: true);
+        return GetOfferFailure(debug: true, out _) ?? GetMapFailure(map, debug: true);
     }
 
     private static bool TryGetDebugMap(Slate slate, out Map map)
@@ -85,8 +89,19 @@ public sealed class QuestNode_Root_BlackMechShelter : QuestNode
         return Prefs.DevMode && slate.TryGet(DebugMapKey, out map);
     }
 
-    private static string GetFactionFailure(bool debug, out Faction blackFaction)
+    private static string GetOfferFailure(bool debug, out Faction blackFaction)
     {
+        blackFaction = null;
+        if (!debug)
+        {
+            if (!MoreEventsMod.IsEventEnabled(DefName))
+                return "庇护黑衣机械族已在模组设置中关闭。";
+            if (!MoreEventsMod.MeetsEarliestDay(DefName))
+                return "尚未达到庇护黑衣机械族的最早触发天数。";
+            if (Find.World.GetComponent<LastStandQuestCooldown>().IsShelterCoolingDown)
+                return "庇护黑衣机械族仍在冷却。";
+        }
+
         blackFaction = GDDefOf.BlackMechanoid == null ? null : GDUtility.BlackMechanoid;
         if (blackFaction == null || blackFaction.deactivated || blackFaction.HostileTo(Faction.OfPlayer))
         {
@@ -119,9 +134,9 @@ public sealed class QuestNode_Root_BlackMechShelter : QuestNode
             return "需要已加载的玩家殖民地地图。";
         }
 
-        if (!debug && map.wealthWatcher.WealthTotal < WealthPerTier)
+        if (!debug && !MoreEventsMod.MeetsWealthThreshold(DefName, map))
         {
-            return "目标殖民地的财富低于 50 万。";
+            return "目标殖民地未达到庇护任务的财富门槛。";
         }
 
         if (Find.QuestManager.ActiveQuestsListForReading.Any(quest => !quest.Historical

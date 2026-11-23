@@ -8,15 +8,8 @@ namespace xyzf.GD5ME.MechBurrow;
 
 public sealed class IncidentWorker_MechBurrowRaid : IncidentWorker
 {
-    private const float MinimumWealth = 300000f;
-    private const float PointsFactor = 0.8f;
     private const int MinimumBurrows = 2;
     private const int MaximumBurrows = 10;
-
-    // 仅用于同步执行的开发测试，不进入事件队列或存档，也不影响普通强制事件。
-    private sealed class DebugIncidentParms : IncidentParms
-    {
-    }
 
     internal bool TryExecuteDebug(Map map)
     {
@@ -27,8 +20,7 @@ public sealed class IncidentWorker_MechBurrowRaid : IncidentWorker
         return TryExecute(new DebugIncidentParms
         {
             target = map,
-            points = 10000f,
-            forced = true
+            points = 10000f
         });
     }
 
@@ -59,7 +51,7 @@ public sealed class IncidentWorker_MechBurrowRaid : IncidentWorker
         float inputPoints = parms.points >= 0f ? parms.points : StorytellerUtility.DefaultThreatPointsNow(map);
         raidParms.points = IncidentWorker_Raid.AdjustedRaidPoints(inputPoints,
             raidParms.raidArrivalMode, raidParms.raidStrategy, faction,
-            PawnGroupKindDefOf.Combat, map, raidParms.raidAgeRestriction) * PointsFactor;
+            PawnGroupKindDefOf.Combat, map, raidParms.raidAgeRestriction) * MoreEventsMod.RaidStrength.mechBurrowRaid;
         if (!float.IsFinite(raidParms.points))
             return false;
         raidParms.points = Math.Max(0f, raidParms.points);
@@ -131,8 +123,6 @@ public sealed class IncidentWorker_MechBurrowRaid : IncidentWorker
         faction = Faction.OfMechanoids;
         tunneler = DefDatabase<PawnKindDef>.GetNamedSilentFail("Mech_Tunneler");
         return map != null && map.IsPlayerHome
-            && ((Prefs.DevMode && parms is DebugIncidentParms)
-                || map.wealthWatcher.WealthTotal >= MinimumWealth)
             && faction != null && faction.HostileTo(Faction.OfPlayer) && tunneler != null
             && MechBurrowDefOf.GD5ME_MechBurrow != null
             && MechBurrowDefOf.GD5ME_MechBurrowSpawner != null;

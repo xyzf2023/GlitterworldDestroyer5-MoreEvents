@@ -11,11 +11,11 @@ public sealed class LostAssaultTyrantGameComponent : GameComponent
     {
     }
 
-    internal bool CanStartNaturally => !starting && !hasOccurred;
+    internal bool CanStartNaturally => !starting && (!hasOccurred || MoreEventsMod.AllowRepeatLostAssaultTyrant);
 
     internal bool TryBegin(bool debug)
     {
-        if (starting || (!debug && hasOccurred))
+        if (debug ? starting : !CanStartNaturally)
         {
             return false;
         }

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 界面标题与分组 -->
+  <GD5ME_SettingsGroupBase>Glitterworld Destroyer 5 - Mechanoid Addon</GD5ME_SettingsGroupBase>
+  <GD5ME_SettingsGroupExpansion>Glitterworld Destroyer 5 Expansion</GD5ME_SettingsGroupExpansion>
+  <GD5ME_SettingsGroupFusion>Glitterworld Destroyer 5 Expansion ：MechFusion etc</GD5ME_SettingsGroupFusion>
+
+
+
+  <!-- 事件通用设置 -->
+  <GD5ME_SettingsTriggerWealth>Minimum wealth</GD5ME_SettingsTriggerWealth>
+  <GD5ME_SettingsTriggerWealthTip>This event can occur once colony wealth reaches this threshold.</GD5ME_SettingsTriggerWealthTip>
+  <GD5ME_SettingsEarliestDay>Earliest day</GD5ME_SettingsEarliestDay>
+  <GD5ME_SettingsEarliestDayTip>This event can occur after this many days have passed since the game started.</GD5ME_SettingsEarliestDayTip>
+  <GD5ME_SettingsCooldownDays>Cooldown (days)</GD5ME_SettingsCooldownDays>
+  <GD5ME_SettingsCooldownDaysTip>The minimum number of days between occurrences of this event.</GD5ME_SettingsCooldownDaysTip>
+  <GD5ME_SettingsEventWeight>Selection weight</GD5ME_SettingsEventWeight>
+  <GD5ME_SettingsEventWeightTip>The weight used when selecting which event occurs.</GD5ME_SettingsEventWeightTip>
+  <GD5ME_SettingsQuestWeightTip>The weight used when selecting which quest appears.</GD5ME_SettingsQuestWeightTip>
+  <GD5ME_SettingsWealthInTenThousands>{1}</GD5ME_SettingsWealthInTenThousands>
+
+
+
+  <!-- 恢复默认设置 -->
+  <GD5ME_SettingsResetAll>Reset to defaults</GD5ME_SettingsResetAll>
+  <GD5ME_SettingsConfirmResetAll>Reset all settings and event toggles for this mod to their defaults?</GD5ME_SettingsConfirmResetAll>
+  <GD5ME_ResetEventSettings>Reset this event to defaults</GD5ME_ResetEventSettings>
+  <GD5ME_ResetQuestSettings>Reset this quest to defaults</GD5ME_ResetQuestSettings>
+  <GD5ME_ConfirmResetEntry>Reset the toggle and all settings for “{0}” to their defaults?</GD5ME_ConfirmResetEntry>
+
+
+
+  <!-- 谱育播雨设置 -->
+  <GD5ME_CultivationRainRandom>Randomize lineage rain seeding duration</GD5ME_CultivationRainRandom>
+  <GD5ME_CultivationRainRandomTip>Choose a random duration for lineage rain seeding within the selected range.</GD5ME_CultivationRainRandomTip>
+  <GD5ME_CultivationRainDuration>Duration</GD5ME_CultivationRainDuration>
+
+
+
+  <!-- 后续集群设置 -->
+  <GD5ME_PassingGroupAftermath>Follow-up mech cluster</GD5ME_PassingGroupAftermath>
+  <GD5ME_PassingGroupAftermathTip>If the group's builders leave the map, a mech cluster with a building that affects the local environment will appear on the world map after a delay.</GD5ME_PassingGroupAftermathTip>
+  <GD5ME_AllowAftermathCluster>Allow a follow-up mech cluster</GD5ME_AllowAftermathCluster>
+  <GD5ME_CrewAftermathTip>If a constructoid leaves the map, a mech cluster with a building that affects the local environment will appear a few days later.</GD5ME_CrewAftermathTip>
+  <GD5ME_LegionAftermathTip>If the hermit crab commander leaves the map normally and the group never switches to attacking during its passage, a mech cluster with a building that affects the local environment will appear a few days later.</GD5ME_LegionAftermathTip>
+  <GD5ME_AftermathClusterStrength>Mech cluster strength multiplier</GD5ME_AftermathClusterStrength>
+  <GD5ME_AftermathClusterStrengthTip>Scales the strength of the follow-up mech cluster.</GD5ME_AftermathClusterStrengthTip>
+
+
+
+  <!-- 其他事件与任务设置 -->
+  <GD5ME_BlackMechShelter_SettingsName>Shelter a black-clad mechanoid</GD5ME_BlackMechShelter_SettingsName>
+  <GD5ME_AllowRepeatLostAssaultTyrant>Allow this event to repeat</GD5ME_AllowRepeatLostAssaultTyrant>
+  <GD5ME_AllowRepeatLostAssaultTyrantTip>This event can occur more than once in the same save.</GD5ME_AllowRepeatLostAssaultTyrantTip>
+  <GD5ME_UseCuteTyrantEmote>A cuter mole cricket!</GD5ME_UseCuteTyrantEmote>
+  <GD5ME_UseCuteTyrantEmoteTip>It's a mole cricket! It's adorable!</GD5ME_UseCuteTyrantEmoteTip>
+  <GD5ME_RealtimeLastStand>Last Stand: Enable real-time combat in the background</GD5ME_RealtimeLastStand>
+  <GD5ME_RealtimeLastStandTip>Runs a lightweight real-time combat simulation in the background to make the battle more realistic. This may briefly slow the game when the quest is generated, but typically has little effect on performance afterward.</GD5ME_RealtimeLastStandTip>
+
+  <!-- 机械族武备升级 -->
+  <GD5ME_EnableHostileMechRefits>Enable additional mechanoid upgrades</GD5ME_EnableHostileMechRefits>
+  <GD5ME_HostileMechRefitsDisabledByBase>Uncheck 'Disable enhanced mechanoids threat' in the Glitterworld Destroyer 5 - Mechanoid Addon settings first.</GD5ME_HostileMechRefitsDisabledByBase>
+  <GD5ME_HostileMechRefitsUnlockedLabel>Mechanoid armaments upgraded</GD5ME_HostileMechRefitsUnlockedLabel>
+  <GD5ME_HostileRefitRules>Refit rules</GD5ME_HostileRefitRules>
+  <GD5ME_HostileRefitCountRange>Number of random parts</GD5ME_HostileRefitCountRange>
+  <GD5ME_HostileRefitCustomizeCountWeights>Customize part count weights</GD5ME_HostileRefitCustomizeCountWeights>
+  <GD5ME_HostileRefitCustomizeCountWeightsTip>Adjust the selection weight for each possible number of modification parts. With this option off, every count has a weight of 1.\nToggling this option resets the count weights.</GD5ME_HostileRefitCustomizeCountWeightsTip>
+  <GD5ME_HostileRefitCountValue>{0}</GD5ME_HostileRefitCountValue>
+  <GD5ME_HostileRefitCountColumn>Count</GD5ME_HostileRefitCountColumn>
+  <GD5ME_HostileRefitChanceColumn>Chance</GD5ME_HostileRefitChanceColumn>
+  <GD5ME_HostileRefitWeightColumn>Weight</GD5ME_HostileRefitWeightColumn>
+  <GD5ME_HostileRefitCountWeightsFallback>All counts in this range have a weight of 0, so each count has an equal chance of being selected.</GD5ME_HostileRefitCountWeightsFallback>
+  <GD5ME_HostileRefitEditItemWeights>Customize modification part weights</GD5ME_HostileRefitEditItemWeights>
+  <GD5ME_HostileRefitEditItemWeightsTip>Adjust the selection weight for each modification part on enemy mechanoids.\nYour weights are saved when you turn this option off.</GD5ME_HostileRefitEditItemWeightsTip>
+  <GD5ME_HostileRefitSpecialItems>Model-specific modification parts</GD5ME_HostileRefitSpecialItems>
+  <GD5ME_HostileRefitSpecialItemsTip>Choose how enemy mechanoids install parts designed for their specific model.</GD5ME_HostileRefitSpecialItemsTip>
+  <GD5ME_HostileRefitGeneralItems>General-purpose modification parts</GD5ME_HostileRefitGeneralItems>
+  <GD5ME_HostileRefitGeneralItemsTip>Choose how enemy mechanoids install parts that fit multiple models.</GD5ME_HostileRefitGeneralItemsTip>
+  <GD5ME_HostileRefitModeDisabled>Never install</GD5ME_HostileRefitModeDisabled>
+  <GD5ME_HostileRefitModeDisabledTip>Enemy mechanoids will never install this modification part.</GD5ME_HostileRefitModeDisabledTip>
+  <GD5ME_HostileRefitModeGuaranteed>Always install</GD5ME_HostileRefitModeGuaranteed>
+  <GD5ME_HostileRefitModeGuaranteedTip>Compatible enemy mechanoids always get this part when refitted. It uses no slots for random parts.</GD5ME_HostileRefitModeGuaranteedTip>
+  <GD5ME_HostileRefitModeOptional>Random install</GD5ME_HostileRefitModeOptional>
+  <GD5ME_HostileRefitModeOptionalTip>Compatible enemy mechanoids can get this part when randomly selecting parts. It counts toward the limit on random parts.</GD5ME_HostileRefitModeOptionalTip>
+  <GD5ME_HostileRefitBlacklisted>Parts enemy mechanoids never install</GD5ME_HostileRefitBlacklisted>
+  <GD5ME_HostileRefitBlacklistedTip>Enemy mechanoids skip these parts because Glitterworld Destroyer 5 - Mechanoid Addon already provides them or they are unsuitable for combat.</GD5ME_HostileRefitBlacklistedTip>
+</LanguageData>

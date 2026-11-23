@@ -6,13 +6,13 @@ using RimWorld.Planet;
 using RimWorld.QuestGen;
 using Verse;
 using xyzf.GD5ME.LastStand;
+using xyzf.GD5ME.QuestOffers;
 
 namespace xyzf.GD5ME.SoulReturn;
 
 public sealed class SoulReturnOffers : WorldComponent
 {
     private const int CooperationScriptId = 300;
-    private const int CooldownTicks = 30 * GenDate.TicksPerDay;
     private const int MinDelayTicks = 3 * GenDate.TicksPerHour;
     private const int MaxDelayTicks = 6 * GenDate.TicksPerHour;
 
@@ -23,14 +23,25 @@ public sealed class SoulReturnOffers : WorldComponent
 
     internal static void NotifyBlackMechDeath(Map map)
     {
-        if (IsColony(map) && Find.Maps.Contains(map))
+        const string defName = QuestNode_Root_SoulReturn.DefName;
+        if (MoreEventsMod.IsEventEnabled(defName) && MoreEventsMod.MeetsEarliestDay(defName)
+            && IsColony(map) && Find.Maps.Contains(map) && MoreEventsMod.MeetsWealthThreshold(defName, map))
             Find.World.GetComponent<SoulReturnOffers>()?.Schedule(map);
     }
 
     internal static void TryOfferAfterLastStand(Map map)
     {
-        if (map?.Parent is LastStandSite)
-            Find.World.GetComponent<SoulReturnOffers>()?.TryOffer(map, debug: false);
+        const string defName = QuestNode_Root_SoulReturn.DefName;
+        if (!MoreEventsMod.IsEventEnabled(defName) || !MoreEventsMod.MeetsEarliestDay(defName)
+            || map?.Parent is not LastStandSite)
+            return;
+
+        // 战场是临时地图，财富门槛按已加载的玩家殖民地判断。
+        if (MoreEventsMod.GetWealthThreshold(defName) > 0 &&
+            !Find.Maps.Any(colony => IsColony(colony) && MoreEventsMod.MeetsWealthThreshold(defName, colony)))
+            return;
+
+        Find.World.GetComponent<SoulReturnOffers>()?.TryOffer(map, debug: false);
     }
 
     internal static string TryOfferForDebug(Map map)
@@ -69,7 +80,7 @@ public sealed class SoulReturnOffers : WorldComponent
         if (dueMapId < 0)
             return;
 
-        // 到期只处理一次，地图已卸载或条件变化时丢弃本次预约。
+        // 事件开关、天数和财富在登记预约时检查。到期只尝试一次，地图卸载或任务条件变化时丢弃。
         pendingByMapId.Remove(dueMapId);
         Map map = Find.Maps.Find(candidate => candidate.uniqueID == dueMapId);
         if (IsColony(map))
@@ -98,13 +109,13 @@ public sealed class SoulReturnOffers : WorldComponent
         if (quest?.State != QuestState.NotYetAccepted || quest.hidden)
             return "未能生成待接取的魂归枯海任务。";
 
-        QuestUtility.SendLetterQuestAvailable(quest);
         if (!debug)
         {
             lastOfferTick = Find.TickManager.TicksGame;
             pendingByMapId.Clear();
         }
 
+        QuestUtility.SendLetterQuestAvailable(quest);
         return null;
     }
 
@@ -126,7 +137,7 @@ public sealed class SoulReturnOffers : WorldComponent
 
         if (!debug)
         {
-            if (lastOfferTick >= 0 && Find.TickManager.TicksGame - lastOfferTick < CooldownTicks)
+            if (QuestOfferCooldown.IsActive(def.defName, lastOfferTick))
                 return "魂归枯海仍在冷却。";
 
             if (world.GetComponent<MissionComponent>()?.script_Finished?.Contains(CooperationScriptId) != true)

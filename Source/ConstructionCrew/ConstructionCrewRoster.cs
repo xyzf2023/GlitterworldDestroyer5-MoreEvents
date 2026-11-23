@@ -9,12 +9,14 @@ namespace xyzf.GD5ME.ConstructionCrew;
 
 internal static class ConstructionCrewRoster
 {
+    private const float GuardBudgetBaseWealth = 500000f;
     private const float MinimumGuardPoints = 1200f;
     private const float HeavyGuardWealth = 1000000f;
     private const double MinimumLoadFraction = 0.9;
     private const double TargetLoadFraction = 0.97;
     private const int ComponentsPerWorker = 3;
-    private const int PlasteelPerWorker = 8;
+    private const int PlasteelPerBuilder = 30;
+    private const int PlasteelPerTermite = 50;
 
     internal static bool HasGuards(Map map, Faction hive)
     {
@@ -53,7 +55,7 @@ internal static class ConstructionCrewRoster
     }
 
     private static float GuardPoints(float wealth) => MinimumGuardPoints
-        * Mathf.Clamp(wealth / IncidentWorker_ConstructionCrew.MinimumWealth, 1f, 3f);
+        * Mathf.Clamp(wealth / GuardBudgetBaseWealth, 1f, 3f);
 
     private static IEnumerable<(float Weight, List<PawnGenOption> Options)> EligibleGuardGroups(
         Faction hive, double points, bool allowHeavy)
@@ -105,15 +107,17 @@ internal static class ConstructionCrewRoster
         if (!(capacity > 0f && componentMass > 0f && plasteelMass > 0f))
             return false;
 
+        int plasteelCount = pawn.kindDef.defName == IncidentWorker_ConstructionCrew.TermiteKindName
+            ? PlasteelPerTermite : PlasteelPerBuilder;
         double spaceForSteel = capacity * TargetLoadFraction - currentMass
-            - ComponentsPerWorker * (double)componentMass - PlasteelPerWorker * (double)plasteelMass;
+            - ComponentsPerWorker * (double)componentMass - plasteelCount * (double)plasteelMass;
         int steelCount = PassingGroupSupplies.CountThatFits(ThingDefOf.Steel, spaceForSteel);
         if (steelCount == 0)
             return false;
 
         // 调用方只给待入场的工程单位装货，发生失败时整队撤回。
         if (!PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.ComponentIndustrial, ComponentsPerWorker)
-            || !PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.Plasteel, PlasteelPerWorker)
+            || !PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.Plasteel, plasteelCount)
             || !PassingGroupSupplies.TryAddStacks(inventory, ThingDefOf.Steel, steelCount))
             return false;
 

@@ -1,5 +1,5 @@
+using System;
 using RimWorld;
-using UnityEngine;
 using Verse;
 
 namespace xyzf.GD5ME.CultivationRain;
@@ -8,14 +8,9 @@ public sealed class IncidentWorker_SeedreaperCultivationRain : IncidentWorker_Ma
 {
     private const string CombatRainDefName = "MF_SeedreaperCombatRainCondition";
 
-    private sealed class DebugIncidentParms : IncidentParms
-    {
-        internal string FailureReason;
-    }
-
     internal string ExecuteDebug(Map map)
     {
-        DebugIncidentParms parms = new() { target = map, forced = true };
+        DebugIncidentParms parms = new() { target = map };
         return TryExecute(parms) ? null : parms.FailureReason;
     }
 
@@ -47,12 +42,13 @@ public sealed class IncidentWorker_SeedreaperCultivationRain : IncidentWorker_Ma
         }
 
         Map map = (Map)parms.target;
-        int duration = Mathf.RoundToInt(def.durationDays.RandomInRange * GenDate.TicksPerDay);
+        int duration = MoreEventsMod.CultivationRain.RollDurationTicks();
         // 直接创建闪融的地图状态，来源天鲲和定向催生植物均留空。
         GameCondition rain = GameConditionMaker.MakeCondition(def.gameCondition, duration);
         rain.forceDisplayAsDuration = true;
         map.gameConditionManager.RegisterCondition(rain);
-        SendStandardLetter(parms, new TargetInfo(map.Center, map));
+        int days = (int)Math.Round((double)duration / GenDate.TicksPerDay, MidpointRounding.AwayFromZero);
+        SendStandardLetter(parms, new TargetInfo(map.Center, map), days);
         return true;
     }
 }

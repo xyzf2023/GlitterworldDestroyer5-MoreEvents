@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 袭击强度设置 -->
+  <GD5ME_RaidStrengthMultiplier>袭击点数倍率（%）</GD5ME_RaidStrengthMultiplier>
+  <GD5ME_RaidStrengthMultiplierTip>该事件生成的袭击威胁点数的倍率。</GD5ME_RaidStrengthMultiplierTip>
+
+
+
+  <!-- 庇护任务追击设置 -->
+  <GD5ME_ShelterRaidWaveMultiplier>第 {0} 波追击点数倍率（%）</GD5ME_ShelterRaidWaveMultiplier>
+  <GD5ME_ShelterRaidWaveMultiplierTip>该任务第{0}波袭击的威胁点数倍率。</GD5ME_ShelterRaidWaveMultiplierTip>
+  <GD5ME_ShelterRaidWaveWealthTip>该波袭击将在财富达到{0}后追加。</GD5ME_ShelterRaidWaveWealthTip>
+</LanguageData>

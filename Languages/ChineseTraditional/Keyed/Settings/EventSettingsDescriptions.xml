@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 閃耀世界毀滅者5事件與任務描述 -->
+  <GD5ME_MechBurrowRaid_SettingsDescription>機械族偷學了血肉獸挖掘地道的本領，地下隱約傳來挖掘聲。</GD5ME_MechBurrowRaid_SettingsDescription>
+  <GD5ME_ScrapMechRaid_SettingsDescription>機械族巢穴已經不知道該拿這堆廢品怎麼辦了。也許可以派它們去當砲灰，順便騷擾一下殖民地？</GD5ME_ScrapMechRaid_SettingsDescription>
+  <GD5ME_FailedMechClusterLanding_SettingsDescription>機械族巢穴的空投艙似乎出了點故障，集群建築直接和地面來了個親密接觸。</GD5ME_FailedMechClusterLanding_SettingsDescription>
+  <GD5ME_MechConstructionCrew_SettingsDescription>一支攜帶建材的機械族建設隊借道殖民地。它們似乎暫時沒有敵意。我們要目送它們離開嗎？</GD5ME_MechConstructionCrew_SettingsDescription>
+  <GD5ME_BlackMechShelter_SettingsDescription>一名身受重傷的黑衣機械族請求殖民地庇護，追擊它的機械族緊跟在後。</GD5ME_BlackMechShelter_SettingsDescription>
+  <GD5ME_LastStand_SettingsDescription>一隊黑衣機械族在偵察途中被包圍，向殖民地發出了緊急求援訊號。時間有限，我們能幫助它們安全撤離嗎？</GD5ME_LastStand_SettingsDescription>
+  <GD5ME_SoulReturn_SettingsDescription>如果有黑衣機械族倒在殖民地，你可能會收到一封信。只要你同意，黑衣機械巢就會來接同伴回家。</GD5ME_SoulReturn_SettingsDescription>
+
+
+
+  <!-- 閃耀世界毀滅者5：拓展事件描述 -->
+  <GD5ME_MechTunnelRaid_SettingsDescription>地面開始下陷，強襲暴君挖開一個大坑，帶領一大批機械族直奔殖民地而來。</GD5ME_MechTunnelRaid_SettingsDescription>
+  <GD5ME_PassingLegion_SettingsDescription>守御軍團帶著盾蟹和大量高級物資路過，看來是要去建造機械集群。只要放它們過去，它們應該會和平地穿過殖民地。不過，之後會不會有別的麻煩？</GD5ME_PassingLegion_SettingsDescription>
+  <HostileMechRefits_SettingsDescription>殖民地財富達到{0}後，機械族會進一步強化。原本只有你能使用的閃拓改造配件，如今機械族巢穴也開始大量安裝在機械族身上。這一次，你還能從容應對嗎？\n\n我看還有誰敢說閃拓是正義模組（惱）。</HostileMechRefits_SettingsDescription>
+  <GD5ME_LostAssaultTyrant_SettingsDescription>這隻強襲暴君迷路了嗎？接下來會發生什麼事？</GD5ME_LostAssaultTyrant_SettingsDescription>
+
+
+
+  <!-- 閃耀世界毀滅者5：融合拓展事件描述 -->
+  <GD5ME_SeedreaperCultivationRain_SettingsDescription>噬種天鯤飛過殖民地，留下了一場讓作物加速生長的雨。</GD5ME_SeedreaperCultivationRain_SettingsDescription>
+  <GD5ME_ChameleonRaid_SettingsDescription>這是一支普通的機械族襲擊隊伍……等等，裡面好像混進了一隻偽裝成其他機械族的幻鑄魔君？</GD5ME_ChameleonRaid_SettingsDescription>
+  <GD5ME_AllDisguisedRaid_SettingsDescription>你從沒見過這麼古怪的機械族襲擊隊伍……一定是幻鑄魔君在搞鬼。</GD5ME_AllDisguisedRaid_SettingsDescription>
+</LanguageData>

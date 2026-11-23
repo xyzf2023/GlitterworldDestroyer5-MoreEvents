@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- 闪耀世界毁灭者5事件与任务描述 -->
+  <GD5ME_MechBurrowRaid_SettingsDescription>机械族偷师了血肉兽们掘地的本领，地下隐隐传来掘进声。</GD5ME_MechBurrowRaid_SettingsDescription>
+  <GD5ME_ScrapMechRaid_SettingsDescription>机械巢已经不知道上哪消耗这堆废品了，或许可以让他们当炮灰来骚扰一下殖民地？</GD5ME_ScrapMechRaid_SettingsDescription>
+  <GD5ME_FailedMechClusterLanding_SettingsDescription>看起来机械巢的空投仓出了点故障，这些集群建筑直接与地面来了个亲密接触。</GD5ME_FailedMechClusterLanding_SettingsDescription>
+  <GD5ME_MechConstructionCrew_SettingsDescription>一支携带建材的机械族建设队借道殖民地，他们似乎暂时对殖民地没什么敌意。我们要目送他们离开吗？</GD5ME_MechConstructionCrew_SettingsDescription>
+  <GD5ME_BlackMechShelter_SettingsDescription>一名身受重伤的黑衣机械族请求殖民地的庇护，追击它的机械族紧随其后。</GD5ME_BlackMechShelter_SettingsDescription>
+  <GD5ME_LastStand_SettingsDescription>一队黑衣机械族在侦察途中被包围了，他们向殖民地发来了紧急求援信号。时间有限，我们能帮助他们安全撤离吗？</GD5ME_LastStand_SettingsDescription>
+  <GD5ME_SoulReturn_SettingsDescription>如果有黑衣机械族倒在殖民地，你可能会收到一封信。如果你允许，黑衣机械巢会来接同伴回家。</GD5ME_SoulReturn_SettingsDescription>
+
+
+
+  <!-- 闪耀世界毁灭者5：拓展事件描述 -->
+  <GD5ME_MechTunnelRaid_SettingsDescription>地面开始下陷，强袭暴君掘开一个大坑，带领一大批机械族直奔殖民地而来。</GD5ME_MechTunnelRaid_SettingsDescription>
+  <GD5ME_PassingLegion_SettingsDescription>守御军团和它的盾蟹正带着一大批高级物资经过，它们似乎准备执行一个集群建设任务。如果放任不管，它们应该会和平地穿过殖民地——不过后续可能会有别的麻烦？</GD5ME_PassingLegion_SettingsDescription>
+  <HostileMechRefits_SettingsDescription>如果财富达到{0}，机械族会得到进一步强化。原本只有你能使用的闪拓改造配件，如今也被机械巢大规模装到了机械族身上——这一次，你还能从容应对吗？\n\n我看谁还说闪拓是正义MOD了（恼）。</HostileMechRefits_SettingsDescription>
+  <GD5ME_LostAssaultTyrant_SettingsDescription>这只强袭暴君迷路了？会发生什么？</GD5ME_LostAssaultTyrant_SettingsDescription>
+
+
+
+  <!-- 闪耀世界毁灭者5：融合拓展事件描述 -->
+  <GD5ME_SeedreaperCultivationRain_SettingsDescription>噬种天鲲飞过殖民地，留下一场让作物更快成长的雨。</GD5ME_SeedreaperCultivationRain_SettingsDescription>
+  <GD5ME_ChameleonRaid_SettingsDescription>这是一支普通的机械族袭击队伍……等等，里面似乎混进去一只伪装成其他机械族的幻铸魔君？</GD5ME_ChameleonRaid_SettingsDescription>
+  <GD5ME_AllDisguisedRaid_SettingsDescription>你从未见过如此古怪的机械族袭击队伍……一定是幻铸魔君在捣鬼。</GD5ME_AllDisguisedRaid_SettingsDescription>
+</LanguageData>
