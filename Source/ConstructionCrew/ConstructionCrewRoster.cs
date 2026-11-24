@@ -20,8 +20,29 @@ internal static class ConstructionCrewRoster
 
     internal static bool HasGuards(Map map, Faction hive)
     {
+        List<PawnGroupMaker> makers = hive.def.pawnGroupMakers;
+        if (makers == null)
+            return false;
+
         float wealth = map.wealthWatcher.WealthTotal;
-        return EligibleGuardGroups(hive, GuardPoints(wealth), wealth >= HeavyGuardWealth).Any();
+        double points = GuardPoints(wealth);
+        bool allowHeavy = wealth >= HeavyGuardWealth;
+        for (int i = 0; i < makers.Count; i++)
+        {
+            PawnGroupMaker group = makers[i];
+            if (group?.kindDef != PawnGroupKindDefOf.Combat || group.options == null
+                || !(group.commonality > 0f) || !float.IsFinite(group.commonality)
+                || !(points <= group.maxTotalPoints))
+                continue;
+
+            List<PawnGenOption> options = group.options;
+            for (int j = 0; j < options.Count; j++)
+            {
+                if (IsEligible(options[j], points, allowHeavy))
+                    return true;
+            }
+        }
+        return false;
     }
 
     internal static string ChooseGuards(Map map, Faction hive, out List<PawnKindDef> guards)

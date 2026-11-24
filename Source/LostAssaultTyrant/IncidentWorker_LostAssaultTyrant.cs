@@ -1,5 +1,5 @@
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
@@ -10,6 +10,9 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
     internal const string IncidentDefName = "GD5ME_LostAssaultTyrant";
 
     private const string SequenceDefName = "GD5ME_LostAssaultTyrantSequence";
+
+    private static ThingDef cachedSequenceDef;
+    private static bool sequenceDefResolved;
 
     internal string ExecuteDebug(Map map)
     {
@@ -59,32 +62,27 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
             return failure;
         }
 
-        if (!state.TryBegin(debug))
+        if (!debug && !state.CanStartNaturally)
         {
-            return debug ? "本存档已有一次演出正在启动。" : "本存档暂不能自然触发此事件。";
+            return "本存档暂不能自然触发此事件。";
         }
 
-        bool committed = false;
-        try
+        if (HasActiveSequence(sequenceDef))
         {
-            // 在取得本存档的启动资格后复核现有演出，选址只在实际执行时运行。
-            if (HasActiveSequence(sequenceDef))
-            {
-                return "本存档已有一次演出正在进行。";
-            }
-
-            if (!LostAssaultTyrantSite.TryFind(map, out IntVec3 start, out IntVec3 destination))
-            {
-                return "当前地图没有合适的室内目标格。目标格须位于家园区内，已揭雾、可站立且未被建筑占用。";
-            }
-
-            committed = TryStartSequence(map, sequenceDef, start, destination);
-            return committed ? null : $"演出对象未能在选定的地图边缘格 {start} 生成。";
+            return "本存档已有一次演出正在进行。";
         }
-        finally
+
+        if (!LostAssaultTyrantSite.TryFind(map, out IntVec3 start, out IntVec3 destination))
         {
-            state.End(committed && !debug);
+            return "当前地图没有合适的室内目标格。目标格须位于家园区内，已揭雾、可站立且未被建筑占用。";
         }
+
+        bool committed = TryStartSequence(map, sequenceDef, start, destination);
+        if (committed && !debug)
+        {
+            state.MarkOccurred();
+        }
+        return committed ? null : $"演出对象未能在选定的地图边缘格 {start} 生成。";
     }
 
     private bool TryStartSequence(Map map, ThingDef sequenceDef, IntVec3 start, IntVec3 destination)
@@ -134,7 +132,13 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
         map = parms.target as Map;
         Game game = Current.Game;
         state = game?.GetComponent<LostAssaultTyrantGameComponent>();
-        sequenceDef = DefDatabase<ThingDef>.GetNamedSilentFail(SequenceDefName);
+        if (!sequenceDefResolved)
+        {
+            sequenceDefResolved = true;
+            cachedSequenceDef = DefDatabase<ThingDef>.GetNamedSilentFail(SequenceDefName);
+        }
+        sequenceDef = cachedSequenceDef;
+
         if (map == null || map.Disposed || game == null || !game.Maps.Contains(map))
         {
             return "当前地图无效或尚未加载。";
@@ -170,6 +174,13 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
 
     private static bool HasActiveSequence(ThingDef sequenceDef)
     {
-        return Find.Maps.Any(map => !map.Disposed && map.listerThings.AnyThingWithDef(sequenceDef));
+        List<Map> maps = Find.Maps;
+        for (int i = 0; i < maps.Count; i++)
+        {
+            Map map = maps[i];
+            if (!map.Disposed && map.listerThings.AnyThingWithDef(sequenceDef))
+                return true;
+        }
+        return false;
     }
 }

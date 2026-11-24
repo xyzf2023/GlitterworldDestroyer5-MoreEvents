@@ -1,4 +1,3 @@
-using System.Linq;
 using Verse;
 using xyzf.GD5ME.PassingGroups;
 
@@ -21,6 +20,5 @@ internal static class PassingLegionRoute
     }
 
     private static bool CanFitEscorts(Map map, IntVec3 cell) =>
-        PassingGroupFormation.SpawnSlots(map, cell, PassingLegionFormation.FallbackRadius)
-            .Take(PassingLegionFormation.EscortCount).Count() == PassingLegionFormation.EscortCount;
+        PassingGroupFormation.HasEnoughSpawnSlots(map, cell, PassingLegionFormation.FallbackRadius, PassingLegionFormation.EscortCount);
 }

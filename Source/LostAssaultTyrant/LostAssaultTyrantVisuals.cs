@@ -24,6 +24,13 @@ internal sealed class LostAssaultTyrantVisuals
 
     private static readonly Vector2[] BodyCornerUvs = [new(0f, 0f), new(0f, 1f), new(1f, 1f), new(1f, 0f)];
     private static readonly int[] BodyTriangles = [0, 1, 2, 0, 2, 3, 0, 3, 4];
+    private static readonly Vector3[] BodyNormals = [Vector3.up, Vector3.up, Vector3.up, Vector3.up, Vector3.up];
+
+    // 静态缓存资源完整性检查，避免叙事者每次预检反复查贴图与 DefDatabase。
+    private static bool baseAssetsChecked;
+    private static string cachedBaseMissingReason;
+    private static string cachedEmotePathChecked;
+    private static string cachedEmoteMissingReason;
 
     private readonly Material bodyMaterial;
     private readonly Material bloodbathMaterial;
@@ -38,6 +45,7 @@ internal sealed class LostAssaultTyrantVisuals
     private readonly List<Vector2> bodyUvs = new(5);
 
     private Mesh bodyMesh;
+    private int lastVertexCount;
     private string loadedEmotePath;
     private Material emoteMaterial;
     private Vector2 emoteSize;
@@ -70,6 +78,27 @@ internal sealed class LostAssaultTyrantVisuals
 
     internal static string MissingAssetReason()
     {
+        if (!baseAssetsChecked)
+        {
+            baseAssetsChecked = true;
+            cachedBaseMissingReason = CheckBaseAssets();
+        }
+        if (cachedBaseMissingReason != null)
+            return cachedBaseMissingReason;
+
+        string emotePath = SelectedEmotePath;
+        if (emotePath != cachedEmotePathChecked)
+        {
+            cachedEmotePathChecked = emotePath;
+            cachedEmoteMissingReason = ContentFinder<Texture2D>.Get(emotePath, reportFailure: false) == null
+                ? $"缺少当前设置选用的气泡贴图：{emotePath}。"
+                : null;
+        }
+        return cachedEmoteMissingReason;
+    }
+
+    private static string CheckBaseAssets()
+    {
         GraphicData graphic = AncientBodyGraphicData();
         if (graphic is not { graphicClass: not null, drawSize: { x: > 0f, y: > 0f }, texPath.Length: > 0 })
             return "未找到闪拓老年强袭暴君的机体图形定义。";
@@ -80,9 +109,6 @@ internal sealed class LostAssaultTyrantVisuals
         if (ThingDefOf.Mote_Speech?.graphicData is not { texPath.Length: > 0 } speech
             || ContentFinder<Texture2D>.Get(speech.texPath, reportFailure: false) == null)
             return "缺少对话气泡图形 Mote_Speech。";
-        string emotePath = SelectedEmotePath;
-        if (ContentFinder<Texture2D>.Get(emotePath, reportFailure: false) == null)
-            return $"缺少当前设置选用的气泡贴图：{emotePath}。";
         if (FleckDefOf.DustPuffThick == null)
             return "缺少钻地扬尘特效 DustPuffThick。";
         if (DefDatabase<FleckDef>.GetNamedSilentFail(DebrisName) == null)
@@ -187,6 +213,7 @@ internal sealed class LostAssaultTyrantVisuals
         {
             bodyMesh = new Mesh { name = "GD5ME_LostAssaultTyrantBody" };
             bodyMesh.MarkDynamic();
+            lastVertexCount = -1;
         }
 
         // 先竖直抬起，再绕出土点倾斜；始终沿固定的地面线裁切，交点沿原边插值 UV。
@@ -215,11 +242,23 @@ internal sealed class LostAssaultTyrantVisuals
             previousUv = currentUv;
         }
 
-        bodyMesh.Clear();
-        bodyMesh.SetVertices(bodyVertices);
-        bodyMesh.SetUVs(0, bodyUvs);
-        bodyMesh.SetTriangles(BodyTriangles, 0, Mathf.Max(0, bodyVertices.Count - 2) * 3, 0);
-        bodyMesh.RecalculateNormals();
+        int vertexCount = bodyVertices.Count;
+        // 仅当顶点数变化时重建拓扑与法线，同顶点数帧直接覆写顶点与 UV 缓冲区。
+        if (vertexCount != lastVertexCount)
+        {
+            bodyMesh.Clear(keepVertexLayout: true);
+            bodyMesh.SetVertices(bodyVertices);
+            bodyMesh.SetUVs(0, bodyUvs);
+            bodyMesh.SetNormals(BodyNormals, 0, vertexCount);
+            bodyMesh.SetTriangles(BodyTriangles, 0, Mathf.Max(0, vertexCount - 2) * 3, 0);
+            lastVertexCount = vertexCount;
+        }
+        else
+        {
+            bodyMesh.SetVertices(bodyVertices);
+            bodyMesh.SetUVs(0, bodyUvs);
+            bodyMesh.RecalculateBounds();
+        }
         lastBodyTop = bodyTop;
         lastTiltDegrees = tiltDegrees;
     }

@@ -55,6 +55,13 @@ internal static class LostAssaultTyrantSite
                 continue;
             }
 
+            // 先用原版带缓存的房间财富统计剪枝，跳过财富低于当前最优房间的全部格子扫描。
+            float wealth = room.GetStat(RoomStatDefOf.Wealth);
+            if (wealth <= bestWealth)
+            {
+                continue;
+            }
+
             IntVec3 center = room.ExtentsClose.CenterCell;
             IntVec3 roomDestination = IntVec3.Invalid;
             int bestDistance = int.MaxValue;
@@ -70,13 +77,7 @@ internal static class LostAssaultTyrantSite
                 roomDestination = cell;
             }
 
-            if (!roomDestination.IsValid)
-            {
-                continue;
-            }
-
-            float wealth = RoomStatDefOf.Wealth.Worker.GetScore(room);
-            if (wealth > bestWealth)
+            if (roomDestination.IsValid)
             {
                 bestWealth = wealth;
                 destination = roomDestination;
@@ -103,12 +104,12 @@ internal static class LostAssaultTyrantSite
 
     private static bool IsValidDestination(IntVec3 cell, Map map)
     {
-        if (!map.areaManager.Home[cell] || cell.Fogged(map) || !cell.Standable(map))
+        if (!map.areaManager.Home[cell] || cell.Fogged(map) || !cell.Standable(map) || map.edificeGrid[cell] != null)
         {
             return false;
         }
 
-        List<Thing> things = map.thingGrid.ThingsListAt(cell);
+        List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
         for (int i = 0; i < things.Count; i++)
         {
             if (things[i].def.category == ThingCategory.Building)

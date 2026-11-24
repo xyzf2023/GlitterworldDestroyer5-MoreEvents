@@ -20,7 +20,8 @@ public sealed class CompDamagedClusterEmpEffect : ThingComp
 
     public override void CompTick()
     {
-        if (!parent.Spawned || parent.Map != Find.CurrentMap)
+        if (!parent.Spawned || parent.Map != Find.CurrentMap
+            || !Find.CameraDriver.CurrentViewRect.ExpandedBy(2).Overlaps(parent.OccupiedRect()))
         {
             ClearEffect();
             return;

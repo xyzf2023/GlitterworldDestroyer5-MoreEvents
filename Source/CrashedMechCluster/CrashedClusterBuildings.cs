@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using RimWorld;
 using UnityEngine;
@@ -12,49 +13,49 @@ internal static class CrashedClusterBuildings
         if (building.Faction != null)
             building.SetFaction(null);
 
-        building.GetComp<CompProjectileInterceptor>()?.Notify_LordDestroyed();
-
-        if (building.GetComp<CompSpawnerPawn>() is { } assembler)
+        // 单趟遍历 AllComps 合并 7 次 GetComp<T>() 扫描。
+        List<ThingComp> comps = building.AllComps;
+        for (int i = 0; i < comps.Count; i++)
         {
-            assembler.canSpawnPawns = false;
-            assembler.pawnsLeftToSpawn = 0;
-        }
-
-        if (building.GetComp<CompPawnSpawnOnWakeup>() is { } capsuleOrBeacon)
-            capsuleOrBeacon.points = 0;
-
-        if (building.GetComp<CompSendSignalOnCountdown>() is { } countdown)
-        {
-            countdown.ticksLeft = 0;
-            countdown.signalTag = string.Empty;
-        }
-
-        if (building.GetComp<CompSendSignalOnMotion>() is { } motion)
-        {
-            motion.Expire();
-            motion.signalTag = string.Empty;
-            // 过期后原版停止扣减，清零启用倒计时让面板显示已过期。
-            MotionTicksUntilEnabled(motion) = 0;
-        }
-
-        if (building.GetComp<CompWakeUpDormant>() is { } wakeUp)
-        {
-            // 原版会存储已发送的状态，阻止受伤或附近建造时再次广播。
-            WakeUpSignalSent(wakeUp) = true;
-            wakeUp.wakeUpIfTargetClose = false;
-        }
-
-        if (building.GetComp<CompCanBeDormant>() is { } dormancy)
-        {
-            dormancy.wakeUpSignalTag = null;
-            dormancy.wakeUpSignalTags = null;
-            dormancy.wakeUpOnTick = int.MinValue;
-
-            if (dormancy is CompMechanoid mechanoid)
+            ThingComp comp = comps[i];
+            switch (comp)
             {
-                // 原版 Deactivate 会访问 Pawn 的健康组件，建筑直接使用同一存档字段。
-                dormancy.wokeUpTick = int.MinValue;
-                MechanoidDeactivated(mechanoid) = true;
+                case CompProjectileInterceptor interceptor:
+                    interceptor.Notify_LordDestroyed();
+                    break;
+                case CompSpawnerPawn assembler:
+                    assembler.canSpawnPawns = false;
+                    assembler.pawnsLeftToSpawn = 0;
+                    break;
+                case CompPawnSpawnOnWakeup capsuleOrBeacon:
+                    capsuleOrBeacon.points = 0;
+                    break;
+                case CompSendSignalOnCountdown countdown:
+                    countdown.ticksLeft = 0;
+                    countdown.signalTag = string.Empty;
+                    break;
+                case CompSendSignalOnMotion motion:
+                    motion.Expire();
+                    motion.signalTag = string.Empty;
+                    // 过期后原版停止扣减，清零启用倒计时让面板显示已过期。
+                    MotionTicksUntilEnabled(motion) = 0;
+                    break;
+                case CompWakeUpDormant wakeUp:
+                    // 原版会存储已发送的状态，阻止受伤或附近建造时再次广播。
+                    WakeUpSignalSent(wakeUp) = true;
+                    wakeUp.wakeUpIfTargetClose = false;
+                    break;
+                case CompCanBeDormant dormancy:
+                    dormancy.wakeUpSignalTag = null;
+                    dormancy.wakeUpSignalTags = null;
+                    dormancy.wakeUpOnTick = int.MinValue;
+                    if (dormancy is CompMechanoid mechanoid)
+                    {
+                        // 原版 Deactivate 会访问 Pawn 的健康组件，建筑直接使用同一存档字段。
+                        dormancy.wokeUpTick = int.MinValue;
+                        MechanoidDeactivated(mechanoid) = true;
+                    }
+                    break;
             }
         }
     }

@@ -24,7 +24,7 @@ public sealed class PassingLegionAftermath : MapComponent
 
     public override void MapComponentTick()
     {
-        if (dueTicks.Count == 0)
+        if (dueTicks.Count == 0 || !GenTicks.IsTickInterval(60))
             return;
         if (!MoreEventsMod.LegionAftermath.enabled)
         {

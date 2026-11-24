@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Verse;
 using xyzf.GD5ME.PassingGroups;
 
@@ -22,17 +20,15 @@ internal static class ConstructionCrewRoute
                 out entry, out exit))
             return false;
 
-        followerCells = SpawnSlots(map, entry, followerCount).ToArray();
-        return followerCells.Length == followerCount;
+        int radius = Math.Clamp(followerCount, 7, MaxSpawnRadius);
+        followerCells = new IntVec3[followerCount];
+        return PassingGroupFormation.FillSpawnSlots(map, entry, radius, followerCells) == followerCount;
     }
 
-    private static bool CanFitFollowers(Map map, IntVec3 cell, int followerCount) =>
-        SpawnSlots(map, cell, followerCount).Count() == followerCount;
-
-    private static IEnumerable<IntVec3> SpawnSlots(Map map, IntVec3 cell, int followerCount)
+    private static bool CanFitFollowers(Map map, IntVec3 cell, int followerCount)
     {
         // 随队人数增加时，沿入口附近的连通空地扩展出生范围。
         int radius = Math.Clamp(followerCount, 7, MaxSpawnRadius);
-        return PassingGroupFormation.SpawnSlots(map, cell, radius).Take(followerCount);
+        return PassingGroupFormation.HasEnoughSpawnSlots(map, cell, radius, followerCount);
     }
 }

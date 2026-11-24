@@ -25,7 +25,7 @@ public sealed class ConstructionCrewAftermath : MapComponent
 
     public override void MapComponentTick()
     {
-        if (pendingQuests.Count == 0)
+        if (pendingQuests.Count == 0 || !GenTicks.IsTickInterval(60))
             return;
         if (!MoreEventsMod.CrewAftermath.enabled)
         {

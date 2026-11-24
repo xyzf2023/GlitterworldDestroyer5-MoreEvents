@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <ThingDef Name="GD5ME_DamagedClusterCapsuleBase" ParentName="GD5ME_DamagedClusterBuildingBase" Abstract="True">
-    <drawerType>MapMeshAndRealTime</drawerType>
+    <drawerType>MapMeshOnly</drawerType>
     <size>(5, 5)</size>
     <rotatable>true</rotatable>
     <passability>PassThroughOnly</passability>
