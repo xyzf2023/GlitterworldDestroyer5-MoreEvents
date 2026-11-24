@@ -54,8 +54,6 @@ public sealed class MoreEventsMod : Mod
     public MoreEventsMod(ModContentPack content) : base(content)
     {
         settings = GetSettings<MoreEventsSettings>();
-        if (HostileMechRefitsAvailable)
-            HostileRefitInheritance.Register();
     }
 
     public override string SettingsCategory()

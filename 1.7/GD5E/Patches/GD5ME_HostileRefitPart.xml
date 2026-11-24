@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>/Defs/ThingDef[@Name="QCWF_MechBodyPartBionicBase"]</xpath>
+    <value>
+      <li Class="xyzf.GD5ME.HostileMechRefits.HostileRefitPart" />
+    </value>
+  </Operation>
+</Patch>

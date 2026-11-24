@@ -7,6 +7,7 @@ namespace xyzf.GD5ME.HostileMechRefits;
 public sealed class HostileMechRefitGroups : MapComponent
 {
     private readonly Queue<CompHostileMechRefit> arrivals = new();
+    private readonly HashSet<int> checkedGroups = new();
     private HashSet<int> groupsWithArray = new();
 
     public HostileMechRefitGroups(Map map) : base(map)
@@ -19,7 +20,12 @@ public sealed class HostileMechRefitGroups : MapComponent
             map.events.LordRemoved += ForgetGroup;
     }
 
-    private void ForgetGroup(Lord lord) => groupsWithArray.Remove(lord.loadID);
+    private void ForgetGroup(Lord lord)
+    {
+        int id = lord.loadID;
+        groupsWithArray.Remove(id);
+        checkedGroups.Remove(id);
+    }
 
     internal void Enqueue(CompHostileMechRefit comp) => arrivals.Enqueue(comp);
 
@@ -33,15 +39,32 @@ public sealed class HostileMechRefitGroups : MapComponent
     internal void ApplyRefits(Pawn pawn)
     {
         Lord group = pawn.GetLord();
-        bool allowArray = group != null && !groupsWithArray.Contains(group.loadID);
-        if (allowArray && group.ownedPawns.Exists(HostileMechRefitPool.HasArray))
+        bool allowArray = false;
+        if (group != null)
         {
-            groupsWithArray.Add(group.loadID);
-            allowArray = false;
+            int groupId = group.loadID;
+            if (!groupsWithArray.Contains(groupId))
+            {
+                if (checkedGroups.Add(groupId) && GroupHasArray(group))
+                    groupsWithArray.Add(groupId);
+                else
+                    allowArray = true;
+            }
         }
 
-        if (HostileMechRefitPool.Apply(pawn, allowArray))
+        if (HostileMechRefitPool.Apply(pawn, allowArray) && group != null)
             groupsWithArray.Add(group.loadID);
+    }
+
+    private static bool GroupHasArray(Lord group)
+    {
+        List<Pawn> owned = group.ownedPawns;
+        for (int i = 0; i < owned.Count; i++)
+        {
+            if (HostileMechRefitPool.HasArray(owned[i]))
+                return true;
+        }
+        return false;
     }
 
     public override void ExposeData()

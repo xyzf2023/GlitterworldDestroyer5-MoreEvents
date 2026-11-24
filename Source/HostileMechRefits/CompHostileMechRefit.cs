@@ -46,7 +46,7 @@ public sealed class CompHostileMechRefit : ThingComp
 
     private static bool IsEligible(Pawn pawn)
     {
-        return !pawn.Dead && Find.World.GetComponent<HostileMechRefitWorld>().Unlocked
+        return !pawn.Dead && HostileMechRefitWorld.Current?.Unlocked == true
             && (pawn.Faction?.HostileTo(Faction.OfPlayer) ?? pawn.HostileTo(Faction.OfPlayer));
     }
 

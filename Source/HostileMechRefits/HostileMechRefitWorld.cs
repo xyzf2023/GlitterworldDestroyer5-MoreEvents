@@ -10,12 +10,33 @@ public sealed class HostileMechRefitWorld : WorldComponent
 {
     private const int WealthCheckInterval = 30000;
 
+    private static HostileMechRefitWorld currentInstance;
+    private static Game trackedGame;
+
     private bool unlocked;
 
     public bool Unlocked => unlocked && MoreEventsMod.EnableHostileMechRefits;
 
+    internal static HostileMechRefitWorld Current
+    {
+        get
+        {
+            Game game = Verse.Current.Game;
+            if (game == null)
+                return null;
+            if (ReferenceEquals(trackedGame, game) && currentInstance != null)
+                return currentInstance;
+
+            trackedGame = game;
+            currentInstance = game.World?.GetComponent<HostileMechRefitWorld>();
+            return currentInstance;
+        }
+    }
+
     public HostileMechRefitWorld(World world) : base(world)
     {
+        trackedGame = Verse.Current.Game;
+        currentInstance = this;
     }
 
     public override void ExposeData()
@@ -45,7 +66,7 @@ public sealed class HostileMechRefitWorld : WorldComponent
 
     internal static void ResetCurrentUnlock()
     {
-        HostileMechRefitWorld component = Current.Game?.World?.GetComponent<HostileMechRefitWorld>();
+        HostileMechRefitWorld component = Current;
         if (component != null)
             component.unlocked = false;
     }

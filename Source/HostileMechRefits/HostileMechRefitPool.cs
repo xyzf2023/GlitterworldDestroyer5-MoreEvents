@@ -7,6 +7,10 @@ using xyzf.GD5ME.ChameleonRaid;
 
 namespace xyzf.GD5ME.HostileMechRefits;
 
+public sealed class HostileRefitPart : DefModExtension
+{
+}
+
 internal static class HostileMechRefitPool
 {
     internal const string ExpansionPackageId = "qiuci.GD5.Expansion";
@@ -32,7 +36,7 @@ internal static class HostileMechRefitPool
         "MAP_JusticeCombatAnalysisCore"
     };
 
-    private sealed record Catalog(IReadOnlyList<Refit> Allowed, IReadOnlyList<Def> Blacklisted);
+    private sealed record Catalog(IReadOnlyList<Refit> Allowed, IReadOnlyList<Def> Blacklisted, HediffDef ArrayHediff);
     private readonly record struct WeightedRefit(Refit Refit, int Weight);
 
     private static Catalog loadedCatalog;
@@ -40,35 +44,45 @@ internal static class HostileMechRefitPool
 
     internal static IReadOnlyList<Refit> Allowed => LoadedCatalog.Allowed;
     internal static IReadOnlyList<Def> Blacklisted => LoadedCatalog.Blacklisted;
-    internal static void InvalidateCatalog() => loadedCatalog = null;
 
-    internal static int OptionalCount(HostileRefitSettings settings) =>
-        Allowed.Count(refit => GetMode(settings, refit) == RefitMode.Optional && settings.GetItemWeight(refit.Id) > 0);
+    internal static int OptionalCount(HostileRefitSettings settings)
+    {
+        IReadOnlyList<Refit> allowed = Allowed;
+        int count = 0;
+        for (int i = 0; i < allowed.Count; i++)
+        {
+            Refit refit = allowed[i];
+            var (mode, weight) = settings.GetEffectiveSetting(refit.Id, refit.IsSpecial);
+            if (mode == RefitMode.Optional && weight > 0)
+                count++;
+        }
+        return count;
+    }
 
     internal static bool HasArray(Pawn pawn)
     {
-        HediffDef array = DefDatabase<HediffDef>.GetNamedSilentFail(ArrayDefName);
+        HediffDef array = LoadedCatalog.ArrayHediff;
         return array != null && pawn.health.hediffSet.HasHediff(array);
     }
 
     internal static bool Apply(Pawn pawn, bool allowArray)
     {
         HostileRefitSettings settings = MoreEventsMod.HostileRefits;
-        var candidates = new List<WeightedRefit>();
+        IReadOnlyList<Refit> allowed = Allowed;
+        var candidates = new List<WeightedRefit>(allowed.Count);
         bool installedArray = false;
-        foreach (Refit refit in Allowed)
+        for (int i = 0; i < allowed.Count; i++)
         {
-            switch (GetMode(settings, refit))
+            Refit refit = allowed[i];
+            var (mode, weight) = settings.GetEffectiveSetting(refit.Id, refit.IsSpecial);
+            if (mode == RefitMode.Guaranteed)
             {
-                case RefitMode.Guaranteed:
-                    if (refit.TryInstall(pawn, allowArray && !installedArray))
-                        installedArray |= refit.IsArray;
-                    break;
-                case RefitMode.Optional:
-                    int weight = settings.GetItemWeight(refit.Id);
-                    if (weight > 0)
-                        candidates.Add(new WeightedRefit(refit, weight));
-                    break;
+                if (refit.TryInstall(pawn, allowArray && !installedArray))
+                    installedArray |= refit.IsArray;
+            }
+            else if (mode == RefitMode.Optional && weight > 0)
+            {
+                candidates.Add(new WeightedRefit(refit, weight));
             }
         }
 
@@ -77,26 +91,44 @@ internal static class HostileMechRefitPool
         if (remaining == 0)
             return installedArray;
 
-        candidates.RemoveAll(candidate => !candidate.Refit.CanInstall(pawn, allowArray && !installedArray));
+        bool canArrayNow = allowArray && !installedArray;
+        int write = 0;
+        double total = 0d;
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            WeightedRefit candidate = candidates[i];
+            if (!candidate.Refit.CanInstall(pawn, canArrayNow))
+                continue;
+            candidates[write++] = candidate;
+            total += candidate.Weight;
+        }
+        if (write < candidates.Count)
+            candidates.RemoveRange(write, candidates.Count - write);
+
         remaining = Math.Min(remaining, candidates.Count);
 
-        ulong total = 0;
-        foreach (WeightedRefit candidate in candidates)
-            total += (ulong)candidate.Weight;
-
-        while (remaining > 0 && candidates.Count > 0)
+        while (remaining > 0 && candidates.Count > 0 && total > 0d)
         {
-            ulong ticket = HostileRefitRandom.Below(total);
-            int index = 0;
-            while (ticket >= (ulong)candidates[index].Weight)
+            double ticket = Rand.Value * total;
+            int index = candidates.Count - 1;
+            double acc = 0d;
+            for (int i = 0; i < candidates.Count; i++)
             {
-                ticket -= (ulong)candidates[index].Weight;
-                index++;
+                acc += candidates[i].Weight;
+                if (ticket < acc)
+                {
+                    index = i;
+                    break;
+                }
             }
 
             WeightedRefit candidate = candidates[index];
-            candidates.RemoveAt(index);
-            total -= (ulong)candidate.Weight;
+            // 末尾交换替代 RemoveAt，避免线性搬移列表元素。
+            int last = candidates.Count - 1;
+            candidates[index] = candidates[last];
+            candidates.RemoveAt(last);
+            total -= candidate.Weight;
+
             if (candidate.Refit.TryInstall(pawn, allowArray && !installedArray))
             {
                 remaining--;
@@ -107,26 +139,30 @@ internal static class HostileMechRefitPool
         return installedArray;
     }
 
-    private static RefitMode GetMode(HostileRefitSettings settings, Refit refit) =>
-        refit.IsSpecial ? settings.GetMode(refit.Id) : RefitMode.Optional;
-
-    private static string SpecialRace(string defName) => defName switch
+    private static string SpecialRace(string defName, bool fusionActive) => defName switch
     {
         TyrantArmorId => "Mech_tyrant",
         MarchRampartId => "Mech_march",
         CentipedeChargerId or CentipedeAntennaId => "Mech_CataphractCentipede",
         "MF_SeedreaperContainmentExpansion" or "MF_SeedreaperDigestiveOverdrive" or "MF_SeedreaperCorpseLauncher"
-            when ModsConfig.IsActive(ChameleonRaidDefOf.FusionPackageId) => "Mech_SeedreaperLeviathan",
+            when fusionActive => "Mech_SeedreaperLeviathan",
         _ => null
     };
 
     private static Catalog ReadCatalog()
     {
-        IReadOnlyList<Def> blacklisted = ExcludedDefNames.Select(name =>
-            (Def)DefDatabase<ThingDef>.GetNamedSilentFail(name) ?? DefDatabase<HediffDef>.GetNamedSilentFail(name))
-            .Where(def => def != null).ToList().AsReadOnly();
-        if (!ModsConfig.IsActive(ExpansionPackageId))
-            return new Catalog([], blacklisted);
+        if (!MoreEventsMod.HostileMechRefitsAvailable)
+            return new Catalog([], Array.Empty<Def>(), null);
+
+        List<Def> blacklistedList = new(ExcludedDefNames.Count);
+        foreach (string name in ExcludedDefNames)
+        {
+            Def def = (Def)DefDatabase<ThingDef>.GetNamedSilentFail(name) ?? DefDatabase<HediffDef>.GetNamedSilentFail(name);
+            if (def != null)
+                blacklistedList.Add(def);
+        }
+        IReadOnlyList<Def> blacklisted = blacklistedList.AsReadOnly();
+        HediffDef arrayHediff = DefDatabase<HediffDef>.GetNamedSilentFail(ArrayDefName);
 
         // 从已加载的闪拓安装组件读取配置，保留 Def 补丁对改件和适用机型的修改。
         Type effectType = GenTypes.GetTypeInAnyAssembly("MK3expand.CompProperties_TargetEffectAffectPawn");
@@ -144,23 +180,43 @@ internal static class HostileMechRefitPool
             || partTagField == null || racesField == null || conflictField == null || lootField == null)
         {
             Log.Warning("[GD5 More Events] 无法识别闪拓的机械族改件安装组件，敌方机械族改件不可用。");
-            return new Catalog([], blacklisted);
+            return new Catalog([], blacklisted, arrayHediff);
         }
 
+        bool fusionActive = ModsConfig.IsActive(ChameleonRaidDefOf.FusionPackageId);
         var installersByEffect = new Dictionary<HediffDef, List<Installer>>();
-        foreach (ThingDef item in DefDatabase<ThingDef>.AllDefsListForReading)
+        List<ThingDef> allThings = DefDatabase<ThingDef>.AllDefsListForReading;
+        for (int i = 0; i < allThings.Count; i++)
         {
+            ThingDef item = allThings[i];
             if (!item.HasModExtension<HostileRefitPart>() || ExcludedDefNames.Contains(item.defName))
                 continue;
 
-            CompProperties installation = item.comps?.Find(props => effectType.IsInstanceOfType(props)
-                && installerType.IsAssignableFrom(props.compClass));
-            CompProperties_Targetable target = item.comps?.Find(targetType.IsInstanceOfType) as CompProperties_Targetable;
+            CompProperties installation = null;
+            CompProperties_Targetable target = null;
+            List<CompProperties> comps = item.comps;
+            if (comps != null)
+            {
+                for (int j = 0; j < comps.Count; j++)
+                {
+                    CompProperties props = comps[j];
+                    if (installation == null && effectType.IsInstanceOfType(props)
+                        && installerType.IsAssignableFrom(props.compClass))
+                    {
+                        installation = props;
+                    }
+                    if (target == null && targetType.IsInstanceOfType(props))
+                        target = props as CompProperties_Targetable;
+                }
+            }
+
             // 第三方改件可以不提供拆卸返还；已声明返还组件的改件应有有效的返还物品。
             if (installation == null || target == null || effectField.GetValue(installation) is not HediffDef effect
                 || ExcludedDefNames.Contains(effect.defName)
-                || effect.comps?.Any(props => recordType.IsInstanceOfType(props) && lootField.GetValue(props) is not ThingDef) == true)
+                || HasInvalidLootRecord(effect, recordType, lootField))
+            {
                 continue;
+            }
 
             if (!installersByEffect.TryGetValue(effect, out List<Installer> installers))
             {
@@ -168,40 +224,102 @@ internal static class HostileMechRefitPool
                 installersByEffect.Add(effect, installers);
             }
 
+            string specialRaceName = SpecialRace(item.defName, fusionActive);
+            ThingDef specialRaceDef = specialRaceName != null
+                ? DefDatabase<ThingDef>.GetNamedSilentFail(specialRaceName) : null;
             installers.Add(new Installer(item, target, racesField.GetValue(target) as List<ThingDef>,
                 conflictField.GetValue(target) as HediffDef, wholeBodyField.GetValue(installation) is true,
                 partField.GetValue(installation) as BodyPartDef, partTagField.GetValue(installation) as BodyPartTagDef,
-                SpecialRace(item.defName)));
+                specialRaceName != null, specialRaceDef));
         }
 
-        var allowed = installersByEffect.Select(entry => new Refit(entry.Key, entry.Value))
+        var allowed = installersByEffect.Select(entry => new Refit(entry.Key, entry.Value, fusionActive))
             .OrderByDescending(refit => refit.IsSpecial).ToList().AsReadOnly();
-        return new Catalog(allowed, blacklisted);
+        return new Catalog(allowed, blacklisted, arrayHediff);
     }
 
-    internal sealed class Refit(HediffDef effect, List<Installer> installers)
+    private static bool HasInvalidLootRecord(HediffDef effect, Type recordType, System.Reflection.FieldInfo lootField)
     {
-        private readonly string effectRace = SpecialRace(effect.defName);
-        private readonly string[] installerRaces = installers.Select(installer => installer.Race)
-            .Where(race => race != null).Distinct(StringComparer.Ordinal).ToArray();
+        List<HediffCompProperties> comps = effect.comps;
+        if (comps == null)
+            return false;
+        for (int i = 0; i < comps.Count; i++)
+        {
+            HediffCompProperties props = comps[i];
+            if (recordType.IsInstanceOfType(props) && lootField.GetValue(props) is not ThingDef)
+                return true;
+        }
+        return false;
+    }
 
-        internal string Id => effect.defName;
-        internal string Label => string.IsNullOrEmpty(effect.label) ? Id : effect.LabelCap.ToString();
+    internal sealed class Refit
+    {
+        private readonly HediffDef effect;
+        private readonly List<Installer> installers;
+        private readonly bool hasEffectRace;
+        private readonly ThingDef effectRaceDef;
+        private readonly bool hasInstallerRaces;
+        private readonly ThingDef[] installerRaceDefs;
+
+        internal string Id { get; }
+        internal string Label { get; }
         internal ThingDef ItemDef => installers[0].ItemDef;
-        internal bool IsSpecial => effectRace != null || installerRaces.Length > 0;
-        internal bool IsArray => Id == ArrayDefName;
+        internal bool IsSpecial => hasEffectRace || hasInstallerRaces;
+        internal bool IsArray { get; }
 
-        internal bool CanInstall(Pawn pawn, bool allowArray) => CanTarget(pawn, allowArray)
-            && installers.Any(installer => installer.TryGetPart(pawn, effect, random: false, out _));
+        internal Refit(HediffDef effect, List<Installer> installers, bool fusionActive)
+        {
+            this.effect = effect;
+            this.installers = installers;
+            Id = effect.defName;
+            Label = string.IsNullOrEmpty(effect.label) ? Id : effect.LabelCap.ToString();
+            IsArray = Id == ArrayDefName;
+
+            string effectRaceName = SpecialRace(effect.defName, fusionActive);
+            if (effectRaceName != null)
+            {
+                hasEffectRace = true;
+                effectRaceDef = DefDatabase<ThingDef>.GetNamedSilentFail(effectRaceName);
+            }
+
+            List<ThingDef> distinctRaces = null;
+            for (int i = 0; i < installers.Count; i++)
+            {
+                Installer installer = installers[i];
+                if (!installer.HasSpecialRace)
+                    continue;
+                hasInstallerRaces = true;
+                if (installer.SpecialRaceDef != null)
+                {
+                    distinctRaces ??= new List<ThingDef>();
+                    if (!distinctRaces.Contains(installer.SpecialRaceDef))
+                        distinctRaces.Add(installer.SpecialRaceDef);
+                }
+            }
+            installerRaceDefs = distinctRaces != null ? distinctRaces.ToArray() : Array.Empty<ThingDef>();
+        }
+
+        internal bool CanInstall(Pawn pawn, bool allowArray)
+        {
+            if (!CanTarget(pawn, allowArray))
+                return false;
+
+            for (int i = 0; i < installers.Count; i++)
+            {
+                if (installers[i].TryGetPart(pawn, effect, random: false, out _))
+                    return true;
+            }
+            return false;
+        }
 
         internal bool TryInstall(Pawn pawn, bool allowArray)
         {
             if (!CanTarget(pawn, allowArray))
                 return false;
 
-            foreach (Installer installer in installers)
+            for (int i = 0; i < installers.Count; i++)
             {
-                if (!installer.TryGetPart(pawn, effect, random: true, out BodyPartRecord part))
+                if (!installers[i].TryGetPart(pawn, effect, random: true, out BodyPartRecord part))
                     continue;
 
                 // 直接添加原有改件状态，沿用闪拓的效果、存档和尸体拆件流程。
@@ -221,28 +339,40 @@ internal static class HostileMechRefitPool
                 return false;
 
             // 安装器可以有不同的部位和冲突条件，但同一专属效果始终保留固有机型限制。
-            string race = pawn.def.defName;
-            return effectRace != null ? race == effectRace : installerRaces.Length == 0 || installerRaces.Contains(race);
+            ThingDef race = pawn.def;
+            if (hasEffectRace)
+                return race == effectRaceDef;
+            if (!hasInstallerRaces)
+                return true;
+
+            for (int i = 0; i < installerRaceDefs.Length; i++)
+            {
+                if (installerRaceDefs[i] == race)
+                    return true;
+            }
+            return false;
         }
     }
 
     internal sealed class Installer(ThingDef item, CompProperties_Targetable target, List<ThingDef> races, HediffDef conflict,
-        bool wholeBody, BodyPartDef partDef, BodyPartTagDef partTag, string race)
+        bool wholeBody, BodyPartDef partDef, BodyPartTagDef partTag, bool hasSpecialRace, ThingDef specialRaceDef)
     {
         internal ThingDef ItemDef => item;
-        internal string Race => race;
+        internal bool HasSpecialRace => hasSpecialRace;
+        internal ThingDef SpecialRaceDef => specialRaceDef;
 
         internal bool TryGetPart(Pawn pawn, HediffDef effect, bool random, out BodyPartRecord part)
         {
             part = null;
             HediffSet hediffs = pawn.health.hediffSet;
-            if ((race != null && race != pawn.def.defName) || (races != null && !races.Contains(pawn.def))
+            if ((hasSpecialRace && pawn.def != specialRaceDef)
+                || (races != null && !races.Contains(pawn.def))
                 || (conflict != null && hediffs.HasHediff(conflict))
                 || (target.cannotHaveHediff != null && hediffs.HasHediff(target.cannotHaveHediff))
-                || (target.ignoreQuestLodgerPawns && pawn.IsQuestLodger())
-                || (target.psychicSensitiveTargetsOnly && pawn.GetStatValue(StatDefOf.PsychicSensitivity) <= 0f)
-                || (ModsConfig.AnomalyActive && target.mutantFilter != null))
+                || (target.psychicSensitiveTargetsOnly && pawn.GetStatValue(StatDefOf.PsychicSensitivity) <= 0f))
+            {
                 return false;
+            }
 
             if (!wholeBody)
             {
@@ -252,8 +382,25 @@ internal static class HostileMechRefitPool
                 }
                 else if (partTag != null)
                 {
-                    IEnumerable<BodyPartRecord> matches = hediffs.GetNotMissingParts(tag: partTag);
-                    part = random ? matches.RandomElementWithFallback() : matches.FirstOrDefault();
+                    if (!random)
+                    {
+                        foreach (BodyPartRecord match in hediffs.GetNotMissingParts(tag: partTag))
+                        {
+                            part = match;
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        // 蓄水池抽样：单遍等概率抽取，无需构造中间列表。
+                        int seen = 0;
+                        foreach (BodyPartRecord match in hediffs.GetNotMissingParts(tag: partTag))
+                        {
+                            seen++;
+                            if (Rand.Range(0, seen) == 0)
+                                part = match;
+                        }
+                    }
                 }
             }
 

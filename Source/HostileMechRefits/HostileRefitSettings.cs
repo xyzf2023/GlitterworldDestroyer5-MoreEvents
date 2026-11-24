@@ -32,6 +32,22 @@ public sealed class HostileRefitSettings : IExposable
 
     internal RefitMode GetMode(string id) => itemModes.GetValueOrDefault(id, DefaultMode(id));
 
+    // 单次查询模式与生效权重，避免对同一改件重复查找 itemModes 字典。
+    internal (RefitMode mode, int weight) GetEffectiveSetting(string id, bool special)
+    {
+        RefitMode rawMode = GetMode(id);
+        if (special)
+        {
+            if (rawMode == RefitMode.Optional)
+                return (RefitMode.Optional, positiveItemWeights.GetValueOrDefault(id, DefaultWeight));
+            return (rawMode, 0);
+        }
+
+        if (rawMode == RefitMode.Disabled)
+            return (RefitMode.Disabled, 0);
+        return (RefitMode.Optional, positiveItemWeights.GetValueOrDefault(id, DefaultWeight));
+    }
+
     internal void SetMode(string id, RefitMode mode)
     {
         if (mode == DefaultMode(id))
@@ -124,18 +140,18 @@ public sealed class HostileRefitSettings : IExposable
             return range.min;
 
         long totalWeight = customCountWeights ? TotalCountWeight(range) : 0;
-        if (totalWeight == 0)
-            return range.min + (int)HostileRefitRandom.Below((ulong)((long)range.max - range.min + 1));
+        if (totalWeight <= 0)
+            return Rand.RangeInclusive(range.min, range.max);
 
-        long roll = (long)HostileRefitRandom.Below((ulong)totalWeight);
-        int count = range.min;
-        int weight = GetCountWeight(count);
-        while (roll >= weight)
+        double roll = Rand.Value * totalWeight;
+        double acc = 0d;
+        for (int count = range.min; count < range.max; count++)
         {
-            roll -= weight;
-            weight = GetCountWeight(++count);
+            acc += GetCountWeight(count);
+            if (roll < acc)
+                return count;
         }
-        return count;
+        return range.max;
     }
 
     public void ExposeData()
