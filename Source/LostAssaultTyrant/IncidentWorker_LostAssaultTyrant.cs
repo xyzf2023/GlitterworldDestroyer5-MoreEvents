@@ -144,6 +144,11 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
             return "当前地图无效或尚未加载。";
         }
 
+        if (map.Tile.Valid && map.Tile.LayerDef.isSpace)
+        {
+            return "当前地图位于太空，无法触发此事件。";
+        }
+
         if (state == null)
         {
             return "当前存档的事件状态组件未初始化。";

@@ -7,7 +7,6 @@
     <targetTags>
       <li>Map_PlayerHome</li>
     </targetTags>
-    <canOccurOnAllPlanetLayers>true</canOccurOnAllPlanetLayers>
     <workerClass>xyzf.GD5ME.LostAssaultTyrant.IncidentWorker_LostAssaultTyrant</workerClass>
     <letterLabel>地下威胁</letterLabel>
     <letterText>一个地下的物体正在快速接近殖民地，看起来它的目标是殖民地最富丽堂皇的房间！它要摧毁这里吗？！</letterText>

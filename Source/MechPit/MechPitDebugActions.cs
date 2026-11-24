@@ -21,7 +21,7 @@ internal static class MechPitDebugActions
         // 直接执行事件，保留预警和出怪流程，并避开可触发性的同刻缓存。
         if (!worker.TryExecuteDebug(Find.CurrentMap))
         {
-            Messages.Message("机械族袭击：强袭暴君测试失败：当前地图须有可用通道位置、敌对机械族和有效编队，且尚无巨型机械族地下通道或预警点。",
+            Messages.Message("机械族袭击：强袭暴君测试失败：需要地面地图、可用通道位置、敌对机械族和有效编队，且地图上须无巨型机械族地下通道或预警点。",
                 MessageTypeDefOf.RejectInput, historical: false);
         }
     }

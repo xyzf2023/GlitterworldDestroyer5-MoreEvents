@@ -123,6 +123,7 @@ public sealed class IncidentWorker_MechBurrowRaid : IncidentWorker
         faction = Faction.OfMechanoids;
         tunneler = MechBurrowDefOf.Mech_Tunneler;
         return map != null && map.IsPlayerHome
+            && (!map.Tile.Valid || !map.Tile.LayerDef.isSpace)
             && faction != null && faction.HostileTo(Faction.OfPlayer) && tunneler != null
             && MechBurrowDefOf.GD5ME_MechBurrow != null
             && MechBurrowDefOf.GD5ME_MechBurrowSpawner != null;

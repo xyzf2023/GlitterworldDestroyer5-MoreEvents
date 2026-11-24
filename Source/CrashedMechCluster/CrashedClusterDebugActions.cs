@@ -13,7 +13,7 @@ internal static class CrashedClusterDebugActions
         if (CrashedClusterDefOf.GD5ME_FailedMechClusterLanding?.Worker is not IncidentWorker_CrashedMechCluster worker
             || !worker.TryExecuteDebug(Find.CurrentMap))
         {
-            Messages.Message("坠毁的机械集群测试失败：请检查地图、机械族派系和可用落点，并等待正在坠落的集群着地。",
+            Messages.Message("坠毁的机械集群测试失败：请确认当前为地面地图，且机械族派系和落点可用。若已有集群正在坠落，请等待其着地。",
                 MessageTypeDefOf.RejectInput, historical: false);
         }
     }

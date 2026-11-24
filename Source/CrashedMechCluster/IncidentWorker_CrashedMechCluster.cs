@@ -28,7 +28,7 @@ public sealed class IncidentWorker_CrashedMechCluster : IncidentWorker_MechClust
     private bool CanStartLanding(IncidentParms parms)
     {
         return ModsConfig.RoyaltyActive && Faction.OfMechanoids != null
-            && parms.target is Map map && map.Tile.Valid
+            && parms.target is Map map && map.Tile.Valid && !map.Tile.LayerDef.isSpace
             && (def.TargetAllowed(map) || (Prefs.DevMode && parms is DebugIncidentParms))
             && CrashedClusterDefOf.GD5ME_CrashedClusterPod != null
             && map.listerThings.ThingsOfDef(CrashedClusterDefOf.GD5ME_CrashedClusterPod).Count == 0;

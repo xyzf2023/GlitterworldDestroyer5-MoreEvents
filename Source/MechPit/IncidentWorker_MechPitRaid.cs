@@ -142,6 +142,7 @@ public sealed class IncidentWorker_MechPitRaid : IncidentWorker
         map = parms.target as Map;
         faction = Faction.OfMechanoids;
         return map != null && (debug || map.IsPlayerHome)
+            && (!map.Tile.Valid || !map.Tile.LayerDef.isSpace)
             && faction != null && faction.HostileTo(Faction.OfPlayer)
             && MechPitDefOf.Mech_tyrant != null && MechPitDefOf.GD5ME_MechTunnelAssault != null
             && MechPitDefOf.GD5ME_MechTunnel != null && MechPitDefOf.GD5ME_MechTunnelSpawner != null

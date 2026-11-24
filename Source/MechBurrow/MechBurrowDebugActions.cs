@@ -21,7 +21,7 @@ internal static class MechBurrowDebugActions
         // 每次点击只执行一次；直接走原版执行入口，避免开发参数污染可触发性缓存。
         if (!worker.TryExecuteDebug(Find.CurrentMap))
         {
-            Messages.Message("机械族挖洞袭击测试失败：请确认当前为有殖民者的家园地图、机械族可用，且至少存在两个合法洞口位置及所需编组。",
+            Messages.Message("机械族挖洞袭击测试失败：请确认当前为有殖民者的地面家园地图、机械族可用，且至少存在两个合法洞口位置及所需编组。",
                 MessageTypeDefOf.RejectInput, historical: false);
         }
     }
