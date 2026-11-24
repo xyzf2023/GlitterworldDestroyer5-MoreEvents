@@ -76,9 +76,12 @@ public sealed class FloatMenuOptionProvider_RepairShelteredMech : FloatMenuOptio
     protected override bool Drafted => true;
     protected override bool Undrafted => true;
     protected override bool Multiselect => false;
-    protected override bool MechanoidCanDo => false;
+    // 允许机械族进入外层筛选以兼容机械族机械师/机械族殖民者，在 AppliesInt 中过滤普通非机械师机械体。
+    protected override bool MechanoidCanDo => true;
 
-    protected override bool AppliesInt(FloatMenuContext context) => context.FirstSelectedPawn?.jobs != null;
+    protected override bool AppliesInt(FloatMenuContext context) =>
+        context.FirstSelectedPawn is { jobs: not null } pawn
+        && (!pawn.RaceProps.IsMechanoid || pawn.IsColonist || MechanitorUtility.IsMechanitor(pawn));
 
     public override IEnumerable<FloatMenuOption> GetOptionsFor(Pawn clickedPawn, FloatMenuContext context)
     {
