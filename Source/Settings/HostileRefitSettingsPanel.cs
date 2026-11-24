@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using Verse;
@@ -11,6 +11,7 @@ internal sealed partial class HostileRefitSettingsPanel
     private const string ControlPrefix = "GD5ME.HostileRefitSettings.";
     private static readonly Color ProbabilityTrack = new(1f, 1f, 1f, 0.10f);
     private static readonly Color ProbabilityFill = new(0.50f, 0.67f, 0.73f, 0.88f);
+    private readonly Dictionary<int, string> countControlNames = new();
     private WeightEdit pendingWeight;
 
     internal void Draw(EventSettingsListing ui, HostileRefitSettings settings)
@@ -40,6 +41,16 @@ internal sealed partial class HostileRefitSettingsPanel
         DrawItems(ui, settings);
     }
 
+    private string GetCountControlName(int tier)
+    {
+        if (!countControlNames.TryGetValue(tier, out string name))
+        {
+            name = ControlPrefix + "count." + tier;
+            countControlNames[tier] = name;
+        }
+        return name;
+    }
+
     private void DrawCountWeights(EventSettingsListing ui, HostileRefitSettings settings, IntRange range)
     {
         long total = settings.TotalCountWeight(range);
@@ -60,6 +71,10 @@ internal sealed partial class HostileRefitSettingsPanel
         for (int count = range.min; count <= range.max; count++)
         {
             Rect row = ui.TakeRow(32f);
+            string controlName = GetCountControlName(count);
+            if (!IsRowVisible(ui, row, controlName))
+                continue;
+
             if ((count - range.min) % 2 == 0)
                 Widgets.DrawLightHighlight(row);
             var cells = CountColumns(row);
@@ -79,9 +94,7 @@ internal sealed partial class HostileRefitSettingsPanel
                 Widgets.DrawBoxSolid(track, ProbabilityFill);
             }
 
-            int tier = count;
-            DrawWeight(cells.weight, ControlPrefix + "count." + tier, settings.GetCountWeight(tier),
-                value => settings.SetCountWeight(tier, value));
+            DrawCountWeight(cells.weight, controlName, settings, count, settings.GetCountWeight(count));
         }
         Text.Anchor = originalAnchor;
     }
@@ -98,7 +111,36 @@ internal sealed partial class HostileRefitSettingsPanel
         return (count, chance, weight);
     }
 
-    private void DrawWeight(Rect input, string name, int value, Action<int> apply)
+    private void DrawCountWeight(Rect input, string name, HostileRefitSettings settings, int tier, int value)
+    {
+        if (DrawWeightField(input, name, value, out string text))
+        {
+            if (pendingWeight?.Name != name)
+            {
+                CommitPending();
+                pendingWeight = WeightEdit.ForCount(name, settings, tier, value);
+            }
+            pendingWeight.Buffer = text;
+            UpdatePendingScreenRect(input);
+        }
+    }
+
+    private void DrawItemWeight(Rect input, HostileRefitSettings settings, string id, string controlName, bool special)
+    {
+        int value = settings.GetItemWeight(id);
+        if (DrawWeightField(input, controlName, value, out string text))
+        {
+            if (pendingWeight?.Name != controlName)
+            {
+                CommitPending();
+                pendingWeight = WeightEdit.ForItem(controlName, settings, id, special, value);
+            }
+            pendingWeight.Buffer = text;
+            UpdatePendingScreenRect(input);
+        }
+    }
+
+    private bool DrawWeightField(Rect input, string name, int value, out string changedText)
     {
         bool editing = pendingWeight?.Name == name;
         string buffer = editing ? pendingWeight.Buffer : value.ToString(CultureInfo.InvariantCulture);
@@ -107,21 +149,34 @@ internal sealed partial class HostileRefitSettingsPanel
 
         if (text != buffer && (text.Length == 0 || TryGetWeight(text, out _)))
         {
-            if (!editing)
-            {
-                CommitPending();
-                pendingWeight = new WeightEdit(name, value, apply);
-                editing = true;
-            }
-            pendingWeight.Buffer = text;
+            changedText = text;
+            return true;
         }
 
         if (editing)
-        {
-            Vector2 min = GUIUtility.GUIToScreenPoint(input.min);
-            Vector2 max = GUIUtility.GUIToScreenPoint(input.max);
-            pendingWeight.ScreenRect = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-        }
+            UpdatePendingScreenRect(input);
+
+        changedText = null;
+        return false;
+    }
+
+    private void UpdatePendingScreenRect(Rect input)
+    {
+        Vector2 min = GUIUtility.GUIToScreenPoint(input.min);
+        Vector2 max = GUIUtility.GUIToScreenPoint(input.max);
+        pendingWeight.ScreenRect = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
+    private bool IsRowVisible(EventSettingsListing ui, Rect row, string activeControlA = null, string activeControlB = null)
+    {
+        if (row.yMax >= ui.ViewportTop - 64f && row.y <= ui.ViewportBottom + 64f)
+            return true;
+
+        // 若该行包含正在编辑的权重输入框，滚出视口时仍保留控件以正确处理焦点提交。
+        if (pendingWeight != null && (pendingWeight.Name == activeControlA || pendingWeight.Name == activeControlB))
+            return true;
+
+        return false;
     }
 
     private void HandleWeightFocus()
@@ -150,33 +205,61 @@ internal sealed partial class HostileRefitSettingsPanel
     private static bool TryGetWeight(string text, out int value) =>
         int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
 
-    internal void CommitPending(bool save = true)
+    internal void CommitPending()
     {
         WeightEdit edit = pendingWeight;
         pendingWeight = null;
-        if (edit?.Apply() == true && save)
-            MoreEventsMod.SaveRefitWeights();
+        // 失焦仅写入内存设置，关闭设置窗口时由 MoreEventsMod.WriteSettings 统一落盘。
+        edit?.Apply();
     }
 
     internal void Clear()
     {
         pendingWeight = null;
+        countControlNames.Clear();
         ResetItemSections();
     }
 
-    private sealed class WeightEdit(string name, int original, Action<int> apply)
+    private sealed class WeightEdit
     {
-        internal string Name { get; } = name;
+        private readonly HostileRefitSettings settings;
+        private readonly bool isCount;
+        private readonly int tier;
+        private readonly string itemId;
+        private readonly bool isSpecial;
+        private readonly int original;
+
+        internal string Name { get; }
         internal string Buffer { get; set; }
         internal Rect ScreenRect { get; set; }
 
-        internal bool Apply()
+        private WeightEdit(string name, HostileRefitSettings settings, bool isCount, int tier,
+            string itemId, bool isSpecial, int original)
+        {
+            Name = name;
+            this.settings = settings;
+            this.isCount = isCount;
+            this.tier = tier;
+            this.itemId = itemId;
+            this.isSpecial = isSpecial;
+            this.original = original;
+        }
+
+        internal static WeightEdit ForCount(string name, HostileRefitSettings settings, int tier, int original) =>
+            new(name, settings, isCount: true, tier, null, false, original);
+
+        internal static WeightEdit ForItem(string name, HostileRefitSettings settings, string itemId, bool special, int original) =>
+            new(name, settings, isCount: false, 0, itemId, special, original);
+
+        internal void Apply()
         {
             if (!TryGetWeight(Buffer, out int value) || value == original)
-                return false;
+                return;
 
-            apply(value);
-            return true;
+            if (isCount)
+                settings.SetCountWeight(tier, value);
+            else
+                settings.SetItemWeight(itemId, value, isSpecial);
         }
     }
 }

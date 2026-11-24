@@ -12,33 +12,45 @@ internal static class IncidentSettingGate
     {
         const BindingFlags callbacks = BindingFlags.Static | BindingFlags.NonPublic;
         Type gate = typeof(IncidentSettingGate);
-        MethodInfo prefix = gate.GetMethod(nameof(AllowIncident), callbacks);
+        MethodInfo canFirePrefix = gate.GetMethod(nameof(AllowCanFire), callbacks);
+        MethodInfo executePrefix = gate.GetMethod(nameof(AllowExecute), callbacks);
         MethodInfo postfix = gate.GetMethod(nameof(RecordExecution), callbacks);
 
         // 叙事者会先查触发资格，剧本可以直接执行事件，两条入口都要读取当前设置。
         Type worker = typeof(IncidentWorker);
         MethodInfo canFire = worker.GetMethod(nameof(IncidentWorker.CanFireNow), [typeof(IncidentParms)]);
         MethodInfo execute = worker.GetMethod(nameof(IncidentWorker.TryExecute), [typeof(IncidentParms)]);
-        HarmonyHelper.Patch(canFire, prefix: prefix);
-        HarmonyHelper.Patch(execute, prefix: prefix, postfix: postfix);
+        HarmonyHelper.Patch(canFire, prefix: canFirePrefix);
+        HarmonyHelper.Patch(execute, prefix: executePrefix, postfix: postfix);
     }
 
-    private static bool AllowIncident(IncidentWorker __instance, IncidentParms parms, MethodBase __originalMethod, ref bool __result)
+    private static bool AllowCanFire(IncidentWorker __instance, IncidentParms parms, ref bool __result)
     {
-        IncidentDef incident = __instance.def;
+        return CheckAllowed(__instance, parms, checkCooldown: parms.forced, ref __result);
+    }
+
+    private static bool AllowExecute(IncidentWorker __instance, IncidentParms parms, ref bool __result)
+    {
+        return CheckAllowed(__instance, parms, checkCooldown: true, ref __result);
+    }
+
+    private static bool CheckAllowed(IncidentWorker worker, IncidentParms parms, bool checkCooldown, ref bool result)
+    {
+        IncidentDef incident = worker.def;
         if (!MoreEventsMod.OwnsIncident(incident) || IsDebug(parms))
             return true;
 
         // 原版资格检查只为非强制事件核对冷却，强制资格与所有执行入口在此补查。
-        bool checkCooldown = parms.forced || __originalMethod.Name == nameof(IncidentWorker.TryExecute);
         string eventId = incident.defName;
         if (parms.target != null && (parms.forced || MoreEventsMod.IsEventEnabled(eventId))
             && MoreEventsMod.MeetsEarliestDay(eventId)
             && MoreEventsMod.MeetsWealthThreshold(eventId, parms.target as Map)
-            && (!checkCooldown || !__instance.FiredTooRecently(parms.target)))
+            && (!checkCooldown || !worker.FiredTooRecently(parms.target)))
+        {
             return true;
+        }
 
-        __result = false;
+        result = false;
         return false;
     }
 

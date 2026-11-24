@@ -120,11 +120,11 @@ public sealed class RaidStrengthSettings : IExposable
         if (wave > 1)
             description += "\n" + "GD5ME_ShelterRaidWaveWealthTip".Translate(
                 (wave * QuestNode_Root_BlackMechShelter.WealthPerTier).ToString("N0"));
-        float previous = multiplier * 100f;
+        float previous = MathF.Round(multiplier * 100f, 2);
         float percent = previous;
         ui.Number(label, ref percent, MinimumMultiplier * 100f, MaximumMultiplier * 100f, description);
         if (percent != previous)
-            multiplier = percent / 100f;
+            multiplier = MathF.Round(percent, 2) / 100f;
     }
 
     public void ExposeData()

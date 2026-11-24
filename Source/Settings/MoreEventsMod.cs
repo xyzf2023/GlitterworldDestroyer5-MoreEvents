@@ -16,6 +16,7 @@ namespace xyzf.GD5ME;
 public sealed class MoreEventsMod : Mod
 {
     private static MoreEventsSettings settings;
+    private static ModContentPack modContentPack;
     private readonly EventSettingsPage page = new();
 
     internal static PassingGroupAftermathSettings CrewAftermath => settings.crewAftermath;
@@ -30,7 +31,7 @@ public sealed class MoreEventsMod : Mod
         Find.TickManager.TicksGame - lastOfferTick < GetCooldownDays(defName) * GenDate.TicksPerDay;
     internal static bool MeetsEarliestDay(string eventId) => GenDate.DaysPassed >= settings.EarliestDayFor(eventId);
     internal static bool OwnsIncident(IncidentDef incident) =>
-        incident?.modContentPack?.PackageIdPlayerFacing == "xyzf.gd5.moreevents";
+        incident != null && ReferenceEquals(incident.modContentPack, modContentPack);
 
     internal static bool MeetsWealthThreshold(string eventId, Map colony)
     {
@@ -49,10 +50,9 @@ public sealed class MoreEventsMod : Mod
     public static bool EnableHostileTyrantArmor => settings == null
         || HostileRefits.GetMode(HostileMechRefitPool.TyrantArmorId) == RefitMode.Guaranteed;
 
-    internal static void SaveRefitWeights() => settings.Write();
-
     public MoreEventsMod(ModContentPack content) : base(content)
     {
+        modContentPack = content;
         settings = GetSettings<MoreEventsSettings>();
     }
 
@@ -69,7 +69,6 @@ public sealed class MoreEventsMod : Mod
     public override void WriteSettings()
     {
         page.CommitPendingWeights();
-        settings.raidStrength.Normalize();
         StorytellerIncidentSettings.Apply();
         base.WriteSettings();
         // 原版关闭设置窗时写盘，下次打开从列表顶部的折叠状态开始。

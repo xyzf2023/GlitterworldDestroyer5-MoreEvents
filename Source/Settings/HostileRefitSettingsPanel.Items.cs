@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using Verse;
 using xyzf.GD5ME.HostileMechRefits;
@@ -21,15 +20,54 @@ internal sealed partial class HostileRefitSettingsPanel
     private bool showGeneralItems = true;
     private bool showBlacklisted = true;
 
+    private SpecialItemEntry[] cachedSpecialItems;
+    private ItemGridEntry[] cachedGeneralItems;
+    private ItemGridEntry[] cachedBlacklistedItems;
+
     private void ResetItemSections()
     {
         showSpecialItems = true;
         showGeneralItems = true;
         showBlacklisted = true;
+        cachedSpecialItems = null;
+        cachedGeneralItems = null;
+        cachedBlacklistedItems = null;
+    }
+
+    private void EnsureItemCache()
+    {
+        if (cachedSpecialItems != null)
+            return;
+
+        IReadOnlyList<HostileMechRefitPool.Refit> allowed = HostileMechRefitPool.Allowed;
+        List<SpecialItemEntry> special = new();
+        List<ItemGridEntry> general = new(allowed.Count);
+        for (int i = 0; i < allowed.Count; i++)
+        {
+            HostileMechRefitPool.Refit item = allowed[i];
+            string controlName = ControlPrefix + "item." + item.Id;
+            if (item.IsSpecial)
+                special.Add(new SpecialItemEntry(item, controlName));
+            else
+                general.Add(new ItemGridEntry(item.Label, item.ItemDef, item.Id, controlName));
+        }
+        cachedSpecialItems = special.ToArray();
+        cachedGeneralItems = general.ToArray();
+
+        IReadOnlyList<Def> blacklisted = HostileMechRefitPool.Blacklisted;
+        ItemGridEntry[] blacklistedEntries = new ItemGridEntry[blacklisted.Count];
+        for (int i = 0; i < blacklisted.Count; i++)
+        {
+            Def def = blacklisted[i];
+            blacklistedEntries[i] = new ItemGridEntry(def.LabelCap.ToString(), def);
+        }
+        cachedBlacklistedItems = blacklistedEntries;
     }
 
     private void DrawItems(EventSettingsListing ui, HostileRefitSettings settings)
     {
+        EnsureItemCache();
+
         DrawItemFoldout(ui, "GD5ME_HostileRefitSpecialItems".Translate(), ref showSpecialItems,
             "GD5ME_HostileRefitSpecialItemsTip".Translate());
         if (showSpecialItems)
@@ -42,20 +80,14 @@ internal sealed partial class HostileRefitSettingsPanel
         {
             ui.Check("GD5ME_HostileRefitEditItemWeights".Translate(), ref settings.editItemWeights,
                 "GD5ME_HostileRefitEditItemWeightsTip".Translate());
-            var general = HostileMechRefitPool.Allowed.Where(item => !item.IsSpecial)
-                .Select(item => new ItemGridEntry(item.Label, item.ItemDef, item.Id));
-            DrawItemGrid(ui, general, settings);
+            DrawItemGrid(ui, cachedGeneralItems, settings);
         }
 
         ui.Gap();
         ui.Foldout("GD5ME_HostileRefitBlacklisted".Translate(), ref showBlacklisted,
             "GD5ME_HostileRefitBlacklistedTip".Translate());
         if (showBlacklisted)
-        {
-            var blacklisted = HostileMechRefitPool.Blacklisted.Select(item =>
-                new ItemGridEntry(item.LabelCap.ToString(), item));
-            DrawItemGrid(ui, blacklisted);
-        }
+            DrawItemGrid(ui, cachedBlacklistedItems);
     }
 
     private void DrawItemFoldout(EventSettingsListing ui, string label, ref bool open, string description)
@@ -81,13 +113,11 @@ internal sealed partial class HostileRefitSettingsPanel
         float modeWidth = Mathf.Min(width, 24f + Mathf.Max(Text.CalcSize(disabled).x,
             Mathf.Max(Text.CalcSize(guaranteed).x, Text.CalcSize(optional).x)));
         float weightWidth = Mathf.Min(ItemWeightWidth, width);
-        int rowIndex = 0;
 
-        foreach (var item in HostileMechRefitPool.Allowed)
+        for (int i = 0; i < cachedSpecialItems.Length; i++)
         {
-            if (!item.IsSpecial)
-                continue;
-
+            SpecialItemEntry entry = cachedSpecialItems[i];
+            HostileMechRefitPool.Refit item = entry.Refit;
             string id = item.Id;
             string label = item.Label;
             RefitMode mode = settings.GetMode(id);
@@ -98,7 +128,7 @@ internal sealed partial class HostileRefitSettingsPanel
                 _ => disabled
             };
             bool hasWeight = settings.editItemWeights && mode != RefitMode.Guaranteed;
-            string controlName = hasWeight ? ControlPrefix + "item." + id : null;
+            string controlName = hasWeight ? entry.ControlName : null;
             float modeHeight = Mathf.Max(ItemControlHeight, Text.CalcHeight(selected, Mathf.Max(1f, modeWidth - 8f)) + 6f);
             float controlsWidth = modeWidth + (hasWeight ? weightWidth + ItemGap : 0f);
             bool splitControls = controlsWidth > width;
@@ -109,7 +139,10 @@ internal sealed partial class HostileRefitSettingsPanel
             float rowHeight = controlsBelow ? nameHeight + ItemGap + controlsHeight : Mathf.Max(nameHeight, controlsHeight);
 
             Rect row = ui.TakeRow(rowHeight + ItemPadding * 2f);
-            DrawItemBackground(row, rowIndex++, controlName);
+            if (!IsRowVisible(ui, row, controlName))
+                continue;
+
+            DrawItemBackground(row, i, controlName);
             Rect content = row.ContractedBy(ItemPadding);
             Rect name = new(content.x, content.y, nameWidth, controlsBelow ? nameHeight : content.height);
             float controlsY = controlsBelow ? name.yMax + ItemGap : content.center.y - controlsHeight / 2f;
@@ -117,12 +150,15 @@ internal sealed partial class HostileRefitSettingsPanel
 
             DrawItemName(name, label, item.ItemDef);
             DrawItemDescription(name, item.ItemDef);
-            TooltipHandler.TipRegion(modeButton, mode switch
+            if (Mouse.IsOver(modeButton))
             {
-                RefitMode.Guaranteed => guaranteedTip,
-                RefitMode.Optional => optionalTip,
-                _ => disabledTip
-            });
+                TooltipHandler.TipRegion(modeButton, mode switch
+                {
+                    RefitMode.Guaranteed => guaranteedTip,
+                    RefitMode.Optional => optionalTip,
+                    _ => disabledTip
+                });
+            }
             if (Widgets.ButtonText(modeButton, selected))
             {
                 CommitPending();
@@ -146,7 +182,7 @@ internal sealed partial class HostileRefitSettingsPanel
         }
     }
 
-    private void DrawItemGrid(EventSettingsListing ui, IEnumerable<ItemGridEntry> items,
+    private void DrawItemGrid(EventSettingsListing ui, ItemGridEntry[] items,
         HostileRefitSettings settings = null)
     {
         bool editable = settings != null;
@@ -160,58 +196,58 @@ internal sealed partial class HostileRefitSettingsPanel
         float controlWidth = editWeights ? Mathf.Min(preferredControlWidth, width * 0.4f) : preferredControlWidth;
         float nameWidth = Mathf.Max(1f, width - (editable ? controlWidth + ItemGap : 0f));
 
-        using IEnumerator<ItemGridEntry> entries = items.GetEnumerator();
-        for (int rowIndex = 0; entries.MoveNext(); rowIndex++)
+        int step = twoColumns ? 2 : 1;
+        for (int index = 0, rowIndex = 0; index < items.Length; index += step, rowIndex++)
         {
-            ItemGridEntry first = entries.Current;
-            bool hasSecond = twoColumns && entries.MoveNext();
-            ItemGridEntry second = hasSecond ? entries.Current : default;
+            ItemGridEntry first = items[index];
+            bool hasSecond = twoColumns && index + 1 < items.Length;
+            ItemGridEntry second = hasSecond ? items[index + 1] : default;
             float rowHeight = ItemNameHeight(first.Label, nameWidth);
             if (hasSecond)
                 rowHeight = Mathf.Max(rowHeight, ItemNameHeight(second.Label, nameWidth));
 
             Rect row = ui.TakeRow(rowHeight + ItemPadding * 2f);
+            string firstControl = editWeights ? first.ControlName : null;
+            string secondControl = editWeights && hasSecond ? second.ControlName : null;
+            if (!IsRowVisible(ui, row, firstControl, secondControl))
+                continue;
+
             Rect cell = new(row.x, row.y, columnWidth, row.height);
-            DrawGridItem(cell, first);
+            DrawGridItem(cell, first, rowIndex, editable, editWeights, nameWidth, controlWidth, settings);
             if (hasSecond)
             {
                 cell.x += columnWidth + ItemColumnGap;
-                DrawGridItem(cell, second);
-            }
-
-            void DrawGridItem(Rect rect, ItemGridEntry entry)
-            {
-                string controlName = editWeights ? ControlPrefix + "item." + entry.Id : null;
-                DrawItemBackground(rect, rowIndex, controlName, interactive: editable);
-                Rect content = rect.ContractedBy(ItemPadding);
-                Rect name = new(content.x, content.y, nameWidth, content.height);
-                DrawItemName(name, entry.Label, entry.Definition as ThingDef);
-                DrawItemDescription(name, entry.Definition);
-                if (!editable)
-                    return;
-
-                if (editWeights)
-                {
-                    Rect input = new(content.xMax - controlWidth, content.center.y - ItemControlHeight / 2f,
-                        controlWidth, ItemControlHeight);
-                    DrawItemWeight(input, settings, entry.Id, controlName, special: false);
-                }
-                else
-                {
-                    bool previouslyEnabled = settings.GetItemWeight(entry.Id) > 0;
-                    bool enabled = previouslyEnabled;
-                    Widgets.CheckboxLabeled(content, string.Empty, ref enabled);
-                    if (enabled != previouslyEnabled)
-                        settings.SetItemEnabled(entry.Id, enabled, special: false);
-                }
+                DrawGridItem(cell, second, rowIndex, editable, editWeights, nameWidth, controlWidth, settings);
             }
         }
     }
 
-    private void DrawItemWeight(Rect input, HostileRefitSettings settings, string id, string controlName,
-        bool special)
+    private void DrawGridItem(Rect rect, ItemGridEntry entry, int rowIndex, bool editable, bool editWeights,
+        float nameWidth, float controlWidth, HostileRefitSettings settings)
     {
-        DrawWeight(input, controlName, settings.GetItemWeight(id), value => settings.SetItemWeight(id, value, special));
+        string controlName = editWeights ? entry.ControlName : null;
+        DrawItemBackground(rect, rowIndex, controlName, interactive: editable);
+        Rect content = rect.ContractedBy(ItemPadding);
+        Rect name = new(content.x, content.y, nameWidth, content.height);
+        DrawItemName(name, entry.Label, entry.Definition as ThingDef);
+        DrawItemDescription(name, entry.Definition);
+        if (!editable)
+            return;
+
+        if (editWeights)
+        {
+            Rect input = new(content.xMax - controlWidth, content.center.y - ItemControlHeight / 2f,
+                controlWidth, ItemControlHeight);
+            DrawItemWeight(input, settings, entry.Id, controlName, special: false);
+        }
+        else
+        {
+            bool previouslyEnabled = settings.GetItemWeight(entry.Id) > 0;
+            bool enabled = previouslyEnabled;
+            Widgets.CheckboxLabeled(content, string.Empty, ref enabled);
+            if (enabled != previouslyEnabled)
+                settings.SetItemEnabled(entry.Id, enabled, special: false);
+        }
     }
 
     private static float ItemIconSpace(float width) => Mathf.Min(ItemIconSize + ItemGap, width * 0.4f);
@@ -236,7 +272,7 @@ internal sealed partial class HostileRefitSettingsPanel
 
     private static void DrawItemDescription(Rect rect, Def definition)
     {
-        if (!definition.description.NullOrEmpty())
+        if (Mouse.IsOver(rect) && !definition.description.NullOrEmpty())
             TooltipHandler.TipRegion(rect, definition.description);
     }
 
@@ -250,5 +286,6 @@ internal sealed partial class HostileRefitSettingsPanel
             Widgets.DrawHighlightIfMouseover(row);
     }
 
-    private readonly record struct ItemGridEntry(string Label, Def Definition, string Id = null);
+    private readonly record struct SpecialItemEntry(HostileMechRefitPool.Refit Refit, string ControlName);
+    private readonly record struct ItemGridEntry(string Label, Def Definition, string Id = null, string ControlName = null);
 }

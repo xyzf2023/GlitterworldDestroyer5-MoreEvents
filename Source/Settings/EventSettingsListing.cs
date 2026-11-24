@@ -17,10 +17,14 @@ internal sealed class EventSettingsListing
 
     internal float Height => listing.CurHeight;
     internal float ContentWidth => listing.ColumnWidth;
+    internal float ViewportTop { get; private set; }
+    internal float ViewportBottom { get; private set; }
     internal Rect TakeRow(float height) => listing.GetRect(height);
 
-    internal void Begin(Rect rect)
+    internal void Begin(Rect rect, float viewportTop = 0f, float viewportHeight = float.MaxValue)
     {
+        ViewportTop = viewportTop;
+        ViewportBottom = viewportHeight >= float.MaxValue * 0.5f ? float.MaxValue : viewportTop + viewportHeight;
         listing.ColumnWidth = rect.width;
         listing.Begin(rect);
     }
@@ -34,8 +38,11 @@ internal sealed class EventSettingsListing
         buffers.Clear();
     }
 
-    private static void Tip(Rect rect, string label, string description = null) =>
-        TooltipHandler.TipRegion(rect, description ?? label + "\nTODO");
+    private static void Tip(Rect rect, string label, string description = null)
+    {
+        if (Mouse.IsOver(rect))
+            TooltipHandler.TipRegion(rect, description ?? label + "\nTODO");
+    }
 
     internal bool Header(string id, string label, string description, ref bool enabled, bool locked = false)
     {
@@ -113,7 +120,8 @@ internal sealed class EventSettingsListing
             }
             Rect action = new(row.xMax - inset - actionSize.x, row.center.y - actionSize.y / 2f,
                 actionSize.x, actionSize.y);
-            TooltipHandler.TipRegion(action, "GD5ME_SettingsConfirmResetAll".Translate());
+            if (Mouse.IsOver(action))
+                TooltipHandler.TipRegion(action, "GD5ME_SettingsConfirmResetAll".Translate());
             clicked = Widgets.ButtonText(action, actionLabel);
         }
         listing.Gap(4f);
@@ -289,16 +297,16 @@ internal sealed class EventSettingsListing
         Rect nameRect = new(row.x, row.y + 2f, labelWidth, row.height - 2f);
         Rect input = new(row.xMax - inputWidth, row.y, inputWidth, 28f);
         Widgets.Label(nameRect, label);
-        Tip(nameRect, label, description);
-        Tip(input, label, description);
+        Tip(row, label, description);
         return input;
     }
 
     private void NumberField<T>(Rect rect, string name, ref T value, float min, float max) where T : struct
     {
+        string eventKey = currentEvent ?? string.Empty;
         // 多个事件可同时展开，相同设置名的数字输入各自保留编辑状态。
-        if (!buffers.TryGetValue(currentEvent, out var fields))
-            buffers[currentEvent] = fields = new();
+        if (!buffers.TryGetValue(eventKey, out var fields))
+            buffers[eventKey] = fields = new();
         fields.TryGetValue(name, out string buffer);
         Widgets.TextFieldNumeric(rect, ref value, ref buffer, min, max);
         fields[name] = buffer;

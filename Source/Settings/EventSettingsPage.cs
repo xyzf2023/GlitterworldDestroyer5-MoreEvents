@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GD3;
 using UnityEngine;
 using Verse;
@@ -24,47 +25,84 @@ internal sealed class EventSettingsPage
         ])
     ];
 
+    private readonly record struct CachedEntry(string Id, string Label, string Description, bool IsQuest);
+    private readonly record struct CachedGroup(string Title, List<CachedEntry> Entries);
+
     private readonly EventSettingsListing ui = new();
     private readonly HostileRefitSettingsPanel refitPanel = new();
+    private List<CachedGroup> cachedGroups;
+    private string cachedResetLabel;
+    private float cachedRefitWealth = float.NaN;
+    private string cachedRefitDescription;
     private Vector2 scroll;
     private float height;
 
-    internal void CommitPendingWeights() => refitPanel.CommitPending(save: false);
+    internal void CommitPendingWeights() => refitPanel.CommitPending();
 
     internal void Close()
     {
         refitPanel.Clear();
         ui.Clear();
+        cachedGroups = null;
+        cachedResetLabel = null;
+        cachedRefitWealth = float.NaN;
+        cachedRefitDescription = null;
         scroll = Vector2.zero;
         height = 0f;
     }
 
-    internal void Draw(Rect rect, MoreEventsSettings settings)
+    private void EnsureCache()
     {
-        string resetLabel = "GD5ME_SettingsResetAll".Translate();
-        Rect view = new(0f, 0f, Mathf.Max(1f, rect.width - 20f), Mathf.Max(rect.height, height));
-        Widgets.BeginScrollView(rect, ref scroll, view);
-        ui.Begin(view);
-        bool firstGroup = true;
-        foreach (var (titleKey, events) in Groups)
+        if (cachedGroups != null)
+            return;
+
+        cachedResetLabel = "GD5ME_SettingsResetAll".Translate();
+        cachedGroups = new List<CachedGroup>(Groups.Length);
+        for (int g = 0; g < Groups.Length; g++)
         {
-            bool showTitle = true;
-            foreach (string id in events)
+            var (titleKey, events) = Groups[g];
+            List<CachedEntry> entries = null;
+            for (int e = 0; e < events.Length; e++)
             {
+                string id = events[e];
                 string label = EventSettingsTitles.For(id, out bool isQuest);
                 if (label == null)
                     continue;
-                if (showTitle)
-                {
-                    if (ui.GroupTitle(titleKey.Translate(), firstGroup ? resetLabel : null))
-                        ConfirmResetAll(settings);
-                    showTitle = false;
-                    firstGroup = false;
-                }
-                if (id == EventWealthThresholds.HostileRefits)
-                    DrawRefits(settings, label);
+
+                entries ??= new List<CachedEntry>(events.Length);
+                string description = id == EventWealthThresholds.HostileRefits
+                    ? null
+                    : (id + "_SettingsDescription").Translate().ToString();
+                entries.Add(new CachedEntry(id, label, description, isQuest));
+            }
+            if (entries != null)
+                cachedGroups.Add(new CachedGroup(titleKey.Translate(), entries));
+        }
+    }
+
+    internal void Draw(Rect rect, MoreEventsSettings settings)
+    {
+        EnsureCache();
+        string resetLabel = cachedResetLabel;
+        Rect view = new(0f, 0f, Mathf.Max(1f, rect.width - 20f), Mathf.Max(rect.height, height));
+        Widgets.BeginScrollView(rect, ref scroll, view);
+        ui.Begin(view, scroll.y, rect.height);
+        bool firstGroup = true;
+        for (int g = 0; g < cachedGroups.Count; g++)
+        {
+            CachedGroup group = cachedGroups[g];
+            if (ui.GroupTitle(group.Title, firstGroup ? resetLabel : null))
+                ConfirmResetAll(settings);
+            firstGroup = false;
+
+            List<CachedEntry> entries = group.Entries;
+            for (int e = 0; e < entries.Count; e++)
+            {
+                CachedEntry entry = entries[e];
+                if (entry.Id == EventWealthThresholds.HostileRefits)
+                    DrawRefits(settings, entry.Label);
                 else
-                    DrawEvent(settings, id, label, isQuest);
+                    DrawEvent(settings, entry);
                 ui.Gap();
             }
         }
@@ -87,11 +125,12 @@ internal sealed class EventSettingsPage
         }));
     }
 
-    private void DrawEvent(MoreEventsSettings settings, string id, string label, bool isQuest)
+    private void DrawEvent(MoreEventsSettings settings, CachedEntry entry)
     {
+        string id = entry.Id;
         bool previous = MoreEventsMod.IsEventEnabled(id);
         bool enabled = previous;
-        bool open = ui.Header(id, label, (id + "_SettingsDescription").Translate(), ref enabled);
+        bool open = ui.Header(id, entry.Label, entry.Description, ref enabled);
         if (enabled != previous)
         {
             if (enabled)
@@ -103,7 +142,7 @@ internal sealed class EventSettingsPage
             return;
 
         ui.BeginDetails();
-        DrawTriggerSettings(id, settings, isQuest);
+        DrawTriggerSettings(id, settings, entry.IsQuest);
         settings.raidStrength.Draw(ui, id);
         switch (id)
         {
@@ -127,7 +166,7 @@ internal sealed class EventSettingsPage
                 settings.cultivationRain.Draw(ui);
                 break;
         }
-        DrawResetButton(settings, id, label, isQuest);
+        DrawResetButton(settings, id, entry.Label, entry.IsQuest);
         ui.EndDetails();
     }
 
@@ -184,11 +223,17 @@ internal sealed class EventSettingsPage
         const string id = EventWealthThresholds.HostileRefits;
         bool enabled = settings.enableHostileMechRefits;
         float wealth = settings.wealthThresholds.Get(id);
-        // 整万的门槛可按语言显示为「200万」或「2,000,000」。
-        string amount = wealth >= 10_000f && wealth % 10_000f == 0f
-            ? "GD5ME_SettingsWealthInTenThousands".Translate((wealth / 10_000f).ToString("0"), wealth.ToString("N0")).ToString()
-            : wealth.ToString();
-        bool open = ui.Header(id, label, (id + "_SettingsDescription").Translate(amount),
+        if (wealth != cachedRefitWealth || cachedRefitDescription == null)
+        {
+            cachedRefitWealth = wealth;
+            // 整万的门槛可按语言显示为「200万」或「2,000,000」。
+            string amount = wealth >= 10_000f && wealth % 10_000f == 0f
+                ? "GD5ME_SettingsWealthInTenThousands".Translate((wealth / 10_000f).ToString("0"), wealth.ToString("N0")).ToString()
+                : wealth.ToString();
+            cachedRefitDescription = (id + "_SettingsDescription").Translate(amount);
+        }
+
+        bool open = ui.Header(id, label, cachedRefitDescription,
             ref enabled, GDSettings.ReinforceNotApply);
         if (enabled != settings.enableHostileMechRefits)
             MoreEventsMod.SetHostileMechRefits(enabled);
