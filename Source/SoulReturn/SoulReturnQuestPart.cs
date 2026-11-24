@@ -11,6 +11,8 @@ namespace xyzf.GD5ME.SoulReturn;
 
 public sealed class SoulReturnQuestPart : QuestPartActivable
 {
+    private static readonly CachedTexture DeliverIcon = new("UI/Buttons/ScytherCorpseLend");
+
     public MapParent mapParent;
     public string acceptSignal;
     public string successSignal;
@@ -35,8 +37,12 @@ public sealed class SoulReturnQuestPart : QuestPartActivable
             // 原版递归遍历包含搬运、库存和地图容器。用实际所属地图排除轨道贸易库存等对象。
             ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.Corpse),
                 corpses, allowUnreal: false);
-            HashSet<Corpse> found = new();
-            corpses.RemoveAll(corpse => !IsEligibleCorpse(corpse) || corpse.MapHeld != map || !found.Add(corpse));
+            for (int i = corpses.Count - 1; i >= 0; i--)
+            {
+                Corpse corpse = corpses[i];
+                if (!IsEligibleCorpse(corpse) || corpse.MapHeld != map)
+                    corpses.RemoveAt(i);
+            }
         }
         return corpses;
     }
@@ -54,7 +60,8 @@ public sealed class SoulReturnQuestPart : QuestPartActivable
             return false;
 
         // 待接取时只保留一具候选，接取信号到达后才收齐并锁定任务目标。
-        offerCorpse = CollectCorpses(map).FirstOrDefault();
+        List<Corpse> corpses = CollectCorpses(map);
+        offerCorpse = corpses.Count > 0 ? corpses[0] : null;
         if (offerCorpse == null)
             lastEmptyOfferCheckTick = now;
         return offerCorpse != null;
@@ -91,16 +98,16 @@ public sealed class SoulReturnQuestPart : QuestPartActivable
     public override IEnumerable<Gizmo> ExtraGizmos(ISelectable target)
     {
         if (target is not Corpse corpse || !TryGetDeliverySite(corpse, out _, out _))
-            yield break;
+            return System.Array.Empty<Gizmo>();
 
-        yield return new Command_Action
+        return Gen.YieldSingle<Gizmo>(new Command_Action
         {
             defaultLabel = "GD5ME_SoulReturnDeliver".Translate(),
             defaultDesc = "GD5ME_SoulReturnDeliverDesc".Translate(),
-            icon = ContentFinder<Texture2D>.Get("UI/Buttons/ScytherCorpseLend"),
+            icon = DeliverIcon.Texture,
             groupable = false,
             action = () => Deliver(corpse)
-        };
+        });
     }
 
     private bool TryGetDeliverySite(Corpse corpse, out Map map, out IntVec3 position)
@@ -119,7 +126,17 @@ public sealed class SoulReturnQuestPart : QuestPartActivable
     private static bool CorpseIntact(Corpse corpse) =>
         corpse is { Destroyed: false, InnerPawn.Dead: true } && corpse.MapHeld?.Disposed != true;
 
-    private bool HasLostCorpse() => pendingCorpses.NullOrEmpty() || pendingCorpses.Any(corpse => !CorpseIntact(corpse));
+    private bool HasLostCorpse()
+    {
+        if (pendingCorpses.NullOrEmpty())
+            return true;
+        for (int i = 0; i < pendingCorpses.Count; i++)
+        {
+            if (!CorpseIntact(pendingCorpses[i]))
+                return true;
+        }
+        return false;
+    }
 
     private void Deliver(Corpse corpse)
     {

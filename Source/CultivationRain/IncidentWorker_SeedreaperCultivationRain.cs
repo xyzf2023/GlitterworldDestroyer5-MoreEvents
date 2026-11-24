@@ -7,6 +7,21 @@ namespace xyzf.GD5ME.CultivationRain;
 public sealed class IncidentWorker_SeedreaperCultivationRain : IncidentWorker_MakeGameCondition
 {
     private const string CombatRainDefName = "MF_SeedreaperCombatRainCondition";
+    private static bool combatRainResolved;
+    private static GameConditionDef cachedCombatRain;
+
+    private static GameConditionDef CombatRainDef
+    {
+        get
+        {
+            if (!combatRainResolved)
+            {
+                cachedCombatRain = DefDatabase<GameConditionDef>.GetNamedSilentFail(CombatRainDefName);
+                combatRainResolved = true;
+            }
+            return cachedCombatRain;
+        }
+    }
 
     internal string ExecuteDebug(Map map)
     {
@@ -21,7 +36,7 @@ public sealed class IncidentWorker_SeedreaperCultivationRain : IncidentWorker_Ma
         if (parms.target is not Map { Disposed: false } map)
             return "当前地图无效。";
 
-        GameConditionDef combatRain = DefDatabase<GameConditionDef>.GetNamedSilentFail(CombatRainDefName);
+        GameConditionDef combatRain = CombatRainDef;
         if (def.gameCondition?.weatherDef == null || combatRain == null)
             return "未加载闪融的天鲲降雨定义。";
 

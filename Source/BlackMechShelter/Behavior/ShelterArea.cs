@@ -21,38 +21,82 @@ internal readonly struct ShelterArea
         center = job.FixedCenter.IsValid ? job.FixedCenter : job.FallbackCenter;
     }
 
-    internal bool Contains(IntVec3 cell) => cell.InBounds(map) &&
-        (home is { TrueCount: > 0 } ? home[cell] : cell.InHorDistOf(center, FallbackRadius));
+    internal bool TryGetHomeArea(out Area_Home area)
+    {
+        area = home is { TrueCount: > 0 } ? home : null;
+        return area != null;
+    }
+
+    internal bool Contains(IntVec3 cell) => cell.InBounds(map) && ContainsFast(cell);
+
+    internal bool ContainsFast(IntVec3 cell) =>
+        home is { TrueCount: > 0 } ? home[cell] : cell.InHorDistOf(center, FallbackRadius);
 
     internal IntVec3 FindReturnCell(Pawn pawn, bool onFoot = true)
     {
-        IEnumerable<IntVec3> candidates = home is { TrueCount: > 0 }
-            ? home.ActiveCells
-            : GenRadial.RadialCellsAround(center, FallbackRadius, useCenter: true);
-        int bestDistance = int.MaxValue;
-        IntVec3 best = IntVec3.Invalid;
-        foreach (IntVec3 cell in candidates)
+        TraverseParms traverse = onFoot ? default : TraverseParms.For(pawn);
+        bool avoidDanger = !onFoot;
+        IntVec3 pawnPos = pawn.Position;
+
+        if (home is { TrueCount: > 0 })
         {
-            int distance = (pawn.Position - cell).LengthHorizontalSquared;
-            if (distance >= bestDistance || !IsSafeCell(pawn, cell, avoidDanger: !onFoot) ||
-                !CanUseDestination(pawn, cell, onFoot))
-                continue;
-            best = cell;
-            bestDistance = distance;
+            // RadialPattern 天然按距离递增排序，先在局部半径内螺旋寻找首个安全可达居住格。
+            int localCount = GenRadial.RadialPattern.Length;
+            for (int i = 1; i < localCount; i++)
+            {
+                IntVec3 cell = pawnPos + GenRadial.RadialPattern[i];
+                if (!cell.InBounds(map) || !home[cell])
+                    continue;
+                if (IsSafeCellInside(pawn, cell, avoidDanger) && CanUseDestination(pawn, cell, onFoot, traverse))
+                    return cell;
+            }
+
+            int bestDistance = int.MaxValue;
+            IntVec3 best = IntVec3.Invalid;
+            foreach (IntVec3 cell in home.ActiveCells)
+            {
+                int distance = (pawnPos - cell).LengthHorizontalSquared;
+                if (distance >= bestDistance || !IsSafeCellInside(pawn, cell, avoidDanger) ||
+                    !CanUseDestination(pawn, cell, onFoot, traverse))
+                    continue;
+                best = cell;
+                bestDistance = distance;
+            }
+            return best;
         }
 
-        return best;
+        int fallbackCells = GenRadial.NumCellsInRadius(FallbackRadius);
+        int bestFallbackDist = int.MaxValue;
+        IntVec3 bestFallback = IntVec3.Invalid;
+        for (int i = 0; i < fallbackCells; i++)
+        {
+            IntVec3 cell = center + GenRadial.RadialPattern[i];
+            int distance = (pawnPos - cell).LengthHorizontalSquared;
+            if (distance >= bestFallbackDist || !cell.InBounds(map) ||
+                !IsSafeCellInside(pawn, cell, avoidDanger) || !CanUseDestination(pawn, cell, onFoot, traverse))
+                continue;
+            bestFallback = cell;
+            bestFallbackDist = distance;
+        }
+        return bestFallback;
     }
 
     internal IntVec3 FindRetreatCell(Pawn pawn, Thing threat, float radius, bool onFoot)
     {
-        int bestDistance = (pawn.Position - threat.Position).LengthHorizontalSquared;
+        IntVec3 pawnPos = pawn.Position;
+        IntVec3 threatPos = threat.Position;
+        int bestDistance = (pawnPos - threatPos).LengthHorizontalSquared;
         IntVec3 best = IntVec3.Invalid;
-        foreach (IntVec3 cell in GenRadial.RadialCellsAround(pawn.Position, radius, useCenter: false))
+        TraverseParms traverse = onFoot ? default : TraverseParms.For(pawn);
+
+        // 由外圈向内圈倒序遍历，尽快建立较大的距离下界以剪枝内圈的昂贵检查。
+        int count = GenRadial.NumCellsInRadius(radius);
+        for (int i = count - 1; i >= 1; i--)
         {
-            int distance = (cell - threat.Position).LengthHorizontalSquared;
-            if (distance <= bestDistance || !IsSafeCell(pawn, cell, avoidDanger: true) ||
-                !CanUseDestination(pawn, cell, onFoot))
+            IntVec3 cell = pawnPos + GenRadial.RadialPattern[i];
+            int distance = (cell - threatPos).LengthHorizontalSquared;
+            if (distance <= bestDistance || !Contains(cell) || !IsSafeCellInside(pawn, cell, avoidDanger: true) ||
+                !CanUseDestination(pawn, cell, onFoot, traverse))
                 continue;
             bestDistance = distance;
             best = cell;
@@ -67,21 +111,34 @@ internal readonly struct ShelterArea
         for (int i = 0; i < 12; i++)
         {
             IntVec3 cell = pawn.Position + GenRadial.RadialPattern[Rand.Range(1, localCells)];
-            if (IsSafeCell(pawn, cell, avoidDanger: true) && pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly))
+            if (Contains(cell) && IsSafeCellInside(pawn, cell, avoidDanger: true) &&
+                pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly))
                 return cell;
         }
 
         return IntVec3.Invalid;
     }
 
-    private bool IsSafeCell(Pawn pawn, IntVec3 cell, bool avoidDanger = false) => Contains(cell) &&
-        cell.Standable(map) && !cell.Fogged(map) && cell.GetFirstPawn(map) == null &&
-        (!avoidDanger || (cell.GetFirstThing<Fire>(map) == null && !PawnUtility.KnownDangerAt(cell, map, pawn)));
+    private bool IsSafeCellInside(Pawn pawn, IntVec3 cell, bool avoidDanger)
+    {
+        if (!cell.Standable(map) || cell.Fogged(map))
+            return false;
+
+        List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
+        for (int i = 0; i < things.Count; i++)
+        {
+            Thing thing = things[i];
+            if (thing is Pawn || (avoidDanger && thing is Fire))
+                return false;
+        }
+
+        return !avoidDanger || !PawnUtility.KnownDangerAt(cell, map, pawn);
+    }
 
     // 闪现能越过障碍，但落点不能是到期后无法步行撤出的密室。
-    private bool CanUseDestination(Pawn pawn, IntVec3 cell, bool onFoot) => onFoot
+    private bool CanUseDestination(Pawn pawn, IntVec3 cell, bool onFoot, TraverseParms traverse) => onFoot
         ? pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly)
-        : map.reachability.CanReachMapEdge(cell, TraverseParms.For(pawn));
+        : map.reachability.CanReachMapEdge(cell, traverse);
 
     private static IntVec3 FindColonyCenter(Map map)
     {
@@ -91,21 +148,22 @@ internal readonly struct ShelterArea
 
         long x = 0;
         long z = 0;
-        foreach (Building building in buildings)
+        for (int i = 0; i < buildings.Count; i++)
         {
-            x += building.Position.x;
-            z += building.Position.z;
+            x += buildings[i].Position.x;
+            z += buildings[i].Position.z;
         }
 
         IntVec3 centroid = new((int)(x / buildings.Count), 0, (int)(z / buildings.Count));
         IntVec3 center = IntVec3.Invalid;
         int bestDistance = int.MaxValue;
-        foreach (Building building in buildings)
+        for (int i = 0; i < buildings.Count; i++)
         {
-            int distance = (building.Position - centroid).LengthHorizontalSquared;
+            IntVec3 pos = buildings[i].Position;
+            int distance = (pos - centroid).LengthHorizontalSquared;
             if (distance < bestDistance)
             {
-                center = building.Position;
+                center = pos;
                 bestDistance = distance;
             }
         }

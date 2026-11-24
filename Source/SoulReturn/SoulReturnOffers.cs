@@ -61,7 +61,7 @@ public sealed class SoulReturnOffers : WorldComponent
 
     public override void WorldComponentTick()
     {
-        if (pendingByMapId.Count == 0)
+        if (pendingByMapId.Count == 0 || Find.TickManager.TicksGame % 60 != 0)
             return;
 
         int now = Find.TickManager.TicksGame;
@@ -96,14 +96,13 @@ public sealed class SoulReturnOffers : WorldComponent
             return failure;
 
         List<Corpse> corpses = SoulReturnQuestPart.CollectCorpses(map);
-        Slate slate = new();
-        slate.Set(QuestNode_Root_SoulReturn.MapKey, map);
-        slate.Set(QuestNode_Root_SoulReturn.CorpseKey, corpses.FirstOrDefault());
-        slate.Set("soulReturnCorpseCount", corpses.Count);
-        // 直接检查当前地图，避免原版任务可用性缓存跨地图复用检查结果。
-        if (!def.root.TestRun(slate))
+        if (corpses.Count == 0 || !SoulReturnReward.Available)
             return "缺少合格遗骸、任务所需定义或有效的任务地点。";
 
+        Slate slate = new();
+        slate.Set(QuestNode_Root_SoulReturn.MapKey, map);
+        slate.Set(QuestNode_Root_SoulReturn.CorpseKey, corpses[0]);
+        slate.Set("soulReturnCorpseCount", corpses.Count);
         Quest quest = QuestUtility.GenerateQuestAndMakeAvailable(def, slate);
         if (quest?.State != QuestState.NotYetAccepted || quest.hidden)
             return "未能生成待接取的魂归枯海任务。";

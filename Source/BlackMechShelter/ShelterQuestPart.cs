@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GD3;
 using RimWorld;
@@ -31,8 +32,23 @@ public sealed class ShelterQuestPart : QuestPartActivable
     private int nextRaidAt;
     private bool departing;
     private bool leftMap;
+    private int cachedQuestId = -1;
+    private string visitorTag;
+    private string visitorLeftSignal;
 
-    private string VisitorTag => $"Quest{quest.id}.ShelterGuest";
+    private string VisitorTag
+    {
+        get { EnsureSignalsCached(); return visitorTag; }
+    }
+
+    private void EnsureSignalsCached()
+    {
+        if (cachedQuestId == quest.id)
+            return;
+        cachedQuestId = quest.id;
+        visitorTag = $"Quest{quest.id}.ShelterGuest";
+        visitorLeftSignal = visitorTag + ".LeftMap";
+    }
 
     public override void PostQuestAdded()
     {
@@ -98,7 +114,8 @@ public sealed class ShelterQuestPart : QuestPartActivable
 
     protected override void ProcessQuestSignal(Signal signal)
     {
-        if (signal.tag == VisitorTag + ".LeftMap")
+        EnsureSignalsCached();
+        if (signal.tag == visitorLeftSignal)
             leftMap = true;
     }
 
@@ -138,7 +155,7 @@ public sealed class ShelterQuestPart : QuestPartActivable
                 float multiplier = waveMultipliers?[wavesSent] ?? RaidStrengthSettings.DefaultShelterWaveMultiplier(wavesSent);
                 sent = ShelterRaids.TrySend(mapParent.Map, quest, visitor, basePoints * multiplier);
             }
-            catch (System.Exception exception)
+            catch (Exception exception)
             {
                 // 袭击可能已部分入图，异常后不能再次派出同一波。
                 Log.Error($"庇护任务 {quest.id} 派出第 {wavesSent + 1} 波机械族时发生异常：{exception}");
@@ -187,7 +204,8 @@ public sealed class ShelterQuestPart : QuestPartActivable
     public override IEnumerable<Gizmo> ExtraGizmos(ISelectable target)
     {
         if (target == visitor && !departing && ShelterBehavior.CombatGizmo(visitor) is { } gizmo)
-            yield return gizmo;
+            return Gen.YieldSingle(gizmo);
+        return Array.Empty<Gizmo>();
     }
 
     public override void Cleanup()

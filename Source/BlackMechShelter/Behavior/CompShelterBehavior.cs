@@ -9,20 +9,28 @@ namespace xyzf.GD5ME.BlackMechShelter;
 
 internal sealed class CompShelterBehavior : ThingComp
 {
+    private PathRequest checkedPathRequest;
+
     internal static void Attach(Pawn pawn)
     {
         List<ThingComp> comps = pawn.AllComps;
-        if (comps.Count == 0 || comps[0] is CompShelterBehavior)
+        if (comps.Count > 0 && comps[0] is CompShelterBehavior)
             return;
 
         // 先于 GD5 的传送组件和原版寻路执行，仅改这只访客的组件实例。
         for (int i = 0; i < comps.Count; i++)
         {
             ThingComp original = comps[i];
-            if (original.GetType() == typeof(CompTeleport_Attack) && original is CompTeleport_Attack attack)
+            if (original.GetType() == typeof(CompTeleport_Attack))
+            {
+                var attack = (CompTeleport_Attack)original;
                 comps[i] = new CompShelterTeleportAttack { parent = pawn, props = attack.props, ticks = attack.ticks };
-            else if (original.GetType() == typeof(CompTeleport_Defend) && original is CompTeleport_Defend defend)
+            }
+            else if (original.GetType() == typeof(CompTeleport_Defend))
+            {
+                var defend = (CompTeleport_Defend)original;
                 comps[i] = new CompShelterTeleportDefend { parent = pawn, props = defend.props, ticks = defend.ticks };
+            }
         }
 
         comps.Insert(0, new CompShelterBehavior { parent = pawn, props = new CompProperties() });
@@ -33,18 +41,20 @@ internal sealed class CompShelterBehavior : ThingComp
         if (parent is not Pawn { Spawned: true, Dead: false } pawn || ShelterBehavior.GetJob(pawn) is not { } job)
             return;
 
-        ShelterArea area = new(pawn.Map, job);
-        bool inside = !job.Leaving && area.Contains(pawn.Position);
-        if (inside)
-            job.Arriving = false;
-
+        // 反击模式激活时必然已完成抵达，无需构造庇护区即可直接核对当前战斗目标。
         if (job.CanFight)
         {
+            checkedPathRequest = null;
             Thing enemy = pawn.mindState.enemyTarget;
             if (enemy != null && !JobGiver_BlackMechShelter.IsCombatTargetInRange(pawn, enemy))
                 StopMoving(pawn);
             return;
         }
+
+        ShelterArea area = new(pawn.Map, job);
+        bool inside = !job.Leaving && area.Contains(pawn.Position);
+        if (inside)
+            job.Arriving = false;
 
         pawn.mindState.enemyTarget = null;
         // 原版寻路会主动攻击挡路的敌人，避战期间不启用这种碰撞反击。
@@ -54,7 +64,10 @@ internal sealed class CompShelterBehavior : ThingComp
             return;
         Pawn_PathFollower pather = pawn.pather;
         if (!pather.Moving)
+        {
+            checkedPathRequest = null;
             return;
+        }
 
         Building blocker = pather.nextCell.InBounds(pawn.Map) ? pather.nextCell.GetEdifice(pawn.Map) : null;
         if ((inside && pather.nextCell.IsValid && !area.Contains(pather.nextCell)) ||
@@ -64,27 +77,36 @@ internal sealed class CompShelterBehavior : ThingComp
             return;
         }
 
-        if (inside && pather.curPathRequest is { } request && request.TryGetPath(out PawnPath path) &&
-            path is { Found: true } && LeavesShelter(path, area))
-        {
-            // 先允许原版寻路。路径绕到区外时，改用把区外标为不可通行的路径。
-            using ShelterPathGrid grid = new(pawn.Map, area);
-            PathFinder finder = pawn.Map.pathFinder;
-            PawnPath alternative = finder.FindPathNow(request.Start, request.Target, request.TraverseParms,
-                request.Tuning, request.EndMode, grid);
-            if (!alternative.Found)
-            {
-                alternative.Dispose();
-                StopMoving(pawn);
-                return;
-            }
+        PathRequest request = pather.curPathRequest;
+        if (!inside || request == null || ReferenceEquals(request, checkedPathRequest))
+            return;
 
-            PathRequest replacement = finder.CreateRequest(request.Start, request.Target, request.ExactDestination,
-                request.TraverseParms, request.Tuning, request.EndMode, pawn);
-            request.Dispose();
-            replacement.Resolve(alternative);
-            pather.curPathRequest = replacement;
+        if (!request.TryGetPath(out PawnPath path) || path is not { Found: true })
+            return;
+
+        checkedPathRequest = request;
+        if (!LeavesShelter(path, area))
+            return;
+
+        // 先允许原版寻路。路径绕到区外时，改用把区外标为不可通行的路径。
+        using ShelterPathGrid grid = new(pawn.Map, area);
+        PathFinder finder = pawn.Map.pathFinder;
+        PawnPath alternative = finder.FindPathNow(request.Start, request.Target, request.TraverseParms,
+            request.Tuning, request.EndMode, grid);
+        // 若替代路径依然绕到区外，直接停步杜绝每刻重复全图重算。
+        if (!alternative.Found || LeavesShelter(alternative, area))
+        {
+            alternative.Dispose();
+            StopMoving(pawn);
+            return;
         }
+
+        PathRequest replacement = finder.CreateRequest(request.Start, request.Target, request.ExactDestination,
+            request.TraverseParms, request.Tuning, request.EndMode, pawn);
+        request.Dispose();
+        replacement.Resolve(alternative);
+        pather.curPathRequest = replacement;
+        checkedPathRequest = replacement;
     }
 
     private static bool LeavesShelter(PawnPath path, ShelterArea area)
@@ -98,8 +120,9 @@ internal sealed class CompShelterBehavior : ThingComp
         return false;
     }
 
-    private static void StopMoving(Pawn pawn)
+    private void StopMoving(Pawn pawn)
     {
+        checkedPathRequest = null;
         pawn.mindState.enemyTarget = null;
         pawn.pather.StopDead();
         if (pawn.CurJob != null)
@@ -113,11 +136,24 @@ internal sealed class CompShelterBehavior : ThingComp
 
         internal ShelterPathGrid(Map map, ShelterArea area)
         {
-            NativeArray<ushort> grid = new(map.cellIndices.NumGridCells, Allocator.TempJob);
-            for (int i = 0; i < grid.Length; i++)
+            int numCells = map.cellIndices.NumGridCells;
+            NativeArray<ushort> grid = new(numCells, Allocator.TempJob);
+            if (area.TryGetHomeArea(out Area_Home home))
             {
-                if (!area.Contains(map.cellIndices.IndexToCell(i)))
-                    grid[i] = 10000;
+                for (int i = 0; i < numCells; i++)
+                {
+                    if (!home[i])
+                        grid[i] = 10000;
+                }
+            }
+            else
+            {
+                CellIndices indices = map.cellIndices;
+                for (int i = 0; i < numCells; i++)
+                {
+                    if (!area.ContainsFast(indices.IndexToCell(i)))
+                        grid[i] = 10000;
+                }
             }
             offsets = grid;
         }
@@ -132,7 +168,7 @@ internal sealed class CompShelterTeleportAttack : CompTeleport_Attack
 {
     public override void CompTick()
     {
-        LordJob_BlackMechShelter job = ShelterBehavior.GetJob(parent as Pawn);
+        LordJob_BlackMechShelter job = ShelterBehavior.GetJob((Pawn)parent);
         if (job is { CanFight: false })
         {
             if (ticks > 0)

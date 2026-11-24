@@ -34,7 +34,7 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
 
         if (job.CanFight)
         {
-            Thing target = FindAttackTarget(pawn);
+            Thing target = job.ConsumeCachedScanTarget(combat: true) ?? FindAttackTarget(pawn);
             Job combatJob = TryGetAttackJob(pawn, target, allowApproach: true);
             if (combatJob != null)
                 return combatJob;
@@ -48,7 +48,7 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
 
         if (!job.CanFight)
         {
-            Thing threat = FindNearbyThreat(pawn);
+            Thing threat = job.ConsumeCachedScanTarget(combat: false) ?? FindNearbyThreat(pawn);
             if (threat != null)
             {
                 IntVec3 cell = area.FindRetreatCell(pawn, threat, RetreatRange, onFoot: true);
@@ -155,6 +155,9 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
 
     internal static Thing FindAttackTarget(Pawn pawn)
     {
+        if (pawn.Map.attackTargetsCache.GetPotentialTargetsFor(pawn).Count == 0)
+            return null;
+
         Verb verb = pawn.CurrentEffectiveVerb;
         if (verb == null || (pawn.kindDef != GDDefOf.Mech_BlackScyther && !CanUseRangedVerb(verb)))
             return null;
@@ -222,8 +225,7 @@ public sealed class JobDriver_BlackMechShelterWait : JobDriver
         wait.defaultCompleteMode = ToilCompleteMode.Never;
         wait.tickIntervalAction = delta =>
         {
-            if (pawn.IsHashIntervalTick(30, delta) && ShelterBehavior.IsSheltering(pawn) &&
-                ShelterBehavior.ShouldInterruptRepair(pawn))
+            if (pawn.IsHashIntervalTick(30, delta) && ShelterBehavior.ShouldInterruptWait(pawn))
                 pawn.jobs.CheckForJobOverride();
         };
         yield return wait;

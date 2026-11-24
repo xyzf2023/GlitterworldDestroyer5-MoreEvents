@@ -30,11 +30,16 @@ internal static class ShelterRepairUtility
         return true;
     }
 
+    internal static bool CanWorkFast(Pawn worker) =>
+        worker != null && MechanitorUtility.IsMechanitor(worker)
+        && !worker.WorkTypeIsDisabled(WorkTypeDefOf.Smithing)
+        && worker.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)
+        && worker.GetStatValue(StatDefOf.MechRepairSpeed) > 0f;
+
     internal static bool CanAttend(Pawn worker, Pawn target)
     {
-        return target != null && target.Spawned && !target.Dead && !target.IsBurning()
-            && !target.IsFighting() && !IsFleeing(target)
-            && !target.InAggroMentalState && !target.HostileTo(worker)
+        return target is { Spawned: true, Dead: false } && !target.IsBurning()
+            && !target.IsFighting() && !target.InAggroMentalState && !target.HostileTo(worker)
             && ShelterBehavior.IsSheltering(target);
     }
 
@@ -64,13 +69,6 @@ internal static class ShelterRepairUtility
         }
         return true;
     }
-
-    private static bool IsFleeing(Pawn pawn)
-    {
-        JobDef current = pawn.CurJobDef;
-        return current != null && (current == JobDefOf.Flee || current == JobDefOf.FleeAndCower
-            || current == JobDefOf.FleeAndCowerShort);
-    }
 }
 
 public sealed class FloatMenuOptionProvider_RepairShelteredMech : FloatMenuOptionProvider
@@ -80,8 +78,7 @@ public sealed class FloatMenuOptionProvider_RepairShelteredMech : FloatMenuOptio
     protected override bool Multiselect => false;
     protected override bool MechanoidCanDo => false;
 
-    protected override bool AppliesInt(FloatMenuContext context) => ModsConfig.BiotechActive
-        && context.FirstSelectedPawn?.jobs != null;
+    protected override bool AppliesInt(FloatMenuContext context) => context.FirstSelectedPawn?.jobs != null;
 
     public override IEnumerable<FloatMenuOption> GetOptionsFor(Pawn clickedPawn, FloatMenuContext context)
     {
@@ -129,7 +126,8 @@ public sealed class JobDriver_RepairShelteredMech : JobDriver
     {
         this.FailOnDespawnedOrNull(TargetIndex.A);
         this.FailOnForbidden(TargetIndex.A);
-        this.FailOn(() => !ShelterRepairUtility.CanWork(pawn) || !ShelterRepairUtility.CanAttend(pawn, Target));
+        this.FailOn(() => !ShelterRepairUtility.CanAttend(pawn, Target));
+        this.FailOn(() => pawn.IsHashIntervalTick(30) && !ShelterRepairUtility.CanWorkFast(pawn));
         this.FailOn(() => forcedWaitId >= 0 && Target?.jobs?.curJob?.loadID != forcedWaitId);
         this.FailOn(() => pawn.IsHashIntervalTick(30) && ShelterBehavior.ShouldInterruptRepair(Target));
         yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
@@ -141,9 +139,14 @@ public sealed class JobDriver_RepairShelteredMech : JobDriver
         Action initWait = wait.initAction;
         wait.initAction = () =>
         {
-            if (ShelterBehavior.ShouldInterruptRepair(Target))
+            if (!ShelterRepairUtility.CanWorkFast(pawn) || ShelterBehavior.ShouldInterruptRepair(Target))
             {
                 EndJobWith(JobCondition.Incompletable);
+                return;
+            }
+            if (!MechRepairUtility.CanRepair(Target))
+            {
+                EndJobWith(JobCondition.Succeeded);
                 return;
             }
             initWait();
@@ -164,6 +167,11 @@ public sealed class JobDriver_RepairShelteredMech : JobDriver
                     EndJobWith(JobCondition.Incompletable);
                     return;
                 }
+                if (!MechRepairUtility.CanRepair(target))
+                {
+                    EndJobWith(JobCondition.Succeeded);
+                    return;
+                }
                 ticksToNextRepair = TicksPerHeal();
             }
             pawn.rotationTracker.FaceTarget(Target);
@@ -174,8 +182,6 @@ public sealed class JobDriver_RepairShelteredMech : JobDriver
             if (forcedWaitId >= 0 && Target?.jobs?.curJob?.loadID == forcedWaitId)
                 Target.jobs.EndCurrentJob(JobCondition.InterruptForced);
         });
-        wait.AddEndCondition(() => MechRepairUtility.CanRepair(Target)
-            ? JobCondition.Ongoing : JobCondition.Succeeded);
         wait.activeSkill = () => SkillDefOf.Crafting;
         yield return wait;
     }

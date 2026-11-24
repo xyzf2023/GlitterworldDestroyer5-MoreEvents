@@ -10,12 +10,9 @@ namespace xyzf.GD5ME.ScrapMechRaid;
 
 public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
 {
-    private bool executing;
-
     internal bool TryExecuteDebug(Map map)
     {
-        if (!Prefs.DevMode || map == null
-            || (def.requireColonistsPresent && map.mapPawns.FreeColonistsSpawnedCount == 0))
+        if (map == null || (def.requireColonistsPresent && map.mapPawns.FreeColonistsSpawnedCount == 0))
             return false;
 
         return TryExecute(new DebugIncidentParms
@@ -25,10 +22,7 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
         });
     }
 
-    protected override bool CanFireNowSub(IncidentParms parms)
-    {
-        return HasRequiredDefs && TryGetRaidFaction(parms, debug: false, out _);
-    }
+    protected override bool CanFireNowSub(IncidentParms parms) => TryGetRaidFaction(parms, debug: false, out _);
 
     protected override bool TryResolveRaidFaction(IncidentParms parms)
     {
@@ -37,9 +31,6 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
 
         // 原始点数用于判断袭击资格，选定派系后再计算实际袭击点数。
         float points = parms.points * MoreEventsMod.RaidStrength.scrapMechRaid;
-        if (!float.IsFinite(points) || points <= 0f)
-            return false;
-
         parms.faction = faction;
         parms.points = Math.Max(points, faction.def.MinPointsToGeneratePawnGroup(PawnGroupKindDefOf.Combat));
         return true;
@@ -47,7 +38,7 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
 
     protected override bool TryExecuteWorker(IncidentParms parms)
     {
-        if (executing || !HasRequiredDefs || parms.target is not Map || !HasValidPoints(parms))
+        if (parms.target is not Map || !HasValidPoints(parms))
             return false;
 
         IncidentParms raidParms = parms.ShallowCopy();
@@ -57,7 +48,6 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
 
         // 原版步行袭击在后处理前就已入图，须在同步执行期间先暂停闪毁的入图强化。
         bool previousReinforceNotApply = GDSettings.ReinforceNotApply;
-        executing = true;
         try
         {
             GDSettings.ReinforceNotApply = true;
@@ -66,7 +56,6 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
         finally
         {
             GDSettings.ReinforceNotApply = previousReinforceNotApply;
-            executing = false;
         }
     }
 
@@ -88,8 +77,6 @@ public sealed class IncidentWorker_ScrapMechRaid : IncidentWorker_RaidEnemy
                 pawn.health.AddHediff(scrap, pawn.health.hediffSet.GetBrain());
         }
     }
-
-    private bool HasRequiredDefs => def.letterDef != null && GDDefOf.Reinforce_Scrap != null;
 
     private static bool HasValidPoints(IncidentParms parms) => float.IsFinite(parms.points) && parms.points > 0f;
 

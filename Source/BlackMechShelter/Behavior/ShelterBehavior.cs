@@ -9,11 +9,14 @@ namespace xyzf.GD5ME.BlackMechShelter;
 
 internal static class ShelterBehavior
 {
+    private static readonly CachedTexture AvoidIcon = new("GD5ME/UI/Commands/BlackMechShelter/AvoidCombat");
+    private static readonly CachedTexture FightIcon = new("GD5ME/UI/Commands/BlackMechShelter/FightBack");
+
     internal static bool Start(Pawn pawn, IntVec3? fixedCenter = null, bool combat = false)
     {
         if (GetJob(pawn) is { Leaving: false })
             return true;
-        if (pawn is not { Spawned: true, Dead: false, Faction: not null } || pawn.GetLord() != null || pawn.AllComps.Count == 0)
+        if (pawn is not { Spawned: true, Dead: false, Faction: not null } || pawn.GetLord() != null)
             return false;
 
         LordJob_BlackMechShelter job = new()
@@ -29,20 +32,17 @@ internal static class ShelterBehavior
         LordMaker.MakeNewLord(pawn.Faction, job, pawn.Map, [pawn]);
         CompShelterBehavior.Attach(pawn);
         ResetOrders(pawn);
-        return IsSheltering(pawn);
+        return true;
     }
-
-    private static readonly CachedTexture AvoidIcon = new("GD5ME/UI/Commands/BlackMechShelter/AvoidCombat");
-    private static readonly CachedTexture FightIcon = new("GD5ME/UI/Commands/BlackMechShelter/FightBack");
 
     internal static bool IsSheltering(Pawn pawn) => pawn is { Spawned: true } && GetJob(pawn) is { Leaving: false };
 
     internal static Gizmo CombatGizmo(Pawn pawn)
     {
-        if (!IsSheltering(pawn))
+        if (pawn is not { Spawned: true } || GetJob(pawn) is not { Leaving: false } job)
             return null;
 
-        bool combat = IsCombat(pawn);
+        bool combat = job.Combat;
         return new Command_Action
         {
             defaultLabel = (combat ? "GD5ME_ShelterFight" : "GD5ME_ShelterAvoid").Translate(),
@@ -52,12 +52,28 @@ internal static class ShelterBehavior
         };
     }
 
+    internal static bool ShouldInterruptRepair(Pawn pawn) =>
+        pawn is { Spawned: true } && GetJob(pawn) is { } job && ShouldInterrupt(pawn, job);
 
-    internal static bool IsCombat(Pawn pawn) => GetJob(pawn) is { Leaving: false, Combat: true };
+    internal static bool ShouldInterruptWait(Pawn pawn) =>
+        pawn is { Spawned: true } && GetJob(pawn) is { Leaving: false } job && ShouldInterrupt(pawn, job);
 
-    internal static bool ShouldInterruptRepair(Pawn pawn) => pawn is { Spawned: true } && GetJob(pawn) is { } job &&
-        (job.Leaving || (pawn.CurJob?.def == ShelterBehaviorDefOf.GD5ME_BlackMechShelterWalk && pawn.CurJob.locomotionUrgency == LocomotionUrgency.Jog) ||
-         (job.CanFight ? JobGiver_BlackMechShelter.FindAttackTarget(pawn) != null : JobGiver_BlackMechShelter.FindNearbyThreat(pawn) != null));
+    private static bool ShouldInterrupt(Pawn pawn, LordJob_BlackMechShelter job)
+    {
+        if (job.Leaving || (pawn.CurJob?.def == ShelterBehaviorDefOf.GD5ME_BlackMechShelterWalk &&
+            pawn.CurJob.locomotionUrgency == LocomotionUrgency.Jog))
+            return true;
+
+        bool combat = job.CanFight;
+        Thing target = combat ? JobGiver_BlackMechShelter.FindAttackTarget(pawn)
+            : JobGiver_BlackMechShelter.FindNearbyThreat(pawn);
+        if (target == null)
+            return false;
+
+        // 缓存本次命中的目标，供紧随其后的同刻 CheckForJobOverride 直接复用，避免双倍索敌。
+        job.CacheScanTarget(combat, target);
+        return true;
+    }
 
     internal static bool SetCombat(Pawn pawn, bool combat)
     {
@@ -115,24 +131,20 @@ internal static class ShelterBehavior
         if (!landing.IsValid)
             return;
 
-        SoundDefOf.Psycast_Skip_Entry?.PlayOneShot(new TargetInfo(pawn.Position, map));
+        SoundDefOf.Psycast_Skip_Entry.PlayOneShot(new TargetInfo(pawn.Position, map));
         PlayTeleportEffect(pawn.Position, map);
-        if (GD3.GDDefOf.PsycastPsychicLine is { } line)
-            FleckMaker.ConnectingLine(pawn.DrawPos, landing.ToVector3(), line, map, 1f);
+        FleckMaker.ConnectingLine(pawn.DrawPos, landing.ToVector3(), GD3.GDDefOf.PsycastPsychicLine, map, 1f);
         pawn.Position = landing;
         pawn.Notify_Teleported();
         job.Arriving = false;
         PlayTeleportEffect(landing, map);
-        SoundDefOf.Psycast_Skip_Exit?.PlayOneShot(new TargetInfo(landing, map));
+        SoundDefOf.Psycast_Skip_Exit.PlayOneShot(new TargetInfo(landing, map));
         CompAbilityEffect_Teleport.SendSkipUsedSignal(landing, pawn);
     }
 
     private static void PlayTeleportEffect(IntVec3 cell, Map map)
     {
-        if (EffecterDefOf.Skip_Entry is not { } skip)
-            return;
-
-        Effecter effect = skip.Spawn(cell, map, 1f);
+        Effecter effect = EffecterDefOf.Skip_Entry.Spawn(cell, map, 1f);
         TargetInfo target = new(cell, map);
         effect.Trigger(target, target);
         effect.Cleanup();
@@ -147,7 +159,29 @@ public sealed class LordJob_BlackMechShelter : LordJob
     internal IntVec3 FixedCenter = IntVec3.Invalid;
     internal IntVec3 FallbackCenter = IntVec3.Invalid;
 
+    private int cachedScanTick = -1;
+    private bool cachedScanCombat;
+    private Thing cachedScanTarget;
+
     internal bool CanFight => Combat && !Leaving && !Arriving;
+
+    internal void CacheScanTarget(bool combat, Thing target)
+    {
+        cachedScanTick = Find.TickManager.TicksGame;
+        cachedScanCombat = combat;
+        cachedScanTarget = target;
+    }
+
+    internal Thing ConsumeCachedScanTarget(bool combat)
+    {
+        if (cachedScanTick != Find.TickManager.TicksGame || cachedScanCombat != combat)
+            return null;
+
+        Thing target = cachedScanTarget;
+        cachedScanTarget = null;
+        cachedScanTick = -1;
+        return target is { Spawned: true } ? target : null;
+    }
 
     public override bool AddFleeToil => false;
     public override bool AllowStartNewGatherings => false;

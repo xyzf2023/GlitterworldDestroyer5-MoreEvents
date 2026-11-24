@@ -15,7 +15,7 @@ public sealed class CompSoulReturnDeathNotice : ThingComp
 {
     public override void Notify_Killed(Map prevMap, DamageInfo? dinfo = null)
     {
-        if (prevMap != null && parent is Pawn { Dead: true, Faction: { } faction } && faction.def == GDDefOf.BlackMechanoid)
+        if (prevMap != null && parent.Faction?.def == GDDefOf.BlackMechanoid)
             SoulReturnOffers.NotifyBlackMechDeath(prevMap);
     }
 }
