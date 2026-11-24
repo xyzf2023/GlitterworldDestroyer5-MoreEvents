@@ -59,6 +59,15 @@ internal static class LastStandEnvironment
         LastStandBuildingPatches.Register();
     }
 
+    internal static void ClearSessionCache()
+    {
+        TrackedSites.Clear();
+        trackedGame = null;
+        activeBackgroundCount = 0;
+        activeRealtimeCount = 0;
+        suspendedTickMapCount = 0;
+    }
+
     internal static void SyncSite(LastStandSite site)
     {
         Game game = Current.Game;

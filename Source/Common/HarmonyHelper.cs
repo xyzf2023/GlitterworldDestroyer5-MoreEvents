@@ -49,3 +49,27 @@ internal static class HarmonyHelper
     private static object Wrap(MethodInfo method) =>
         method == null ? null : Activator.CreateInstance(MethodType, method);
 }
+
+// 统一在原版退出到主菜单或切换存档清理地图与世界时释放所有模块级静态会话缓存，避免强引用旧 Game。
+[Verse.StaticConstructorOnStartup]
+internal static class SessionCacheCleanup
+{
+    static SessionCacheCleanup()
+    {
+        MethodInfo clear = typeof(Verse.Profile.MemoryUtility).GetMethod(
+            nameof(Verse.Profile.MemoryUtility.ClearAllMapsAndWorld),
+            BindingFlags.Static | BindingFlags.Public);
+        MethodInfo postfix = typeof(SessionCacheCleanup).GetMethod(
+            nameof(ClearAllSessionCaches),
+            BindingFlags.Static | BindingFlags.NonPublic);
+        HarmonyHelper.Patch(clear, postfix: postfix);
+    }
+
+    private static void ClearAllSessionCaches()
+    {
+        LastStand.LastStandEnvironment.ClearSessionCache();
+        PassingGroups.LordJob_PassingGroup.ClearSessionCache();
+        ChameleonRaid.Hediff_ChameleonDisguise.ClearSessionCache();
+        HostileMechRefits.HostileMechRefitWorld.ClearSessionCache();
+    }
+}

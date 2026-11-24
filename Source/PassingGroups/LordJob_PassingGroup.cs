@@ -36,6 +36,12 @@ public abstract class LordJob_PassingGroup : LordJob
 
     protected LordJob_PassingGroup(IntVec3 exitCell) => this.exitCell = exitCell;
 
+    internal static void ClearSessionCache()
+    {
+        ActiveTransits.Clear();
+        trackedGame = null;
+    }
+
     private static void RegisterActiveTransit(LordJob_PassingGroup job)
     {
         Game game = Current.Game;

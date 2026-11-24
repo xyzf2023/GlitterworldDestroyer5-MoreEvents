@@ -22,6 +22,8 @@ internal static class ChameleonRaidPatches
             typeof(ChameleonRaidPatches).GetMethod(nameof(AfterKill), callbacks));
         HarmonyHelper.Patch(typeof(HediffSet).GetMethod(nameof(HediffSet.Clear)),
             postfix: typeof(ChameleonRaidPatches).GetMethod(nameof(AfterHediffSetClear), callbacks));
+        HarmonyHelper.Patch(typeof(Pawn).GetMethod(nameof(Pawn.Discard), [typeof(bool)]),
+            postfix: typeof(ChameleonRaidPatches).GetMethod(nameof(AfterPawnDiscard), callbacks));
         IncidentWorker_ChameleonRaidBase.Register(HarmonyHelper.Patch);
         ChameleonDisguiseInspection.Register(HarmonyHelper.Patch);
         ChameleonDisguiseVisuals.Register(HarmonyHelper.Patch);
@@ -33,6 +35,12 @@ internal static class ChameleonRaidPatches
     {
         if (Hediff_ChameleonDisguise.HasAnyActive)
             Hediff_ChameleonDisguise.NotifyHediffSetCleared(__instance.pawn);
+    }
+
+    private static void AfterPawnDiscard(Pawn __instance)
+    {
+        if (Hediff_ChameleonDisguise.HasAnyActive || Hediff_ChameleonDisguise.HasAnyRaidMembers)
+            Hediff_ChameleonDisguise.NotifyPawnDiscarded(__instance);
     }
 
     private static void BeforeDamage(Thing __instance, out DamageState __state)

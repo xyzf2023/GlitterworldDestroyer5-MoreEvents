@@ -63,6 +63,13 @@ public sealed class Hediff_ChameleonDisguise : Hediff
         && ChameleonRaidDefOf.GD5ME_ChameleonDisguise != null
         && ChameleonRaidDefOf.GD5ME_ChameleonDisguiseBlacklist != null;
 
+    internal static void ClearSessionCache()
+    {
+        ActiveDisguises.Clear();
+        RaidMembers.Clear();
+        trackedGame = null;
+    }
+
     private static void EnsureTrackingGame()
     {
         Game game = Current.Game;
@@ -249,6 +256,20 @@ public sealed class Hediff_ChameleonDisguise : Hediff
             ActiveDisguises.Remove(pawn);
             UntrackRaidMember(disguise);
         }
+    }
+
+    internal static void NotifyPawnDiscarded(Pawn pawn)
+    {
+        if (pawn == null || !ReferenceEquals(trackedGame, Current.Game))
+            return;
+
+        if (ActiveDisguises.TryGetValue(pawn, out Hediff_ChameleonDisguise disguise))
+        {
+            ActiveDisguises.Remove(pawn);
+            UntrackRaidMember(disguise);
+        }
+        if (RaidMembers.ContainsKey(pawn))
+            RevealRaidMembers(pawn);
     }
 
     public override void PostAdd(DamageInfo? dinfo)

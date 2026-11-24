@@ -33,6 +33,12 @@ public sealed class HostileMechRefitWorld : WorldComponent
         }
     }
 
+    internal static void ClearSessionCache()
+    {
+        currentInstance = null;
+        trackedGame = null;
+    }
+
     public HostileMechRefitWorld(World world) : base(world)
     {
         trackedGame = Verse.Current.Game;
