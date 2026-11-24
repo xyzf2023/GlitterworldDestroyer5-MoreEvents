@@ -71,8 +71,9 @@ internal sealed class LastStandObserverSnapshot : IDisposable
         currentPart = part;
 
         Map map = historical ? null : part.BattleMap;
-        currentMap = map is { Disposed: false } ? map : null;
-        if (currentMap == null)
+        Map validMap = map is { Disposed: false } ? map : null;
+        currentMap = validMap;
+        if (validMap == null)
             ReleaseMap();
 
         if (part == null)
@@ -87,7 +88,7 @@ internal sealed class LastStandObserverSnapshot : IDisposable
         }
 
         // 游戏暂停且地图与阶段未变时复用既有快照，避免空转重建与上传纹理。
-        if (!historical && currentMap != null && MapId == currentMap.uniqueID && lastRefreshTick == tick && groundDrawn)
+        if (!historical && validMap != null && MapId == validMap.uniqueID && lastRefreshTick == tick && groundDrawn)
             return;
 
         lastRefreshTick = tick;
@@ -108,7 +109,7 @@ internal sealed class LastStandObserverSnapshot : IDisposable
             return;
         }
 
-        if (currentMap == null)
+        if (validMap == null)
         {
             Status = "等待战场生成。";
             WithdrawalProgressText = null;
@@ -117,11 +118,12 @@ internal sealed class LastStandObserverSnapshot : IDisposable
 
         string arrival = part.PlayerArrived ? "玩家已到达" : "玩家未到达";
         Status = part.Withdrawing ? $"撤离中　{arrival}" : $"交战中　{arrival}";
-        if (Ground == null || MapId != currentMap.uniqueID || MapSize != currentMap.Size)
+        if (Ground == null || MapId != validMap.uniqueID || MapSize != validMap.Size)
         {
             ReleaseMap();
-            MapId = currentMap.uniqueID;
-            MapSize = currentMap.Size;
+            currentMap = validMap;
+            MapId = validMap.uniqueID;
+            MapSize = validMap.Size;
             Ground = new Texture2D(MapSize.x, MapSize.z, TextureFormat.RGBA32, mipChain: false)
             {
                 filterMode = FilterMode.Point
