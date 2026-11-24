@@ -6,7 +6,6 @@ using RimWorld.Planet;
 using RimWorld.QuestGen;
 using Verse;
 using xyzf.GD5ME.LastStand;
-using xyzf.GD5ME.QuestOffers;
 
 namespace xyzf.GD5ME.SoulReturn;
 
@@ -137,7 +136,7 @@ public sealed class SoulReturnOffers : WorldComponent
 
         if (!debug)
         {
-            if (QuestOfferCooldown.IsActive(def.defName, lastOfferTick))
+            if (MoreEventsMod.IsQuestCoolingDown(def.defName, lastOfferTick))
                 return "魂归枯海仍在冷却。";
 
             if (world.GetComponent<MissionComponent>()?.script_Finished?.Contains(CooperationScriptId) != true)

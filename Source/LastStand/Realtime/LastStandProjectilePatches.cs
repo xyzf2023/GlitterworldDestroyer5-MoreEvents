@@ -8,7 +8,7 @@ internal static class LastStandProjectilePatches
 {
     static LastStandProjectilePatches()
     {
-        LastStandPatches.Register(typeof(Projectile).GetMethod("CheckForFreeIntercept",
+        HarmonyHelper.Patch(typeof(Projectile).GetMethod("CheckForFreeIntercept",
                 BindingFlags.Instance | BindingFlags.NonPublic, [typeof(IntVec3)]),
             typeof(LastStandProjectilePatches).GetMethod(nameof(BeforeCellIntercept),
                 BindingFlags.Static | BindingFlags.NonPublic));

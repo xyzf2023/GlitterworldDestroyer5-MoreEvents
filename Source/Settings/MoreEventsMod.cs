@@ -26,6 +26,8 @@ public sealed class MoreEventsMod : Mod
     internal static RaidStrengthSettings RaidStrength => settings.raidStrength;
     internal static float GetWealthThreshold(string eventId) => settings.wealthThresholds.Get(eventId);
     internal static float GetCooldownDays(string eventId) => settings.CooldownDaysFor(eventId);
+    internal static bool IsQuestCoolingDown(string defName, int lastOfferTick) => lastOfferTick >= 0 &&
+        Find.TickManager.TicksGame - lastOfferTick < GetCooldownDays(defName) * GenDate.TicksPerDay;
     internal static bool MeetsEarliestDay(string eventId) => GenDate.DaysPassed >= settings.EarliestDayFor(eventId);
     internal static bool OwnsIncident(IncidentDef incident) =>
         incident?.modContentPack?.PackageIdPlayerFacing == "xyzf.gd5.moreevents";

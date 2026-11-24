@@ -1,7 +1,6 @@
 using RimWorld.Planet;
 using Verse;
 using xyzf.GD5ME.BlackMechShelter;
-using xyzf.GD5ME.QuestOffers;
 
 namespace xyzf.GD5ME.LastStand;
 
@@ -13,8 +12,8 @@ public sealed class LastStandQuestCooldown : WorldComponent
 
     public LastStandQuestCooldown(World world) : base(world) { }
 
-    internal bool IsLastStandCoolingDown => QuestOfferCooldown.IsActive(QuestNode_Root_LastStand.DefName, lastTriggeredTick);
-    internal bool IsShelterCoolingDown => QuestOfferCooldown.IsActive(QuestNode_Root_BlackMechShelter.DefName, lastShelterOfferTick);
+    internal bool IsLastStandCoolingDown => MoreEventsMod.IsQuestCoolingDown(QuestNode_Root_LastStand.DefName, lastTriggeredTick);
+    internal bool IsShelterCoolingDown => MoreEventsMod.IsQuestCoolingDown(QuestNode_Root_BlackMechShelter.DefName, lastShelterOfferTick);
 
     internal void MarkLastStandOffered() => lastTriggeredTick = Find.TickManager.TicksGame;
     internal void MarkShelterOffered() => lastShelterOfferTick = Find.TickManager.TicksGame;

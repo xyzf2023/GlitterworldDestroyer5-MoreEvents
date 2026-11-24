@@ -19,7 +19,7 @@ internal static class LastStandCaravanGuard
         void RegisterPrefix(MethodInfo original, string callback)
         {
             MethodInfo method = typeof(LastStandCaravanGuard).GetMethod(callback, BindingFlags.Static | BindingFlags.NonPublic);
-            LastStandPatches.Register(original, prefix: method);
+            HarmonyHelper.Patch(original, prefix: method);
         }
     }
 

@@ -14,30 +14,18 @@ internal static class ChameleonRaidPatches
         if (!ModsConfig.IsActive(ChameleonRaidDefOf.FusionPackageId))
             return;
 
-        // 沿用项目的注册方式，读取游戏已加载的 Harmony。
-        Type harmonyType = Type.GetType("HarmonyLib.Harmony, 0Harmony", throwOnError: true);
-        Type methodType = harmonyType.Assembly.GetType("HarmonyLib.HarmonyMethod", throwOnError: true);
-        object harmony = Activator.CreateInstance(harmonyType, "xyzf.gd5.moreevents.chameleonraid");
-        MethodInfo applyPatch = harmonyType.GetMethod("Patch", [typeof(MethodBase), methodType, methodType, methodType, methodType]);
-
-        void Register(MethodBase original, MethodInfo prefix, MethodInfo postfix)
-        {
-            object Wrap(MethodInfo method) => method == null ? null : Activator.CreateInstance(methodType, method);
-            applyPatch.Invoke(harmony, [original, Wrap(prefix), Wrap(postfix), null, null]);
-        }
-
         const BindingFlags callbacks = BindingFlags.Static | BindingFlags.NonPublic;
-        Register(typeof(Thing).GetMethod(nameof(Thing.TakeDamage), [typeof(DamageInfo)]),
+        HarmonyHelper.Patch(typeof(Thing).GetMethod(nameof(Thing.TakeDamage), [typeof(DamageInfo)]),
             typeof(ChameleonRaidPatches).GetMethod(nameof(BeforeDamage), callbacks),
             typeof(ChameleonRaidPatches).GetMethod(nameof(AfterDamage), callbacks));
-        Register(typeof(Pawn).GetMethod(nameof(Pawn.Kill), [typeof(DamageInfo?), typeof(Hediff)]),
+        HarmonyHelper.Patch(typeof(Pawn).GetMethod(nameof(Pawn.Kill), [typeof(DamageInfo?), typeof(Hediff)]),
             typeof(ChameleonRaidPatches).GetMethod(nameof(BeforeKill), callbacks),
             typeof(ChameleonRaidPatches).GetMethod(nameof(AfterKill), callbacks));
-        IncidentWorker_ChameleonRaidBase.Register(Register);
-        ChameleonDisguiseInspection.Register(Register);
-        ChameleonDisguiseVisuals.Register(Register);
-        ChameleonDisguiseWeaponUI.Register(Register);
-        ChameleonDisguiseWeaponVisuals.Register(Register);
+        IncidentWorker_ChameleonRaidBase.Register(HarmonyHelper.Patch);
+        ChameleonDisguiseInspection.Register(HarmonyHelper.Patch);
+        ChameleonDisguiseVisuals.Register(HarmonyHelper.Patch);
+        ChameleonDisguiseWeaponUI.Register(HarmonyHelper.Patch);
+        ChameleonDisguiseWeaponVisuals.Register(HarmonyHelper.Patch);
     }
 
     private static void BeforeDamage(Thing __instance, out DamageState __state)

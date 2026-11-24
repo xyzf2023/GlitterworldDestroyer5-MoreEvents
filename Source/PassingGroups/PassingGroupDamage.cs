@@ -17,18 +17,11 @@ internal static class PassingGroupDamage
 
     static PassingGroupDamage()
     {
-        // 沿用本项目的 Harmony 注册方式，从游戏已加载的程序集获取 API。
-        Type harmonyType = Type.GetType("HarmonyLib.Harmony, 0Harmony", throwOnError: true);
-        Type harmonyMethodType = harmonyType.Assembly.GetType("HarmonyLib.HarmonyMethod", throwOnError: true);
-        object harmony = Activator.CreateInstance(harmonyType, "xyzf.gd5.moreevents.passinggroups");
-        MethodInfo patch = harmonyType.GetMethod("Patch",
-            [typeof(MethodBase), harmonyMethodType, harmonyMethodType, harmonyMethodType, harmonyMethodType]);
-
-        Register(typeof(Thing).GetMethod(nameof(Thing.TakeDamage)),
+        HarmonyHelper.Patch(typeof(Thing).GetMethod(nameof(Thing.TakeDamage)),
             Callback(nameof(BeforeTakeDamage)), Callback(nameof(AfterTakeDamage)));
-        Register(typeof(CompProjectileInterceptor).GetMethod(nameof(CompProjectileInterceptor.CheckIntercept)),
+        HarmonyHelper.Patch(typeof(CompProjectileInterceptor).GetMethod(nameof(CompProjectileInterceptor.CheckIntercept)),
             null, Callback(nameof(AfterProjectileIntercept)));
-        PassingGroupTravel.RegisterPatches(Register);
+        PassingGroupTravel.RegisterPatches(HarmonyHelper.Patch);
 
         if (!ModsConfig.IsActive("qiuci.GD5.Expansion"))
             return;
@@ -38,22 +31,15 @@ internal static class PassingGroupDamage
         MethodInfo absorbMelee = rampartShield?.GetMethod("AbsorbMelee", PrivateInstance,
             [typeof(DamageInfo).MakeByRefType()]);
         if (absorbMelee != null)
-            Register(absorbMelee, null, Callback(nameof(AfterMeleeAbsorbed)));
+            HarmonyHelper.Patch(absorbMelee, null, Callback(nameof(AfterMeleeAbsorbed)));
 
         // 闪拓的跳弹前置补丁可在爆炸已选中目标后跳过其伤害结算。
         Type ricochetProperties = GenTypes.GetTypeInAnyAssembly("MK3expand.CompProperties_Ricochet");
         ricochetAppliesToExplosions = ricochetProperties?.GetField("applyForExplosive");
         if (ricochetAppliesToExplosions != null)
         {
-            Register(typeof(DamageWorker).GetMethod("ExplosionDamageThing", PrivateInstance),
+            HarmonyHelper.Patch(typeof(DamageWorker).GetMethod("ExplosionDamageThing", PrivateInstance),
                 null, Callback(nameof(AfterExplosionRicochet)));
-        }
-
-        void Register(MethodBase original, MethodInfo prefix, MethodInfo postfix)
-        {
-            object harmonyPrefix = prefix == null ? null : Activator.CreateInstance(harmonyMethodType, prefix);
-            object harmonyPostfix = postfix == null ? null : Activator.CreateInstance(harmonyMethodType, postfix);
-            patch.Invoke(harmony, [original, harmonyPrefix, harmonyPostfix, null, null]);
         }
     }
 

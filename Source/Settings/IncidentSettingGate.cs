@@ -10,21 +10,17 @@ internal static class IncidentSettingGate
 {
     static IncidentSettingGate()
     {
-        Type harmonyType = Type.GetType("HarmonyLib.Harmony, 0Harmony", throwOnError: true);
-        Type methodType = harmonyType.Assembly.GetType("HarmonyLib.HarmonyMethod", throwOnError: true);
-        object harmony = Activator.CreateInstance(harmonyType, "xyzf.gd5.moreevents.incidentsettings");
-        MethodInfo patch = harmonyType.GetMethod("Patch", [typeof(MethodBase), methodType, methodType, methodType, methodType]);
         const BindingFlags callbacks = BindingFlags.Static | BindingFlags.NonPublic;
         Type gate = typeof(IncidentSettingGate);
-        object prefix = Activator.CreateInstance(methodType, gate.GetMethod(nameof(AllowIncident), callbacks));
-        object postfix = Activator.CreateInstance(methodType, gate.GetMethod(nameof(RecordExecution), callbacks));
+        MethodInfo prefix = gate.GetMethod(nameof(AllowIncident), callbacks);
+        MethodInfo postfix = gate.GetMethod(nameof(RecordExecution), callbacks);
 
         // 叙事者会先查触发资格，剧本可以直接执行事件，两条入口都要读取当前设置。
         Type worker = typeof(IncidentWorker);
         MethodInfo canFire = worker.GetMethod(nameof(IncidentWorker.CanFireNow), [typeof(IncidentParms)]);
         MethodInfo execute = worker.GetMethod(nameof(IncidentWorker.TryExecute), [typeof(IncidentParms)]);
-        patch.Invoke(harmony, [canFire, prefix, null, null, null]);
-        patch.Invoke(harmony, [execute, prefix, postfix, null, null]);
+        HarmonyHelper.Patch(canFire, prefix: prefix);
+        HarmonyHelper.Patch(execute, prefix: prefix, postfix: postfix);
     }
 
     private static bool AllowIncident(IncidentWorker __instance, IncidentParms parms, MethodBase __originalMethod, ref bool __result)

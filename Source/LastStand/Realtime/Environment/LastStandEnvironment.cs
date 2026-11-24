@@ -35,11 +35,11 @@ internal static class LastStandEnvironment
 
         Patch<MapTemperature>(nameof(MapTemperature.MapTemperatureTick));
         Patch<MapTemperature>("get_OutdoorTemp", nameof(BeforeOutdoorTemperature));
-        LastStandPatches.Register(typeof(Room).GetMethod(nameof(Room.MakeNew)),
+        HarmonyHelper.Patch(typeof(Room).GetMethod(nameof(Room.MakeNew)),
             postfix: typeof(LastStandEnvironment).GetMethod(nameof(AfterRoomCreated), CallbackMethod));
         Patch<Room>("set_Temperature", nameof(BeforeRoomTemperatureWrite));
         Patch<Room>(nameof(Room.PushHeat), nameof(BeforeRoomHeat));
-        LastStandPatches.Register(typeof(GenTemperature).GetMethod(nameof(GenTemperature.PushHeat),
+        HarmonyHelper.Patch(typeof(GenTemperature).GetMethod(nameof(GenTemperature.PushHeat),
             [typeof(IntVec3), typeof(Map), typeof(float)]),
             typeof(LastStandEnvironment).GetMethod(nameof(BeforePushHeatAtCell), CallbackMethod));
         LastStandBuildingPatches.Register();
@@ -69,7 +69,7 @@ internal static class LastStandEnvironment
     internal static bool FreezesThing(Thing thing) => thing.def.category is ThingCategory.Plant or ThingCategory.Building;
 
     internal static void Patch<T>(string target, string callback = nameof(CanRunMapService))
-        => LastStandPatches.Register(typeof(T).GetMethod(target, InstanceMethod),
+        => HarmonyHelper.Patch(typeof(T).GetMethod(target, InstanceMethod),
             typeof(LastStandEnvironment).GetMethod(callback, CallbackMethod));
 
     private static void BeforeMapPreTick(Map __instance)

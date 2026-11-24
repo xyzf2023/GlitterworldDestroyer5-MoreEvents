@@ -32,7 +32,7 @@ internal static class HostileRefitInheritance
             return;
         }
 
-        HostileRefitPatches.RegisterPostfix(resolve, typeof(HostileRefitInheritance).GetMethod(nameof(MarkResolvedParts), PrivateStatic));
+        HarmonyHelper.Patch(resolve, postfix: typeof(HostileRefitInheritance).GetMethod(nameof(MarkResolvedParts), PrivateStatic));
     }
 
     private static void MarkResolvedParts()

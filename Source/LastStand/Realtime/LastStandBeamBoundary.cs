@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using UnityEngine;
 using Verse;
 
@@ -12,7 +11,7 @@ internal static class LastStandBeamBoundary
 {
     static LastStandBeamBoundary()
     {
-        LastStandPatches.Register(typeof(Verb_ShootBeam).GetMethod(nameof(Verb_ShootBeam.BurstingTick)),
+        HarmonyHelper.Patch(typeof(Verb_ShootBeam).GetMethod(nameof(Verb_ShootBeam.BurstingTick)),
             transpiler: typeof(LastStandBeamBoundary).GetMethod(nameof(CreateBeamTranspiler),
                 BindingFlags.Static | BindingFlags.NonPublic));
     }
@@ -20,30 +19,17 @@ internal static class LastStandBeamBoundary
     private static MethodInfo CreateBeamTranspiler(MethodBase original)
     {
         return typeof(LastStandBeamBoundary).GetMethod(nameof(ReplaceEffectPosition),
-            BindingFlags.Static | BindingFlags.NonPublic).MakeGenericMethod(LastStandPatches.InstructionType);
+            BindingFlags.Static | BindingFlags.NonPublic).MakeGenericMethod(HarmonyHelper.InstructionType);
     }
 
     // 原版效果每刻读取两次插值坐标，两处需要使用同一个终点，伤害照常使用原始轨迹。
     private static IEnumerable<T> ReplaceEffectPosition<T>(IEnumerable<T> instructions)
     {
-        FieldInfo operand = typeof(T).GetField("operand");
-        FieldInfo opcode = typeof(T).GetField("opcode");
         MethodInfo original = typeof(Verb_ShootBeam).GetProperty(nameof(Verb_ShootBeam.InterpolatedPosition)).GetMethod;
         MethodInfo replacement = typeof(LastStandBeamBoundary).GetMethod(nameof(EffectPosition),
             BindingFlags.Static | BindingFlags.NonPublic);
-        bool replaced = false;
-        foreach (T instruction in instructions)
-        {
-            if (Equals(operand.GetValue(instruction), original))
-            {
-                opcode.SetValue(instruction, OpCodes.Call);
-                operand.SetValue(instruction, replacement);
-                replaced = true;
-            }
-            yield return instruction;
-        }
-        if (!replaced)
-            throw new InvalidOperationException("未找到原版光束效果读取的插值坐标。");
+        return HarmonyHelper.ReplaceMethodCall(instructions, original, replacement,
+            "未找到原版光束效果读取的插值坐标。", forceCallOpcode: true);
     }
 
     private static Vector3 EffectPosition(Verb_ShootBeam beam)

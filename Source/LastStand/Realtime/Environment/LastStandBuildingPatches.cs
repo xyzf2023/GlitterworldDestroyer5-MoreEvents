@@ -39,7 +39,7 @@ internal static class LastStandBuildingPatches
     {
         const BindingFlags callbacks = BindingFlags.Static | BindingFlags.NonPublic;
         Type owner = typeof(LastStandBuildingPatches);
-        LastStandPatches.Register(typeof(T).GetMethod(target, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic),
+        HarmonyHelper.Patch(typeof(T).GetMethod(target, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic),
             owner.GetMethod(prefix, callbacks));
     }
 

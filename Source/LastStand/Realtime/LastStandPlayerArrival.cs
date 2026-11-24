@@ -15,21 +15,21 @@ internal static class LastStandPlayerArrival
         const BindingFlags callbacks = BindingFlags.Static | BindingFlags.NonPublic;
         MethodInfo Callback(string name) => typeof(LastStandPlayerArrival).GetMethod(name, callbacks);
 
-        LastStandPatches.Register(typeof(CaravanEnterMapUtility).GetMethod(nameof(CaravanEnterMapUtility.Enter),
+        HarmonyHelper.Patch(typeof(CaravanEnterMapUtility).GetMethod(nameof(CaravanEnterMapUtility.Enter),
                 [typeof(Caravan), typeof(Map), typeof(Func<Pawn, IntVec3>), typeof(CaravanDropInventoryMode), typeof(bool)]),
             Callback(nameof(BeforeCaravanEnter)), Callback(nameof(AfterCaravanEnter)));
-        LastStandPatches.Register(typeof(Skyfaller).GetMethod(nameof(Skyfaller.SpawnSetup)),
+        HarmonyHelper.Patch(typeof(Skyfaller).GetMethod(nameof(Skyfaller.SpawnSetup)),
             postfix: Callback(nameof(AfterTransporterSpawn)));
 
         if (ModsConfig.OdysseyActive)
         {
-            LastStandPatches.Register(typeof(WorldComponent_GravshipController)
+            HarmonyHelper.Patch(typeof(WorldComponent_GravshipController)
                     .GetMethod(nameof(WorldComponent_GravshipController.InitiateLanding)),
                 postfix: Callback(nameof(AfterGravshipConfirmed)));
-            LastStandPatches.Register(typeof(WorldComponent_GravshipController)
+            HarmonyHelper.Patch(typeof(WorldComponent_GravshipController)
                     .GetMethod("AbortLanding", BindingFlags.Instance | BindingFlags.NonPublic),
                 Callback(nameof(BeforeGravshipAbort)), Callback(nameof(AfterGravshipAbort)));
-            LastStandPatches.Register(typeof(WorldComponent_GravshipController)
+            HarmonyHelper.Patch(typeof(WorldComponent_GravshipController)
                     .GetMethod("LandingEnded", BindingFlags.Instance | BindingFlags.NonPublic),
                 Callback(nameof(BeforeGravshipLandingEnded)), Callback(nameof(AfterGravshipLandingEnded)));
         }

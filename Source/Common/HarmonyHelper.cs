@@ -1,0 +1,51 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
+
+namespace xyzf.GD5ME;
+
+// 统一封装运行时 Harmony 补丁注册，避免各模块重复反射查找 0Harmony 并创建多个 Harmony 实例。
+internal static class HarmonyHelper
+{
+    private static readonly Type HarmonyType = Type.GetType("HarmonyLib.Harmony, 0Harmony", throwOnError: true);
+    private static readonly Type MethodType = HarmonyType.Assembly.GetType("HarmonyLib.HarmonyMethod", throwOnError: true);
+    private static readonly object Harmony = Activator.CreateInstance(HarmonyType, "xyzf.gd5.moreevents");
+    private static readonly MethodInfo PatchMethod = HarmonyType.GetMethod("Patch",
+        [typeof(MethodBase), MethodType, MethodType, MethodType, MethodType]);
+
+    internal static readonly Type InstructionType = HarmonyType.Assembly.GetType("HarmonyLib.CodeInstruction", throwOnError: true);
+
+    internal static void Patch(MethodBase target, MethodInfo prefix = null, MethodInfo postfix = null,
+        MethodInfo transpiler = null)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        PatchMethod.Invoke(Harmony, [target, Wrap(prefix), Wrap(postfix), Wrap(transpiler), null]);
+    }
+
+    internal static void Patch(MethodBase target, MethodInfo prefix, MethodInfo postfix) =>
+        Patch(target, prefix, postfix, null);
+
+    internal static IEnumerable<T> ReplaceMethodCall<T>(IEnumerable<T> instructions, MethodInfo original,
+        MethodInfo replacement, string errorMessage, bool forceCallOpcode = false)
+    {
+        FieldInfo operand = typeof(T).GetField("operand");
+        FieldInfo opcode = forceCallOpcode ? typeof(T).GetField("opcode") : null;
+        bool replaced = false;
+        foreach (T instruction in instructions)
+        {
+            if (Equals(operand.GetValue(instruction), original))
+            {
+                opcode?.SetValue(instruction, OpCodes.Call);
+                operand.SetValue(instruction, replacement);
+                replaced = true;
+            }
+            yield return instruction;
+        }
+        if (!replaced)
+            throw new InvalidOperationException(errorMessage);
+    }
+
+    private static object Wrap(MethodInfo method) =>
+        method == null ? null : Activator.CreateInstance(MethodType, method);
+}

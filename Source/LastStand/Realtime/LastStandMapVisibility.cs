@@ -14,14 +14,14 @@ internal static class LastStandMapVisibility
     {
         const BindingFlags callbacks = BindingFlags.Static | BindingFlags.NonPublic;
         MethodInfo Callback(string name) => typeof(LastStandMapVisibility).GetMethod(name, callbacks);
-        LastStandPatches.Register(typeof(ColonistBar).GetMethod("CheckRecacheEntries", BindingFlags.NonPublic | BindingFlags.Instance),
+        HarmonyHelper.Patch(typeof(ColonistBar).GetMethod("CheckRecacheEntries", BindingFlags.NonPublic | BindingFlags.Instance),
             transpiler: Callback(nameof(CreateColonistBarTranspiler)));
-        LastStandPatches.Register(typeof(Game).GetProperty(nameof(Game.CurrentMap)).SetMethod, Callback(nameof(CanSelectMap)));
-        LastStandPatches.Register(typeof(Storyteller).GetProperty(nameof(Storyteller.AllIncidentTargets)).GetMethod,
+        HarmonyHelper.Patch(typeof(Game).GetProperty(nameof(Game.CurrentMap)).SetMethod, Callback(nameof(CanSelectMap)));
+        HarmonyHelper.Patch(typeof(Storyteller).GetProperty(nameof(Storyteller.AllIncidentTargets)).GetMethod,
             postfix: Callback(nameof(FilterIncidentTargets)));
-        LastStandPatches.Register(typeof(LetterStack).GetMethod(nameof(LetterStack.ReceiveLetter),
+        HarmonyHelper.Patch(typeof(LetterStack).GetMethod(nameof(LetterStack.ReceiveLetter),
             [typeof(Letter), typeof(string), typeof(int), typeof(bool)]), Callback(nameof(CanShowLetter)));
-        LastStandPatches.Register(typeof(Messages).GetMethod(nameof(Messages.Message), [typeof(Message), typeof(bool)]),
+        HarmonyHelper.Patch(typeof(Messages).GetMethod(nameof(Messages.Message), [typeof(Message), typeof(bool)]),
             Callback(nameof(CanShowMessage)));
     }
 
@@ -50,27 +50,15 @@ internal static class LastStandMapVisibility
     {
         MethodInfo transpiler = typeof(LastStandMapVisibility).GetMethod(nameof(FilterColonistBarInput),
             BindingFlags.Static | BindingFlags.NonPublic);
-        return transpiler.MakeGenericMethod(LastStandPatches.InstructionType);
+        return transpiler.MakeGenericMethod(HarmonyHelper.InstructionType);
     }
 
     // 原版会为零殖民者的地图也创建可点击的空头像。仅替换殖民者栏的输入，保留地图的原版 Tick 和存档。
     private static IEnumerable<T> FilterColonistBarInput<T>(IEnumerable<T> instructions)
     {
-        FieldInfo operand = typeof(T).GetField("operand");
         MethodInfo getter = typeof(Find).GetProperty(nameof(Find.Maps)).GetMethod;
         MethodInfo visible = typeof(LastStandMapVisibility).GetMethod(nameof(VisibleMaps), BindingFlags.Static | BindingFlags.NonPublic);
-        bool replaced = false;
-        foreach (T instruction in instructions)
-        {
-            if (Equals(operand.GetValue(instruction), getter))
-            {
-                operand.SetValue(instruction, visible);
-                replaced = true;
-            }
-            yield return instruction;
-        }
-        if (!replaced)
-            throw new InvalidOperationException("未找到殖民者栏使用的地图列表。");
+        return HarmonyHelper.ReplaceMethodCall(instructions, getter, visible, "未找到殖民者栏使用的地图列表。");
     }
 
     private static List<Map> VisibleMaps()
