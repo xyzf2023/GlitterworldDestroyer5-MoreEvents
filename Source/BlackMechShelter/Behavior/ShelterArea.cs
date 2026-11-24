@@ -8,6 +8,7 @@ namespace xyzf.GD5ME.BlackMechShelter;
 internal readonly struct ShelterArea
 {
     private const float FallbackRadius = 12f;
+    private const float LocalReturnSearchRadius = 12f;
     private readonly Map map;
     private readonly Area_Home home;
     private readonly IntVec3 center;
@@ -40,15 +41,18 @@ internal readonly struct ShelterArea
 
         if (home is { TrueCount: > 0 })
         {
-            // RadialPattern 天然按距离递增排序，先在局部半径内螺旋寻找首个安全可达居住格。
-            int localCount = GenRadial.RadialPattern.Length;
-            for (int i = 1; i < localCount; i++)
+            // 仅当家园区大于局部圆时，先在小半径内按距离递增快速寻找首个安全可达居住格。
+            int localCount = GenRadial.NumCellsInRadius(LocalReturnSearchRadius);
+            if (home.TrueCount > localCount)
             {
-                IntVec3 cell = pawnPos + GenRadial.RadialPattern[i];
-                if (!cell.InBounds(map) || !home[cell])
-                    continue;
-                if (IsSafeCellInside(pawn, cell, avoidDanger) && CanUseDestination(pawn, cell, onFoot, traverse))
-                    return cell;
+                for (int i = 1; i < localCount; i++)
+                {
+                    IntVec3 cell = pawnPos + GenRadial.RadialPattern[i];
+                    if (!cell.InBounds(map) || !home[cell])
+                        continue;
+                    if (IsSafeCellInside(pawn, cell, avoidDanger) && CanUseDestination(pawn, cell, onFoot, traverse))
+                        return cell;
+                }
             }
 
             int bestDistance = int.MaxValue;

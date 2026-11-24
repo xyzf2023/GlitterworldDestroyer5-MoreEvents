@@ -155,9 +155,6 @@ public sealed class JobGiver_BlackMechShelter : ThinkNode_JobGiver
 
     internal static Thing FindAttackTarget(Pawn pawn)
     {
-        if (pawn.Map.attackTargetsCache.GetPotentialTargetsFor(pawn).Count == 0)
-            return null;
-
         Verb verb = pawn.CurrentEffectiveVerb;
         if (verb == null || (pawn.kindDef != GDDefOf.Mech_BlackScyther && !CanUseRangedVerb(verb)))
             return null;
