@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using RimWorld;
 using UnityEngine;
@@ -13,7 +12,11 @@ internal static class ChameleonDisguiseWeaponUI
     private const BindingFlags PrivateStatic = BindingFlags.Static | BindingFlags.NonPublic;
     private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
 
-    private sealed class WeaponGizmo(Pawn pawn, IReadOnlyList<VerbProperties> verbs) : Command
+    private readonly record struct WeaponVerbInfo(VerbProperties[] StandardVerbs, bool HasGizmo);
+
+    private static readonly Dictionary<ThingDef, WeaponVerbInfo> WeaponVerbCache = new();
+
+    private sealed class WeaponGizmo(Pawn pawn, VerbProperties[] verbs) : Command
     {
         public override void GizmoUpdateOnMouseover() => DrawWeaponRanges(pawn, verbs);
     }
@@ -25,7 +28,6 @@ internal static class ChameleonDisguiseWeaponUI
             Callback(nameof(BeforeEquipmentGizmos)), null);
         patch(typeof(Command_VerbTarget).GetMethod(nameof(Command_VerbTarget.GizmoUpdateOnMouseover)),
             null, Callback(nameof(AfterWeaponGizmoMouseover)));
-        patch(typeof(Pawn).GetMethod(nameof(Pawn.GetInspectString)), null, Callback(nameof(AfterInspectString)));
 
         Type gearTab = typeof(ITab_Pawn_Gear);
         patch(gearTab.GetProperty(nameof(ITab_Pawn_Gear.IsVisible)).GetMethod, null, Callback(nameof(AfterGearTabVisible)));
@@ -35,65 +37,124 @@ internal static class ChameleonDisguiseWeaponUI
 
     private static MethodInfo Callback(string name) => typeof(ChameleonDisguiseWeaponUI).GetMethod(name, PrivateStatic);
 
+    private static WeaponVerbInfo GetWeaponVerbInfo(ThingDef weapon)
+    {
+        if (WeaponVerbCache.TryGetValue(weapon, out WeaponVerbInfo cached))
+            return cached;
+
+        List<VerbProperties> standard = new();
+        bool hasMelee = false;
+        bool checkMelee = weapon.IsMeleeWeapon && !weapon.tools.NullOrEmpty();
+
+        List<VerbProperties> verbs = weapon.Verbs;
+        if (verbs != null)
+        {
+            for (int i = 0; i < verbs.Count; i++)
+            {
+                VerbProperties verb = verbs[i];
+                if (verb.hasStandardCommand)
+                    standard.Add(verb);
+                if (checkMelee && verb.IsMeleeAttack)
+                    hasMelee = true;
+            }
+        }
+
+        List<Tool> tools = weapon.tools;
+        if (tools != null)
+        {
+            for (int i = 0; i < tools.Count; i++)
+            {
+                IEnumerable<VerbProperties> toolVerbs = tools[i].VerbsProperties;
+                if (toolVerbs == null)
+                    continue;
+                foreach (VerbProperties verb in toolVerbs)
+                {
+                    if (verb.hasStandardCommand)
+                        standard.Add(verb);
+                    if (checkMelee && verb.IsMeleeAttack)
+                        hasMelee = true;
+                }
+            }
+        }
+
+        cached = new WeaponVerbInfo(standard.ToArray(), standard.Count > 0 || hasMelee);
+        WeaponVerbCache[weapon] = cached;
+        return cached;
+    }
+
     private static bool BeforeEquipmentGizmos(Pawn ___pawn, ref IEnumerable<Gizmo> __result)
     {
-        if (Hediff_ChameleonDisguise.For(___pawn) == null)
+        if (!Hediff_ChameleonDisguise.HasAnyActive || Hediff_ChameleonDisguise.For(___pawn) == null)
             return true;
 
         // 伪装期间过滤真实装备的指令，避免显示其武器图标、名称和射程。
-        __result = [];
+        __result = Array.Empty<Gizmo>();
         return false;
     }
 
     private static void AfterPawnGizmos(Pawn __instance, ref IEnumerable<Gizmo> __result)
     {
-        if (__instance.Dead || Hediff_ChameleonDisguise.For(__instance) is not { Weapon: { } weapon } disguise
+        if (!Hediff_ChameleonDisguise.HasAnyActive || __instance.Dead
+            || Hediff_ChameleonDisguise.For(__instance) is not { Weapon: { } weapon } disguise
             || !PawnAttackGizmoUtility.CanShowEquipmentGizmos())
+        {
+            return;
+        }
+
+        // 采用原版武器指令的筛选规则，同时只从 Def 读取招式并复用缓存。
+        WeaponVerbInfo verbInfo = GetWeaponVerbInfo(weapon);
+        if (!verbInfo.HasGizmo || HasSelectedMatchingWeapon(weapon))
             return;
 
-        // 采用原版武器指令的筛选规则，同时只从 Def 读取招式。
-        IReadOnlyList<VerbProperties> standardVerbs = [.. WeaponVerbs(weapon).Where(verb => verb.hasStandardCommand)];
-        if (standardVerbs.Count == 0 && !(weapon.IsMeleeWeapon && !weapon.tools.NullOrEmpty()
-            && WeaponVerbs(weapon).Any(verb => verb.IsMeleeAttack)))
-            return;
-
-        if (HasSelectedMatchingWeapon(weapon))
-            return;
-
-        __result = __result.Append(MakeWeaponGizmo(__instance, weapon, disguise.WeaponStuff, standardVerbs));
+        Command gizmo = disguise.CachedWeaponGizmo ??= MakeWeaponGizmo(__instance, disguise, weapon, verbInfo.StandardVerbs);
+        __result = AppendGizmo(__result, gizmo);
     }
 
-    private static IEnumerable<VerbProperties> WeaponVerbs(ThingDef weapon)
+    private static IEnumerable<Gizmo> AppendGizmo(IEnumerable<Gizmo> existing, Gizmo extra)
     {
-        return weapon.Verbs.Concat(weapon.tools?.SelectMany(tool => tool.VerbsProperties) ?? []);
+        foreach (Gizmo gizmo in existing)
+            yield return gizmo;
+        yield return extra;
     }
 
     private static bool HasSelectedMatchingWeapon(ThingDef weapon)
     {
-        foreach (object selected in Find.Selector.SelectedObjectsListForReading)
+        bool checkMelee = weapon.IsMeleeWeapon && !weapon.tools.NullOrEmpty();
+        List<object> selectedObjects = Find.Selector.SelectedObjectsListForReading;
+        for (int i = 0; i < selectedObjects.Count; i++)
         {
-            if (selected is not Pawn { Dead: false } pawn || Hediff_ChameleonDisguise.For(pawn) != null
+            if (selectedObjects[i] is not Pawn { Dead: false } pawn
+                || Hediff_ChameleonDisguise.For(pawn) != null
                 || pawn.equipment == null)
-                continue;
-
-            foreach (ThingWithComps equipment in pawn.equipment.AllEquipmentListForReading)
             {
+                continue;
+            }
+
+            List<ThingWithComps> equipmentList = pawn.equipment.AllEquipmentListForReading;
+            for (int j = 0; j < equipmentList.Count; j++)
+            {
+                ThingWithComps equipment = equipmentList[j];
                 if (equipment.def != weapon || equipment.TryGetComp<CompEquippable>() is not { } equippable)
                     continue;
 
-                if (equippable.AllVerbs.Any(verb => verb.verbProps.hasStandardCommand
-                    || (weapon.IsMeleeWeapon && !weapon.tools.NullOrEmpty() && verb.verbProps.IsMeleeAttack)))
-                    return true;
+                List<Verb> allVerbs = equippable.AllVerbs;
+                for (int k = 0; k < allVerbs.Count; k++)
+                {
+                    VerbProperties props = allVerbs[k].verbProps;
+                    if (props.hasStandardCommand || (checkMelee && props.IsMeleeAttack))
+                        return true;
+                }
             }
         }
         return false;
     }
 
-    private static Gizmo MakeWeaponGizmo(Pawn pawn, ThingDef weapon, ThingDef stuff, IReadOnlyList<VerbProperties> verbs)
+    private static Command MakeWeaponGizmo(Pawn pawn, Hediff_ChameleonDisguise disguise, ThingDef weapon, VerbProperties[] verbs)
     {
+        ThingDef stuff = disguise.WeaponStuff;
         var command = new WeaponGizmo(pawn, verbs)
         {
-            defaultDesc = WeaponLabel(weapon, stuff) + ": " + weapon.description.CapitalizeFirst(),
+            defaultDesc = WeaponLabel(disguise) + ": " + weapon.description.CapitalizeFirst(),
             icon = Widgets.GetIconFor(weapon, stuff),
             defaultIconColor = stuff != null ? weapon.GetColorForStuff(stuff) : weapon.uiIconColor,
             iconAngle = weapon.uiIconAngle,
@@ -108,61 +169,99 @@ internal static class ChameleonDisguiseWeaponUI
 
     private static void AfterWeaponGizmoMouseover(Command_VerbTarget __instance)
     {
-        if (!__instance.drawRadius || __instance.ownerThing?.ParentHolder is not Pawn_EquipmentTracker)
+        if (!Hediff_ChameleonDisguise.HasAnyActive
+            || !__instance.drawRadius || __instance.ownerThing?.ParentHolder is not Pawn_EquipmentTracker)
+        {
             return;
+        }
 
         // 同时选中持有同款武器的真机时沿用其武器卡，只补画伪装机体的范围。
         ThingDef weapon = __instance.ownerThing.def;
-        foreach (object selected in Find.Selector.SelectedObjectsListForReading)
+        VerbProperties[] standardVerbs = GetWeaponVerbInfo(weapon).StandardVerbs;
+        if (standardVerbs.Length == 0)
+            return;
+
+        List<object> selectedObjects = Find.Selector.SelectedObjectsListForReading;
+        for (int i = 0; i < selectedObjects.Count; i++)
         {
-            if (selected is Pawn pawn && Hediff_ChameleonDisguise.For(pawn)?.Weapon == weapon)
-                DrawWeaponRanges(pawn, WeaponVerbs(weapon).Where(verb => verb.hasStandardCommand));
+            if (selectedObjects[i] is Pawn pawn && Hediff_ChameleonDisguise.For(pawn)?.Weapon == weapon)
+                DrawWeaponRanges(pawn, standardVerbs);
         }
     }
 
-    private static void DrawWeaponRanges(Pawn pawn, IEnumerable<VerbProperties> verbs)
+    private static void DrawWeaponRanges(Pawn pawn, VerbProperties[] verbs)
     {
         if (!pawn.Spawned || pawn.Map != Find.CurrentMap)
             return;
 
-        foreach (VerbProperties verb in verbs)
-            verb.DrawRadiusRing(pawn.Position);
+        for (int i = 0; i < verbs.Length; i++)
+            verbs[i].DrawRadiusRing(pawn.Position);
     }
 
-    private static void AfterInspectString(Pawn __instance, ref string __result)
+    internal static void ApplyDisguisedEquipmentInspectLine(Hediff_ChameleonDisguise disguise, ref string text)
     {
-        if (Hediff_ChameleonDisguise.For(__instance) is not { } disguise)
-            return;
-
         string prefix = "Equipped".TranslateSimple() + ": ";
-        List<string> lines = __result.NullOrEmpty() ? [] : [.. __result.Split(Environment.NewLine)];
-        int equippedLine = lines.FindIndex(line => line.StartsWith(prefix, StringComparison.Ordinal));
-        if (disguise.Weapon is not { } weapon)
+        string newLine = Environment.NewLine;
+
+        int lineStart = -1;
+        if (!text.NullOrEmpty())
         {
-            if (equippedLine < 0)
-                return;
-            lines.RemoveAt(equippedLine);
-        }
-        else
-        {
-            string replacement = prefix + WeaponLabel(weapon, disguise.WeaponStuff);
-            if (equippedLine >= 0)
-                lines[equippedLine] = replacement;
+            if (text.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                lineStart = 0;
+            }
             else
-                lines.Add(replacement);
+            {
+                int found = text.IndexOf(newLine + prefix, StringComparison.Ordinal);
+                if (found >= 0)
+                    lineStart = found + newLine.Length;
+            }
         }
-        __result = string.Join(Environment.NewLine, lines);
+
+        if (disguise.Weapon == null)
+        {
+            if (lineStart < 0)
+                return;
+
+            int lineEnd = text.IndexOf(newLine, lineStart, StringComparison.Ordinal);
+            if (lineEnd >= 0)
+            {
+                text = text.Remove(lineStart, lineEnd + newLine.Length - lineStart);
+            }
+            else if (lineStart >= newLine.Length)
+            {
+                text = text.Substring(0, lineStart - newLine.Length);
+            }
+            else
+            {
+                text = string.Empty;
+            }
+            return;
+        }
+
+        string replacement = prefix + WeaponLabel(disguise);
+        if (lineStart < 0)
+        {
+            text = text.NullOrEmpty() ? replacement : text + newLine + replacement;
+            return;
+        }
+
+        int endIdx = text.IndexOf(newLine, lineStart, StringComparison.Ordinal);
+        if (endIdx < 0)
+            text = text.Substring(0, lineStart) + replacement;
+        else
+            text = text.Substring(0, lineStart) + replacement + text.Substring(endIdx);
     }
 
     private static void AfterGearTabVisible(ref bool __result)
     {
-        if (!__result && SelectedDisguise()?.Weapon != null)
+        if (!__result && Hediff_ChameleonDisguise.HasAnyActive && SelectedDisguise()?.Weapon != null)
             __result = true;
     }
 
     private static bool BeforeShowEquipment(Pawn p, ref bool __result)
     {
-        if (Hediff_ChameleonDisguise.For(p) == null)
+        if (!Hediff_ChameleonDisguise.HasAnyActive || Hediff_ChameleonDisguise.For(p) == null)
             return true;
 
         __result = false;
@@ -171,7 +270,7 @@ internal static class ChameleonDisguiseWeaponUI
 
     private static void DrawDisguisedEquipment(ref float curY, float width)
     {
-        if (SelectedDisguise() is not { Weapon: { } weapon } disguise)
+        if (!Hediff_ChameleonDisguise.HasAnyActive || SelectedDisguise() is not { Weapon: { } weapon } disguise)
             return;
 
         ThingDef stuff = disguise.WeaponStuff;
@@ -182,7 +281,7 @@ internal static class ChameleonDisguiseWeaponUI
         Widgets.DrawHighlightIfMouseover(row);
         Widgets.ThingIcon(new Rect(4f, curY, 28f, 28f), weapon, stuff);
 
-        string label = WeaponLabel(weapon, stuff);
+        string label = WeaponLabel(disguise);
         using (new TextBlock(ITab_Pawn_Gear.ThingLabelColor, TextAnchor.MiddleLeft, false))
         {
             Rect labelRect = new(36f, curY, row.width - 96f, row.height);
@@ -198,5 +297,8 @@ internal static class ChameleonDisguiseWeaponUI
 
     private static Hediff_ChameleonDisguise SelectedDisguise() => Hediff_ChameleonDisguise.For(Find.Selector.SingleSelectedThing as Pawn);
 
-    private static string WeaponLabel(ThingDef weapon, ThingDef stuff) => GenLabel.ThingLabel(weapon, stuff).CapitalizeFirst();
+    private static string WeaponLabel(Hediff_ChameleonDisguise disguise)
+    {
+        return disguise.CachedWeaponLabel ??= GenLabel.ThingLabel(disguise.Weapon, disguise.WeaponStuff).CapitalizeFirst();
+    }
 }

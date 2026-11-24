@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using RimWorld;
 using Verse;
@@ -11,9 +10,6 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
 {
     protected virtual float RaidPointsMultiplier => 1f;
 
-    private static bool arrivalHookRegistered;
-
-    [ThreadStatic]
     private static (IncidentParms parms, Action<Pawn, List<Pawn>> applyDisguises) activeRaid;
 
     internal static void Register(Action<MethodBase, MethodInfo, MethodInfo> patch)
@@ -22,7 +18,6 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
             BindingFlags.Static | BindingFlags.NonPublic);
         patch(typeof(PawnsArrivalModeWorker_EdgeWalkIn).GetMethod(nameof(PawnsArrivalModeWorker.Arrive)), prefix, null);
         patch(typeof(PawnsArrivalModeWorker_EdgeDrop).GetMethod(nameof(PawnsArrivalModeWorker.Arrive)), prefix, null);
-        arrivalHookRegistered = true;
     }
 
     internal bool TryExecuteDebug(Map map)
@@ -74,7 +69,7 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
     private bool TryPrepareRaidParms(IncidentParms parms, bool debug, bool select, out IncidentParms raidParms)
     {
         raidParms = null;
-        if (!arrivalHookRegistered || !Hediff_ChameleonDisguise.Available
+        if (!Hediff_ChameleonDisguise.Available
             || parms.target is not Map map || !map.Tile.Valid
             || (!debug && !map.IsPlayerHome)
             || !float.IsFinite(parms.points) || Faction.OfMechanoids is not Faction faction
@@ -94,7 +89,7 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
         raidParms.raidStrategy = null;
         raidParms.raidArrivalMode = null;
         raidParms.points = parms.points < 0f ? StorytellerUtility.DefaultThreatPointsNow(map) : parms.points;
-        if (!float.IsFinite(raidParms.points) || raidParms.points <= 0f)
+        if (raidParms.points <= 0f)
             return false;
 
         // 保留原始点数门槛和策略权重，另按实际生成的点数预检编组。
@@ -119,9 +114,17 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
         PawnGroupMakerParms groupParms = IncidentParmsUtility.GetDefaultPawnGroupMakerParms(parms.pawnGroupKind, parms);
         groupParms.points = AdjustedRaidPoints(groupBasePoints, mode, parms.raidStrategy,
             parms.faction, parms.pawnGroupKind, parms.target, parms.raidAgeRestriction);
-        return float.IsFinite(groupParms.points) && groupParms.points > 0f
-            && parms.faction.def.pawnGroupMakers.Any(maker => maker.kindDef == groupParms.groupKind
-                && maker.commonality > 0f && maker.CanGenerateFrom(groupParms));
+        if (!float.IsFinite(groupParms.points) || groupParms.points <= 0f)
+            return false;
+
+        List<PawnGroupMaker> makers = parms.faction.def.pawnGroupMakers;
+        for (int i = 0; i < makers.Count; i++)
+        {
+            PawnGroupMaker maker = makers[i];
+            if (maker.kindDef == groupParms.groupKind && maker.commonality > 0f && maker.CanGenerateFrom(groupParms))
+                return true;
+        }
+        return false;
     }
 
     private static void AddChameleonToArrivals(List<Pawn> pawns, IncidentParms parms)
@@ -140,6 +143,8 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
 
 public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_ChameleonRaidBase
 {
+    private static readonly Action<Pawn, List<Pawn>> ApplyFromRaidAction = Hediff_ChameleonDisguise.ApplyFromRaid;
+
     protected override float RaidPointsMultiplier => MoreEventsMod.RaidStrength.chameleonRaid;
 
     protected override bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select, float groupBasePoints)
@@ -158,7 +163,7 @@ public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_ChameleonRaidB
         // 本事件已指定该策略，仍遵守派系、地图和正常袭击的最低点数限制。
         RaidStrategyDef strategy = parms.raidStrategy;
         if (faction.def.disallowedRaidStrategies.NotNullAndContains(strategy)
-            || map.TileInfo.Mutators.Any(mutator => mutator.blacklistedRaidStrategies.NotNullAndContains(strategy))
+            || IsBlacklistedByMutators(map, strategy)
             || (!strategy.layerWhitelist.NullOrEmpty() && !strategy.layerWhitelist.Contains(map.Tile.LayerDef))
             || strategy.layerBlacklist.NotNullAndContains(map.Tile.LayerDef)
             || (!debug && parms.points < strategy.Worker.MinimumPoints(faction, parms.pawnGroupKind)))
@@ -169,10 +174,22 @@ public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_ChameleonRaidB
         return CanGenerateGroup(parms, parms.raidArrivalMode, groupBasePoints);
     }
 
+    private static bool IsBlacklistedByMutators(Map map, RaidStrategyDef strategy)
+    {
+        IList<TileMutatorDef> mutators = map.TileInfo.Mutators;
+        if (mutators == null)
+            return false;
+
+        for (int i = 0; i < mutators.Count; i++)
+        {
+            if (mutators[i].blacklistedRaidStrategies.NotNullAndContains(strategy))
+                return true;
+        }
+        return false;
+    }
+
     protected override Action<Pawn, List<Pawn>> PrepareDisguises()
     {
-        PawnKindDef fallbackKind = Hediff_ChameleonDisguise.FindAvailableKind();
-        return fallbackKind == null ? null
-            : (boss, ordinary) => Hediff_ChameleonDisguise.ApplyFromRaid(boss, ordinary, fallbackKind);
+        return Hediff_ChameleonDisguise.FindAvailableKind() == null ? null : ApplyFromRaidAction;
     }
 }

@@ -1,6 +1,6 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
+using GD3;
 using RimWorld;
 using Verse;
 
@@ -9,16 +9,34 @@ namespace xyzf.GD5ME.ChameleonRaid;
 public sealed class Hediff_ChameleonDisguise : Hediff
 {
     private const int RevealDistance = 20;
-    private static readonly ConditionalWeakTable<Pawn, Hediff_ChameleonDisguise> ActiveDisguises = new();
+    private static readonly Dictionary<Pawn, Hediff_ChameleonDisguise> ActiveDisguises = new();
     // 以实际追加的魔君为索引。即使它先显形，仍能清除同批成员，包括已离开地图的成员。
-    private static readonly ConditionalWeakTable<Pawn, ConditionalWeakTable<Pawn, Hediff_ChameleonDisguise>> RaidMembers = new();
+    private static readonly Dictionary<Pawn, HashSet<Hediff_ChameleonDisguise>> RaidMembers = new();
+    private static Game trackedGame;
+
+    private static HashSet<string> cachedBlacklist;
+    private static PawnKindDef[] cachedAllowedAppearances;
+    private static PawnKindDef[] cachedDisguiseCandidates;
 
     private PawnKindDef disguiseKind;
     private ThingDef weapon;
     private ThingDef weaponStuff;
-    private WeakReference<Pawn> sourceChameleon;
+    private Verse.WeakReference<Pawn> sourceChameleon;
     private bool raidLeader;
     private IntVec3 lastCheckedCell = IntVec3.Invalid;
+
+    // 非序列化运行时缓存，直接挂在伪装实例上，消除每帧弱表查找与重复计算。
+    private Pawn cachedSourceChameleon;
+    internal ChameleonDisguiseVisuals.Appearance CachedAppearance;
+    internal bool AppearanceResolved;
+    internal ThingWithComps CachedDrawWeapon;
+    internal bool MeleeAppearanceResolved;
+    internal bool CachedIsMeleeAppearance;
+    internal bool WeaponDrawMetricsResolved;
+    internal ModExtension_WeaponDrawOffset CachedWeaponDrawOffset;
+    internal float CachedWeaponDistanceFactor = 1f;
+    internal Command CachedWeaponGizmo;
+    internal string CachedWeaponLabel;
 
     internal PawnKindDef DisguiseKind => disguiseKind;
     internal ThingDef Weapon => weapon;
@@ -27,48 +45,159 @@ public sealed class Hediff_ChameleonDisguise : Hediff
     public override bool Visible => IsRaidDisguise && disguiseKind != null;
     public override bool ShouldRemove => disguiseKind == null || base.ShouldRemove || SourceUnavailable;
 
-    private bool SourceUnavailable => IsRaidDisguise && !raidLeader
-        && sourceChameleon?.Target is not { Dead: false, Destroyed: false };
+    internal static bool HasAnyActive => ActiveDisguises.Count > 0 && ReferenceEquals(trackedGame, Current.Game);
+    internal static bool HasAnyRaidMembers => RaidMembers.Count > 0 && ReferenceEquals(trackedGame, Current.Game);
+
+    private bool SourceUnavailable
+    {
+        get
+        {
+            if (!IsRaidDisguise || raidLeader)
+                return false;
+            Pawn source = cachedSourceChameleon ?? sourceChameleon?.Target;
+            return source is not { Dead: false, Destroyed: false };
+        }
+    }
 
     internal static bool Available => ChameleonRaidDefOf.Mech_Chameleon != null
         && ChameleonRaidDefOf.GD5ME_ChameleonDisguise != null
         && ChameleonRaidDefOf.GD5ME_ChameleonDisguiseBlacklist != null;
 
-    // 原版开始生成袭击前确认至少有可用外观，编队尚未确定时不抽取机型。
-    internal static PawnKindDef FindAvailableKind() => DefDatabase<PawnKindDef>.AllDefsListForReading
-        .FirstOrDefault(kind => IsDisguiseCandidate(kind) && ChameleonDisguiseVisuals.CanResolve(kind));
-
-    private static bool IsAllowedAppearance(PawnKindDef kind) => kind?.race?.race?.IsMechanoid == true
-        && !ChameleonRaidDefOf.GD5ME_ChameleonDisguiseBlacklist.pawnKindDefNames.Contains(kind.defName);
-
-    private static bool IsDisguiseCandidate(PawnKindDef kind) => IsAllowedAppearance(kind)
-        && kind.race != ChameleonRaidDefOf.Mech_Chameleon.race && ChameleonDisguiseVisuals.CanDisplay(kind);
-
-    internal static List<PawnKindDef> GetRaidAppearances() => DefDatabase<PawnKindDef>.AllDefsListForReading
-        .Where(kind => IsAllowedAppearance(kind) && ChameleonDisguiseVisuals.CanResolve(kind)).ToList();
-
-    internal static void ApplyToRaid(Pawn boss, List<Pawn> ordinary, List<PawnKindDef> appearances)
+    private static void EnsureTrackingGame()
     {
-        foreach (Pawn pawn in ordinary)
+        Game game = Current.Game;
+        if (!ReferenceEquals(trackedGame, game))
         {
-            if (pawn.RaceProps.IsMechanoid)
-                ApplyTo(pawn, appearances.RandomElement(), boss);
+            ActiveDisguises.Clear();
+            RaidMembers.Clear();
+            trackedGame = game;
         }
-
-        ApplyTo(boss, appearances.RandomElement(), boss);
     }
 
-    internal static void ApplyFromRaid(Pawn boss, List<Pawn> ordinary, PawnKindDef fallbackKind)
+    private static void EnsureAppearancePools()
+    {
+        if (cachedAllowedAppearances != null)
+            return;
+
+        cachedBlacklist = new HashSet<string>(
+            ChameleonRaidDefOf.GD5ME_ChameleonDisguiseBlacklist.pawnKindDefNames, StringComparer.Ordinal);
+        List<PawnKindDef> all = DefDatabase<PawnKindDef>.AllDefsListForReading;
+        List<PawnKindDef> allowed = new();
+        List<PawnKindDef> candidates = new();
+        ThingDef chameleonRace = ChameleonRaidDefOf.Mech_Chameleon.race;
+        for (int i = 0; i < all.Count; i++)
+        {
+            PawnKindDef kind = all[i];
+            if (kind?.race?.race?.IsMechanoid != true || cachedBlacklist.Contains(kind.defName))
+                continue;
+            if (!ChameleonDisguiseVisuals.CanDisplay(kind))
+                continue;
+
+            allowed.Add(kind);
+            if (kind.race != chameleonRace)
+                candidates.Add(kind);
+        }
+
+        cachedAllowedAppearances = allowed.ToArray();
+        cachedDisguiseCandidates = candidates.ToArray();
+    }
+
+    // 原版开始生成袭击前确认至少有可用外观，编队尚未确定时不抽取机型。
+    internal static PawnKindDef FindAvailableKind()
+    {
+        EnsureAppearancePools();
+        for (int i = 0; i < cachedDisguiseCandidates.Length; i++)
+        {
+            PawnKindDef kind = cachedDisguiseCandidates[i];
+            if (ChameleonDisguiseVisuals.CanResolve(kind))
+                return kind;
+        }
+        return null;
+    }
+
+    internal static bool HasAnyRaidAppearance()
+    {
+        EnsureAppearancePools();
+        for (int i = 0; i < cachedAllowedAppearances.Length; i++)
+        {
+            if (ChameleonDisguiseVisuals.CanResolve(cachedAllowedAppearances[i]))
+                return true;
+        }
+        return false;
+    }
+
+    private static PawnKindDef PickRandomResolvable(PawnKindDef[] pool)
+    {
+        if (pool.Length == 0)
+            return null;
+
+        // 先随机探测若干次按需解析材质，避免全员伪装瞬间一次性强载全库所有机械族贴图。
+        for (int attempt = 0; attempt < 16; attempt++)
+        {
+            PawnKindDef picked = pool[Rand.Range(0, pool.Length)];
+            if (ChameleonDisguiseVisuals.CanResolve(picked))
+                return picked;
+        }
+
+        int start = Rand.Range(0, pool.Length);
+        for (int i = 0; i < pool.Length; i++)
+        {
+            PawnKindDef picked = pool[(start + i) % pool.Length];
+            if (ChameleonDisguiseVisuals.CanResolve(picked))
+                return picked;
+        }
+        return null;
+    }
+
+    private static bool IsDisguiseCandidate(PawnKindDef kind)
+    {
+        EnsureAppearancePools();
+        return kind?.race?.race?.IsMechanoid == true
+            && !cachedBlacklist.Contains(kind.defName)
+            && kind.race != ChameleonRaidDefOf.Mech_Chameleon.race
+            && ChameleonDisguiseVisuals.CanDisplay(kind);
+    }
+
+    internal static void ApplyToRaid(Pawn boss, List<Pawn> ordinary)
+    {
+        EnsureAppearancePools();
+        for (int i = 0; i < ordinary.Count; i++)
+        {
+            Pawn pawn = ordinary[i];
+            if (pawn.RaceProps.IsMechanoid && PickRandomResolvable(cachedAllowedAppearances) is { } appearance)
+                ApplyTo(pawn, appearance, boss);
+        }
+
+        if (PickRandomResolvable(cachedAllowedAppearances) is { } bossAppearance)
+            ApplyTo(boss, bossAppearance, boss);
+    }
+
+    internal static void ApplyFromRaid(Pawn boss, List<Pawn> ordinary)
     {
         // 从真实队员中抽取，常见机型自然更常被模仿，并保留该队员实际分配到的主武器。
-        List<Pawn> candidates = ordinary.Where(p => IsDisguiseCandidate(p?.kindDef)).ToList();
+        List<Pawn> candidates = new(ordinary.Count);
+        for (int i = 0; i < ordinary.Count; i++)
+        {
+            Pawn p = ordinary[i];
+            if (IsDisguiseCandidate(p?.kindDef))
+                candidates.Add(p);
+        }
         candidates.Shuffle();
-        Pawn sample = candidates.Find(p => ChameleonDisguiseVisuals.CanResolve(p.kindDef));
+        Pawn sample = null;
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            if (ChameleonDisguiseVisuals.CanResolve(candidates[i].kindDef))
+            {
+                sample = candidates[i];
+                break;
+            }
+        }
         if (sample == null)
         {
-            List<PawnKindDef> otherKinds = DefDatabase<PawnKindDef>.AllDefsListForReading.Where(IsDisguiseCandidate).ToList();
-            otherKinds.Shuffle();
-            ApplyTo(boss, otherKinds.Find(ChameleonDisguiseVisuals.CanResolve) ?? fallbackKind);
+            EnsureAppearancePools();
+            PawnKindDef fallback = PickRandomResolvable(cachedDisguiseCandidates);
+            if (fallback != null)
+                ApplyTo(boss, fallback);
             return;
         }
 
@@ -92,7 +221,10 @@ public sealed class Hediff_ChameleonDisguise : Hediff
         disguise.weaponStuff = stuff;
         disguise.raidLeader = pawn == raidSource;
         if (raidSource != null && !disguise.raidLeader)
-            disguise.sourceChameleon = new WeakReference<Pawn>(raidSource);
+        {
+            disguise.sourceChameleon = new Verse.WeakReference<Pawn>(raidSource);
+            disguise.cachedSourceChameleon = raidSource;
+        }
 
         pawn.health.AddHediff(disguise);
         ChameleonDisguiseVisuals.Refresh(pawn);
@@ -100,12 +232,24 @@ public sealed class Hediff_ChameleonDisguise : Hediff
 
     internal static Hediff_ChameleonDisguise For(Pawn pawn)
     {
-        // 只有已登记的角色读取健康列表。原版直接清空健康列表时不会调用移除回调。
-        return pawn != null && ActiveDisguises.TryGetValue(pawn, out Hediff_ChameleonDisguise disguise)
-            && disguise.disguiseKind != null && pawn.health.hediffSet.hediffs.Contains(disguise) ? disguise : null;
+        if (!HasAnyActive || pawn == null)
+            return null;
+        return ActiveDisguises.TryGetValue(pawn, out Hediff_ChameleonDisguise disguise) && disguise.disguiseKind != null
+            ? disguise : null;
     }
 
     internal static PawnKindDef KindFor(Pawn pawn) => For(pawn)?.disguiseKind;
+
+    internal static void NotifyHediffSetCleared(Pawn pawn)
+    {
+        if (!HasAnyActive || pawn == null)
+            return;
+        if (ActiveDisguises.TryGetValue(pawn, out Hediff_ChameleonDisguise disguise))
+        {
+            ActiveDisguises.Remove(pawn);
+            UntrackRaidMember(disguise);
+        }
+    }
 
     public override void PostAdd(DamageInfo? dinfo)
     {
@@ -118,9 +262,29 @@ public sealed class Hediff_ChameleonDisguise : Hediff
         if (disguiseKind == null)
             return;
 
-        ActiveDisguises.AddOrUpdate(pawn, this);
-        if (sourceChameleon?.Target is Pawn source)
-            RaidMembers.GetOrCreateValue(source).AddOrUpdate(pawn, this);
+        EnsureTrackingGame();
+        ActiveDisguises[pawn] = this;
+        cachedSourceChameleon = sourceChameleon?.Target;
+        if (cachedSourceChameleon != null)
+        {
+            if (!RaidMembers.TryGetValue(cachedSourceChameleon, out HashSet<Hediff_ChameleonDisguise> members))
+            {
+                members = new HashSet<Hediff_ChameleonDisguise>();
+                RaidMembers[cachedSourceChameleon] = members;
+            }
+            members.Add(this);
+        }
+    }
+
+    private static void UntrackRaidMember(Hediff_ChameleonDisguise disguise)
+    {
+        Pawn source = disguise.cachedSourceChameleon ?? disguise.sourceChameleon?.Target;
+        if (source != null && RaidMembers.TryGetValue(source, out HashSet<Hediff_ChameleonDisguise> members))
+        {
+            members.Remove(disguise);
+            if (members.Count == 0)
+                RaidMembers.Remove(source);
+        }
     }
 
     public override void ExposeData()
@@ -138,6 +302,7 @@ public sealed class Hediff_ChameleonDisguise : Hediff
         // 此时已解析来源关系。已被世界清理的来源无法恢复，剩余状态在健康更新时清除。
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
+            cachedSourceChameleon = sourceChameleon?.Target;
             if (SourceUnavailable)
                 disguiseKind = null;
             else
@@ -156,21 +321,34 @@ public sealed class Hediff_ChameleonDisguise : Hediff
         Map map = pawn.Map;
         foreach (Building building in map.listerBuildings.allBuildingsColonistCombatTargets)
         {
-            if (building is Building_Turret && InRange(building))
+            if (building is Building_Turret turret && InRange(turret))
             {
                 Reveal(map, pawn.Position);
                 return;
             }
         }
-        foreach (Thing thing in map.listerThings.ThingsInGroup(ThingRequestGroup.Bed))
+        List<Thing> beds = map.listerThings.ThingsInGroup(ThingRequestGroup.Bed);
+        for (int i = 0; i < beds.Count; i++)
         {
-            if (thing is Building_Bed bed && bed.Faction == Faction.OfPlayer && InRange(bed)
-                && bed.OwnersForReading.Exists(owner => owner.IsColonist))
+            if (beds[i] is Building_Bed bed && bed.Faction == Faction.OfPlayer
+                && bed.def.building.bed_humanlike && !bed.ForPrisoners
+                && InRange(bed) && HasColonistOwner(bed))
             {
                 Reveal(map, pawn.Position);
                 return;
             }
         }
+    }
+
+    private static bool HasColonistOwner(Building_Bed bed)
+    {
+        List<Pawn> owners = bed.OwnersForReading;
+        for (int i = 0; i < owners.Count; i++)
+        {
+            if (owners[i].IsColonist)
+                return true;
+        }
+        return false;
     }
 
     private bool InRange(Building building)
@@ -201,22 +379,21 @@ public sealed class Hediff_ChameleonDisguise : Hediff
 
     internal static void RevealRaidMembers(Pawn source)
     {
-        if (!RaidMembers.TryGetValue(source, out var members))
+        if (!HasAnyRaidMembers || !RaidMembers.TryGetValue(source, out HashSet<Hediff_ChameleonDisguise> members))
             return;
 
         RaidMembers.Remove(source);
-        foreach (var entry in members)
-            entry.Value.Reveal(null, IntVec3.Invalid);
+        // 显形回调会触发 PostRemoved，但 source 已从 RaidMembers 移除，枚举安全。
+        foreach (Hediff_ChameleonDisguise member in members)
+            member.Reveal(null, IntVec3.Invalid);
     }
 
     public override void PostRemoved()
     {
         base.PostRemoved();
-        if (ActiveDisguises.TryGetValue(pawn, out Hediff_ChameleonDisguise active) && active == this)
+        if (HasAnyActive && ActiveDisguises.TryGetValue(pawn, out Hediff_ChameleonDisguise active) && active == this)
             ActiveDisguises.Remove(pawn);
-        if (sourceChameleon?.Target is Pawn source && RaidMembers.TryGetValue(source, out var members)
-            && members.TryGetValue(pawn, out Hediff_ChameleonDisguise member) && member == this)
-            members.Remove(pawn);
+        UntrackRaidMember(this);
 
         ChameleonDisguiseVisuals.Refresh(pawn);
     }

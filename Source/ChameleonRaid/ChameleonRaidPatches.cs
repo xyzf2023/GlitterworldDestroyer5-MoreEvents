@@ -1,4 +1,3 @@
-using System;
 using System.Reflection;
 using Verse;
 
@@ -21,6 +20,8 @@ internal static class ChameleonRaidPatches
         HarmonyHelper.Patch(typeof(Pawn).GetMethod(nameof(Pawn.Kill), [typeof(DamageInfo?), typeof(Hediff)]),
             typeof(ChameleonRaidPatches).GetMethod(nameof(BeforeKill), callbacks),
             typeof(ChameleonRaidPatches).GetMethod(nameof(AfterKill), callbacks));
+        HarmonyHelper.Patch(typeof(HediffSet).GetMethod(nameof(HediffSet.Clear)),
+            postfix: typeof(ChameleonRaidPatches).GetMethod(nameof(AfterHediffSetClear), callbacks));
         IncidentWorker_ChameleonRaidBase.Register(HarmonyHelper.Patch);
         ChameleonDisguiseInspection.Register(HarmonyHelper.Patch);
         ChameleonDisguiseVisuals.Register(HarmonyHelper.Patch);
@@ -28,10 +29,19 @@ internal static class ChameleonRaidPatches
         ChameleonDisguiseWeaponVisuals.Register(HarmonyHelper.Patch);
     }
 
+    private static void AfterHediffSetClear(HediffSet __instance)
+    {
+        if (Hediff_ChameleonDisguise.HasAnyActive)
+            Hediff_ChameleonDisguise.NotifyHediffSetCleared(__instance.pawn);
+    }
+
     private static void BeforeDamage(Thing __instance, out DamageState __state)
     {
         // 伤害结算中就可能生成甚至销毁尸体，提前保留受击地点与这次伪装。
         __state = default;
+        if (!Hediff_ChameleonDisguise.HasAnyActive)
+            return;
+
         if (__instance is Pawn { Dead: false } pawn && Hediff_ChameleonDisguise.For(pawn) is { } disguise)
         {
             Map map = pawn.MapHeld;
@@ -51,7 +61,8 @@ internal static class ChameleonRaidPatches
 
     private static void BeforeKill(Pawn __instance, out DamageState __state)
     {
-        __state = !__instance.Dead && Hediff_ChameleonDisguise.For(__instance) is { IsRaidDisguise: true } disguise
+        __state = Hediff_ChameleonDisguise.HasAnyActive && !__instance.Dead
+            && Hediff_ChameleonDisguise.For(__instance) is { IsRaidDisguise: true } disguise
             ? new DamageState(disguise, __instance.MapHeld, __instance.PositionHeld) : default;
     }
 
@@ -60,7 +71,8 @@ internal static class ChameleonRaidPatches
         if (!__instance.Dead)
             return;
 
-        Hediff_ChameleonDisguise.RevealRaidMembers(__instance);
+        if (Hediff_ChameleonDisguise.HasAnyRaidMembers)
+            Hediff_ChameleonDisguise.RevealRaidMembers(__instance);
         __state.Disguise?.Reveal(__state.Map, __state.Cell);
     }
 }

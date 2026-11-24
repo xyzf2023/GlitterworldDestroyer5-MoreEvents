@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -8,11 +7,44 @@ namespace xyzf.GD5ME.ChameleonRaid;
 
 public sealed class IncidentWorker_AllDisguisedRaid : IncidentWorker_ChameleonRaidBase
 {
+    private static readonly Action<Pawn, List<Pawn>> ApplyToRaidAction = Hediff_ChameleonDisguise.ApplyToRaid;
+
+    private readonly record struct SupportedStrategy(RaidStrategyDef Strategy, PawnsArrivalModeDef[] Arrivals);
+    private readonly record struct ArrivalChoice(PawnsArrivalModeDef Mode, float Weight);
+    private readonly record struct StrategyChoice(RaidStrategyDef Strategy, float Weight, List<ArrivalChoice> Arrivals);
+
+    private static SupportedStrategy[] cachedSupportedStrategies;
+
     protected override float RaidPointsMultiplier => MoreEventsMod.RaidStrength.allDisguisedRaid;
 
-    private readonly record struct ArrivalChoice(PawnsArrivalModeDef Mode, float Weight);
+    private static SupportedStrategy[] GetSupportedStrategies()
+    {
+        if (cachedSupportedStrategies != null)
+            return cachedSupportedStrategies;
 
-    private sealed record StrategyChoice(RaidStrategyDef Strategy, float Weight, List<ArrivalChoice> Arrivals);
+        List<RaidStrategyDef> all = DefDatabase<RaidStrategyDef>.AllDefsListForReading;
+        List<SupportedStrategy> result = new();
+        List<PawnsArrivalModeDef> modes = new();
+        for (int i = 0; i < all.Count; i++)
+        {
+            RaidStrategyDef strategy = all[i];
+            if (strategy.arriveModes.NullOrEmpty() || !UsesVanillaGroupGeneration(strategy))
+                continue;
+
+            modes.Clear();
+            for (int j = 0; j < strategy.arriveModes.Count; j++)
+            {
+                PawnsArrivalModeDef mode = strategy.arriveModes[j];
+                if (IsSupportedArrival(mode))
+                    modes.Add(mode);
+            }
+            if (modes.Count > 0)
+                result.Add(new SupportedStrategy(strategy, modes.ToArray()));
+        }
+
+        cachedSupportedStrategies = result.ToArray();
+        return cachedSupportedStrategies;
+    }
 
     protected override bool TryPrepareStrategy(IncidentParms parms, bool debug, bool select, float groupBasePoints)
     {
@@ -22,12 +54,83 @@ public sealed class IncidentWorker_AllDisguisedRaid : IncidentWorker_ChameleonRa
             return false;
         }
 
-        IEnumerable<StrategyChoice> choices = GetStrategyChoices(parms, groupBasePoints);
+        Map map = (Map)parms.target;
+        bool isSpace = map.Tile.LayerDef.isSpace;
+        SupportedStrategy[] strategies = GetSupportedStrategies();
+
         if (!select)
-            return choices.Any();
+        {
+            // 仅判定能否触发时命中首个可用策略与到达方式即短路返回，零列表分配。
+            for (int i = 0; i < strategies.Length; i++)
+            {
+                SupportedStrategy entry = strategies[i];
+                RaidStrategyDef strategy = entry.Strategy;
+                if (!strategy.Worker.CanUseWith(parms, parms.pawnGroupKind))
+                    continue;
+
+                float weight = strategy.Worker.SelectionWeightForFaction(map, parms.faction, parms.points);
+                if (!float.IsFinite(weight) || weight <= 0f)
+                    continue;
+
+                IncidentParms candidate = parms.ShallowCopy();
+                candidate.raidStrategy = strategy;
+                PawnsArrivalModeDef[] arrivals = entry.Arrivals;
+                for (int j = 0; j < arrivals.Length; j++)
+                {
+                    PawnsArrivalModeDef mode = arrivals[j];
+                    if (!mode.Worker.CanUseWith(candidate))
+                        continue;
+
+                    float arrivalWeight = mode.Worker.GetSelectionWeight(candidate);
+                    if (isSpace)
+                        arrivalWeight = Math.Max(arrivalWeight, mode.minSpaceSelectionWeight);
+
+                    if (float.IsFinite(arrivalWeight) && arrivalWeight > 0f && CanGenerateGroup(candidate, mode, groupBasePoints))
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        List<StrategyChoice> choices = new();
+        for (int i = 0; i < strategies.Length; i++)
+        {
+            SupportedStrategy entry = strategies[i];
+            RaidStrategyDef strategy = entry.Strategy;
+            if (!strategy.Worker.CanUseWith(parms, parms.pawnGroupKind))
+                continue;
+
+            float weight = strategy.Worker.SelectionWeightForFaction(map, parms.faction, parms.points);
+            if (!float.IsFinite(weight) || weight <= 0f)
+                continue;
+
+            IncidentParms candidate = parms.ShallowCopy();
+            candidate.raidStrategy = strategy;
+            List<ArrivalChoice> arrivals = null;
+            PawnsArrivalModeDef[] supportedModes = entry.Arrivals;
+            for (int j = 0; j < supportedModes.Length; j++)
+            {
+                PawnsArrivalModeDef mode = supportedModes[j];
+                if (!mode.Worker.CanUseWith(candidate))
+                    continue;
+
+                float arrivalWeight = mode.Worker.GetSelectionWeight(candidate);
+                if (isSpace)
+                    arrivalWeight = Math.Max(arrivalWeight, mode.minSpaceSelectionWeight);
+
+                if (float.IsFinite(arrivalWeight) && arrivalWeight > 0f && CanGenerateGroup(candidate, mode, groupBasePoints))
+                {
+                    arrivals ??= new List<ArrivalChoice>(supportedModes.Length);
+                    arrivals.Add(new ArrivalChoice(mode, arrivalWeight));
+                }
+            }
+
+            if (arrivals != null)
+                choices.Add(new StrategyChoice(strategy, weight, arrivals));
+        }
 
         // 先按派系权重抽策略，再按到达方式权重抽入口。原版执行沿用这两个结果。
-        if (!choices.ToList().TryRandomElementByWeight(choice => choice.Weight, out StrategyChoice selected)
+        if (!choices.TryRandomElementByWeight(choice => choice.Weight, out StrategyChoice selected)
             || !selected.Arrivals.TryRandomElementByWeight(arrival => arrival.Weight, out ArrivalChoice selectedArrival))
         {
             return false;
@@ -36,43 +139,6 @@ public sealed class IncidentWorker_AllDisguisedRaid : IncidentWorker_ChameleonRa
         parms.raidStrategy = selected.Strategy;
         parms.raidArrivalMode = selectedArrival.Mode;
         return parms.raidArrivalMode != PawnsArrivalModeDefOf.EdgeDrop || TryPrepareDropCenter(parms);
-    }
-
-    private static IEnumerable<StrategyChoice> GetStrategyChoices(IncidentParms parms, float groupBasePoints)
-    {
-        Map map = (Map)parms.target;
-        foreach (RaidStrategyDef strategy in DefDatabase<RaidStrategyDef>.AllDefs)
-        {
-            if (strategy.arriveModes.NullOrEmpty() || !strategy.arriveModes.Any(IsSupportedArrival)
-                || !UsesVanillaGroupGeneration(strategy)
-                || !strategy.Worker.CanUseWith(parms, parms.pawnGroupKind))
-            {
-                continue;
-            }
-
-            float weight = strategy.Worker.SelectionWeightForFaction(map, parms.faction, parms.points);
-            if (!float.IsFinite(weight) || weight <= 0f)
-                continue;
-
-            IncidentParms candidate = parms.ShallowCopy();
-            candidate.raidStrategy = strategy;
-            List<ArrivalChoice> arrivals = [];
-            foreach (PawnsArrivalModeDef mode in strategy.arriveModes)
-            {
-                if (!IsSupportedArrival(mode) || !mode.Worker.CanUseWith(candidate))
-                    continue;
-
-                float arrivalWeight = mode.Worker.GetSelectionWeight(candidate);
-                if (map.Tile.LayerDef.isSpace)
-                    arrivalWeight = Math.Max(arrivalWeight, mode.minSpaceSelectionWeight);
-
-                if (float.IsFinite(arrivalWeight) && arrivalWeight > 0f && CanGenerateGroup(candidate, mode, groupBasePoints))
-                    arrivals.Add(new ArrivalChoice(mode, arrivalWeight));
-            }
-
-            if (arrivals.Count > 0)
-                yield return new StrategyChoice(strategy, weight, arrivals);
-        }
     }
 
     private static bool UsesVanillaGroupGeneration(RaidStrategyDef strategy)
@@ -100,9 +166,7 @@ public sealed class IncidentWorker_AllDisguisedRaid : IncidentWorker_ChameleonRa
 
     protected override Action<Pawn, List<Pawn>> PrepareDisguises()
     {
-        List<PawnKindDef> appearances = Hediff_ChameleonDisguise.GetRaidAppearances();
-        return appearances.Count == 0 ? null
-            : (boss, ordinary) => Hediff_ChameleonDisguise.ApplyToRaid(boss, ordinary, appearances);
+        return Hediff_ChameleonDisguise.HasAnyRaidAppearance() ? ApplyToRaidAction : null;
     }
 
     protected override string GetLetterText(IncidentParms parms, List<Pawn> pawns)

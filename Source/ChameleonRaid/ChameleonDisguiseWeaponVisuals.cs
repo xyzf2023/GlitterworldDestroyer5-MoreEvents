@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using GD3;
 using RimWorld;
 using UnityEngine;
@@ -10,8 +10,6 @@ namespace xyzf.GD5ME.ChameleonRaid;
 
 internal static class ChameleonDisguiseWeaponVisuals
 {
-    private static readonly ConditionalWeakTable<Hediff_ChameleonDisguise, ThingWithComps> DrawWeapons = new();
-
     internal static void Register(Action<MethodBase, MethodInfo, MethodInfo> patch)
     {
         patch(typeof(PawnRenderUtility).GetMethod(nameof(PawnRenderUtility.DrawEquipmentAndApparelExtras)),
@@ -21,58 +19,87 @@ internal static class ChameleonDisguiseWeaponVisuals
 
     private static bool DrawDisguisedEquipment(Pawn pawn, Vector3 drawPos, Rot4 facing, PawnRenderFlags flags)
     {
-        if (!pawn.Spawned || pawn.Dead || flags.FlagSet(PawnRenderFlags.Portrait)
-            || Hediff_ChameleonDisguise.For(pawn) is not { DisguiseKind: not null } disguise)
+        if (!Hediff_ChameleonDisguise.HasAnyActive || !pawn.Spawned || pawn.Dead
+            || flags.FlagSet(PawnRenderFlags.Portrait)
+            || Hediff_ChameleonDisguise.For(pawn) is not { } disguise)
             return true;
 
-        if (disguise.IsRaidDisguise && pawn.CurJob?.def?.neverShowWeapon == false
-            && !flags.FlagSet(PawnRenderFlags.NeverAimWeapon)
-            && pawn.stances?.curStance is Stance_Busy { neverAimWeapon: false, focusTarg.IsValid: true } stance
+        bool showWeapon = pawn.CurJob?.def?.neverShowWeapon == false;
+        Stance_Busy stance = pawn.stances?.curStance as Stance_Busy;
+        bool aiming = !flags.FlagSet(PawnRenderFlags.NeverAimWeapon)
+            && stance is { neverAimWeapon: false, focusTarg.IsValid: true };
+
+        if (disguise.IsRaidDisguise && showWeapon && aiming
             && pawn.equipment?.Primary is { def.IsRangedWeapon: true } realWeapon
             && stance.verb is { IsMeleeAttack: false } verb && verb.EquipmentSource == realWeapon
             && IsMeleeAppearance(disguise))
             return true;
 
-        if (disguise.Weapon is { graphicData: not null, defName: not "Gun_SeedreaperMaw" }
-            && pawn.CurJob?.def?.neverShowWeapon == false)
+        if (showWeapon && disguise.Weapon is { graphicData: not null, defName: not "Gun_SeedreaperMaw" })
         {
-            DrawWeapon(pawn, drawPos, facing, flags, disguise);
+            DrawWeapon(pawn, drawPos, facing, aiming, stance, disguise);
         }
 
         if (pawn.apparel != null)
         {
-            foreach (Apparel apparel in pawn.apparel.WornApparel)
-                apparel.DrawWornExtras();
+            List<Apparel> worn = pawn.apparel.WornApparel;
+            for (int i = 0; i < worn.Count; i++)
+                worn[i].DrawWornExtras();
         }
         return false;
     }
 
     private static bool IsMeleeAppearance(Hediff_ChameleonDisguise disguise)
     {
+        if (disguise.MeleeAppearanceResolved)
+            return disguise.CachedIsMeleeAppearance;
+
         PawnKindDef kind = disguise.DisguiseKind;
         ThingDef race = kind?.race;
-        if (race == null || race.Verbs.Exists(verb => !verb.IsMeleeAttack))
-            return false;
+        bool melee = false;
+        if (race != null)
+        {
+            bool hasRangedVerb = false;
+            List<VerbProperties> verbs = race.Verbs;
+            for (int i = 0; i < verbs.Count; i++)
+            {
+                if (!verbs[i].IsMeleeAttack)
+                {
+                    hasRangedVerb = true;
+                    break;
+                }
+            }
+            if (!hasRangedVerb)
+            {
+                // 无武器不等于近战：有武器标签的机型可能原本使用远程武器。
+                melee = disguise.Weapon != null ? disguise.Weapon.IsMeleeWeapon
+                    : kind.weaponTags.NullOrEmpty() && !race.tools.NullOrEmpty();
+            }
+        }
 
-        // 无武器不等于近战：有武器标签的机型可能原本使用远程武器。
-        return disguise.Weapon != null ? disguise.Weapon.IsMeleeWeapon
-            : kind.weaponTags.NullOrEmpty() && !race.tools.NullOrEmpty();
+        disguise.CachedIsMeleeAppearance = melee;
+        disguise.MeleeAppearanceResolved = true;
+        return melee;
     }
 
-    private static void DrawWeapon(Pawn pawn, Vector3 drawPos, Rot4 facing, PawnRenderFlags flags,
+    private static void DrawWeapon(Pawn pawn, Vector3 drawPos, Rot4 facing, bool aiming, Stance_Busy stance,
         Hediff_ChameleonDisguise disguise)
     {
-        Stance_Busy stance = pawn.stances?.curStance as Stance_Busy;
-        bool aiming = !flags.FlagSet(PawnRenderFlags.NeverAimWeapon)
-            && stance is { neverAimWeapon: false, focusTarg.IsValid: true };
         bool carryOpenly = PawnRenderUtility.CarryWeaponOpenly(pawn);
         if (!aiming && !carryOpenly)
             return;
 
-        ThingWithComps weapon = DrawWeapons.GetValue(disguise, CreateDrawWeapon);
-        var stages = disguise.DisguiseKind.race.race.lifeStageAges;
-        float distanceFactor = stages is { Count: > 0 } ? stages[^1].def.equipmentDrawDistanceFactor : 1f;
-        if (carryOpenly && weapon.def.GetModExtension<ModExtension_WeaponDrawOffset>() is { } offsets)
+        ThingWithComps weapon = disguise.CachedDrawWeapon ??= CreateDrawWeapon(disguise);
+        if (!disguise.WeaponDrawMetricsResolved)
+        {
+            var stages = disguise.DisguiseKind.race.race.lifeStageAges;
+            disguise.CachedWeaponDistanceFactor = stages is { Count: > 0 } ? stages[^1].def.equipmentDrawDistanceFactor : 1f;
+            disguise.CachedWeaponDrawOffset = weapon.def.GetModExtension<ModExtension_WeaponDrawOffset>();
+            disguise.WeaponDrawMetricsResolved = true;
+        }
+
+        float distanceFactor = disguise.CachedWeaponDistanceFactor;
+        if (carryOpenly && disguise.CachedWeaponDrawOffset is { } offsets)
         {
             // GD5 通过装备容器定位持有者，绘图用物件没有容器，直接沿用该武器的四向偏移。
             drawPos += facing.AsInt switch

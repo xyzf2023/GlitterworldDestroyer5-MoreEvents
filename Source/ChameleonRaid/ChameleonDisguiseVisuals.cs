@@ -13,7 +13,7 @@ internal static class ChameleonDisguiseVisuals
     private const BindingFlags StaticPrivate = BindingFlags.Static | BindingFlags.NonPublic;
     private static readonly ConditionalWeakTable<PawnKindDef, Appearance> Appearances = new();
 
-    private sealed record Appearance(Graphic Body, Graphic Silhouette, Graphic_Shadow SpecialShadow)
+    internal sealed record Appearance(Graphic Body, Graphic Silhouette, Graphic_Shadow SpecialShadow)
     {
         private Graphic silhouetteMaterialGraphic;
 
@@ -99,16 +99,23 @@ internal static class ChameleonDisguiseVisuals
 
     private static Appearance AppearanceFor(Pawn pawn)
     {
-        if (Hediff_ChameleonDisguise.KindFor(pawn) is not { } kind || pawn.Dead)
+        if (!Hediff_ChameleonDisguise.HasAnyActive || pawn.Dead
+            || Hediff_ChameleonDisguise.For(pawn) is not { } disguise)
             return null;
 
-        Appearance appearance = Appearances.GetValue(kind, CreateAppearance);
-        return appearance.Body == null ? null : appearance;
+        if (!disguise.AppearanceResolved)
+        {
+            Appearance resolved = Appearances.GetValue(disguise.DisguiseKind, CreateAppearance);
+            disguise.CachedAppearance = resolved.Body == null ? null : resolved;
+            disguise.AppearanceResolved = true;
+        }
+        return disguise.CachedAppearance;
     }
 
     private static bool GetDisguisedBody(PawnRenderNode_AnimalPart __instance, Pawn pawn, ref Graphic __result)
     {
-        if (__instance.Props.tagDef != PawnRenderNodeTagDefOf.Body || AppearanceFor(pawn) is not { } appearance)
+        if (!Hediff_ChameleonDisguise.HasAnyActive || __instance.Props.tagDef != PawnRenderNodeTagDefOf.Body
+            || AppearanceFor(pawn) is not { } appearance)
             return true;
 
         // 原版机体节点同时用此图形选取方向材质和确定网格尺寸。
@@ -118,7 +125,7 @@ internal static class ChameleonDisguiseVisuals
 
     private static bool DrawDisguisedShadow(Pawn ___pawn, Vector3 drawLoc)
     {
-        if (AppearanceFor(___pawn) is not { } appearance || ___pawn.Flying
+        if (!Hediff_ChameleonDisguise.HasAnyActive || AppearanceFor(___pawn) is not { } appearance || ___pawn.Flying
             || ___pawn.Swimming || ___pawn.DrawNonHumanlikeSwimmingGraphic
             || (appearance.SpecialShadow == null && ___pawn.RaceProps.specialShadowData == null))
             return true;
@@ -130,13 +137,13 @@ internal static class ChameleonDisguiseVisuals
 
     private static void SetDisguisedSilhouette(Pawn ___pawn, ref Graphic ___silhouetteGraphic)
     {
-        if (AppearanceFor(___pawn) is { } appearance)
+        if (Hediff_ChameleonDisguise.HasAnyActive && AppearanceFor(___pawn) is { } appearance)
             ___silhouetteGraphic = appearance.Silhouette;
     }
 
     private static bool GetDisguisedSilhouetteMaterial(Thing thing, ref (Mesh mesh, Material material) __result)
     {
-        if (thing is not Pawn pawn || AppearanceFor(pawn) is not { } appearance)
+        if (!Hediff_ChameleonDisguise.HasAnyActive || thing is not Pawn pawn || AppearanceFor(pawn) is not { } appearance)
             return true;
 
         // 原版按真实种族缓存剪影材质。按伪装型号缓存，避免同种魔君在不同伪装间串用材质。
