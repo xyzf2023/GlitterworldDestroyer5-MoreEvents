@@ -85,7 +85,7 @@ internal sealed class Dialog_MechPitDisposal : Window
 
     private void RequestConfirmation()
     {
-        if (!pit.Spawned || !transferables.Exists(transferable => transferable.CountToTransfer > 0))
+        if (!pit.Spawned || !HasSelectedItems())
         {
             Confirm();
             return;
@@ -93,6 +93,16 @@ internal sealed class Dialog_MechPitDisposal : Window
 
         Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
             "GD5ME_MechPitDisposalConfirm".Translate(), Confirm, destructive: true));
+    }
+
+    private bool HasSelectedItems()
+    {
+        for (int i = 0; i < transferables.Count; i++)
+        {
+            if (transferables[i].CountToTransfer > 0)
+                return true;
+        }
+        return false;
     }
 
     private void Confirm()
@@ -113,14 +123,26 @@ internal sealed class Dialog_MechPitDisposal : Window
         Map map = pit.Map;
         transferables = pit.GetDisposalTransferables();
         HashSet<Thing> seen = new();
-        foreach (TransferableOneWay transferable in transferables)
-            transferable.things.RemoveAll(thing => !Building_MechPit.CanDispose(thing) || !seen.Add(thing));
-        transferables.RemoveAll(transferable => !transferable.HasAnyThing);
+        // GetDisposalTransferables 返回的物品均已通过 CanDispose 校验，此处只做去重。
+        for (int i = transferables.Count - 1; i >= 0; i--)
+        {
+            TransferableOneWay transferable = transferables[i];
+            List<Thing> things = transferable.things;
+            for (int j = things.Count - 1; j >= 0; j--)
+            {
+                if (!seen.Add(things[j]))
+                    things.RemoveAt(j);
+            }
+            if (!transferable.HasAnyThing)
+                transferables.RemoveAt(i);
+        }
 
         // 正在搬运的物品由巨坑提供，其余沿用原版传送门的物品范围和分组。
         bool isPocketMap = map.IsPocketMap;
-        foreach (Thing thing in CaravanFormingUtility.AllReachableColonyItems(map, isPocketMap, isPocketMap))
+        List<Thing> colonyItems = CaravanFormingUtility.AllReachableColonyItems(map, isPocketMap, isPocketMap);
+        for (int i = 0; i < colonyItems.Count; i++)
         {
+            Thing thing = colonyItems[i];
             if (!pit.CanCollectDisposalThing(thing) || !seen.Add(thing))
                 continue;
 
@@ -135,8 +157,11 @@ internal sealed class Dialog_MechPitDisposal : Window
             transferable.things.Add(thing);
         }
 
-        foreach (TransferableOneWay transferable in transferables)
+        for (int i = 0; i < transferables.Count; i++)
+        {
+            TransferableOneWay transferable = transferables[i];
             transferable.ForceTo(transferable.ClampAmount(transferable.CountToTransfer));
+        }
 
         itemsTransfer = new TransferableOneWayWidget(transferables, null, null,
             "TransferMapPortalColonyThingCountTip".Translate(), drawMass: true,

@@ -25,8 +25,9 @@ public sealed partial class Building_MechPit : Crater, IThingHolder
             || leader.Spawned || !pendingMechanoids.TryAddOrTransfer(leader, false))
             return false;
 
-        foreach (Pawn follower in followers)
+        for (int i = 0; i < followers.Count; i++)
         {
+            Pawn follower = followers[i];
             if (follower == null || follower.Destroyed || follower.Spawned
                 || !pendingMechanoids.TryAddOrTransfer(follower, false))
                 return false;
@@ -47,15 +48,15 @@ public sealed partial class Building_MechPit : Crater, IThingHolder
         EffecterDefOf.ImpactDustCloud.Spawn(Position, map).Cleanup();
         if (Find.CurrentMap == map)
             Find.CameraDriver.shaker.DoShake(0.1f, 120);
-        if (ModsConfig.AnomalyActive)
-            DefDatabase<SoundDef>.GetNamedSilentFail("PitGateOpen")?.PlayOneShot(SoundInfo.InMap(this));
+        MechPitDefOf.PitGateOpen?.PlayOneShot(SoundInfo.InMap(this));
 
         if (raidFaction == null || raidLeader == null || raidLeader.Destroyed)
             return;
 
-        List<Pawn> followers = new();
-        foreach (Pawn pawn in pendingMechanoids)
+        List<Pawn> followers = new(pendingMechanoids.Count);
+        for (int i = 0; i < pendingMechanoids.Count; i++)
         {
+            Pawn pawn = pendingMechanoids[i];
             if (pawn != raidLeader)
                 followers.Add(pawn);
         }
@@ -69,16 +70,29 @@ public sealed partial class Building_MechPit : Crater, IThingHolder
         pendingMechanoids.ClearAndDestroyContents();
     }
 
-    protected override void Tick()
+    public override void TickRare()
     {
-        base.Tick();
-        if (Spawned && Find.TickManager.TicksGame >= collapseTick)
+        base.TickRare();
+        if (!Spawned)
+            return;
+
+        if (Find.TickManager.TicksGame >= collapseTick)
         {
-            Messages.Message("GD5ME_MechPitCollapsed".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent, historical: false);
-            FillIn();
+            Collapse();
+            return;
         }
-        if (Spawned && HasDisposalOrders && this.IsHashIntervalTick(60))
+        if (HasDisposalOrders)
             TickDisposalOrders();
+    }
+
+    private void Collapse()
+    {
+        if (!Spawned)
+            return;
+
+        Messages.Message("GD5ME_MechPitCollapsed".Translate(), new TargetInfo(Position, Map),
+            MessageTypeDefOf.NeutralEvent, historical: false);
+        FillIn();
     }
 
     public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
@@ -87,7 +101,7 @@ public sealed partial class Building_MechPit : Crater, IThingHolder
         if (Destroyed)
         {
             pendingMechanoids.ClearAndDestroyContents();
-            disposalOrders.Clear();
+            ClearDisposalOrders();
         }
     }
 
@@ -106,7 +120,7 @@ public sealed partial class Building_MechPit : Crater, IThingHolder
                 yield return new Command_Action
                 {
                     defaultLabel = "DEV：立刻自然坍塌",
-                    action = () => collapseTick = Find.TickManager.TicksGame
+                    action = Collapse
                 };
             }
 

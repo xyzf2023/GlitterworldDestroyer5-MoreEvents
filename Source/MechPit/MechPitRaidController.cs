@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -20,7 +19,7 @@ public sealed class MechPitRaidController : MapComponent, IThingHolder
     }
 
     internal bool StartRaid(IntVec3 center, CellRect pitRect, Faction faction, Pawn leader,
-        IEnumerable<Pawn> followers)
+        List<Pawn> followers)
     {
         if (faction == null || !center.InBounds(map) || !CanQueue(leader))
             return false;
@@ -37,6 +36,9 @@ public sealed class MechPitRaidController : MapComponent, IThingHolder
 
     public override void MapComponentTick()
     {
+        if (raids.Count == 0)
+            return;
+
         int tick = Find.TickManager.TicksGame;
         for (int i = raids.Count - 1; i >= 0; i--)
         {
@@ -86,17 +88,16 @@ public sealed class MechPitRaidController : MapComponent, IThingHolder
         }
 
         public bool Prepare(IntVec3 center, CellRect pitRect, Faction raidFaction, Pawn leader,
-            IEnumerable<Pawn> followers)
+            List<Pawn> followers)
         {
-            // 先取快照，调用方可能从同一个持有容器枚举随行单位。
-            List<Pawn> followerPawns = followers?.ToList();
             if (!pending.TryAddOrTransfer(leader, false))
                 return false;
 
-            if (followerPawns != null)
+            if (followers != null)
             {
-                foreach (Pawn pawn in followerPawns)
+                for (int i = 0; i < followers.Count; i++)
                 {
+                    Pawn pawn = followers[i];
                     if (CanQueue(pawn) && pawn.holdingOwner != pending)
                         pending.TryAddOrTransfer(pawn, false);
                 }
@@ -108,7 +109,7 @@ public sealed class MechPitRaidController : MapComponent, IThingHolder
             faction = raidFaction;
             int followerCount = pending.Count - 1;
             followerInterval = followerCount > 0
-                ? Math.Max(1, (EmergenceDuration.TicksToSeconds() / followerCount).SecondsToTicks())
+                ? Math.Max(1, EmergenceDuration / followerCount)
                 : DefaultFollowerInterval;
             nextLaunchTick = Find.TickManager.TicksGame + LeaderDelay;
             return true;
@@ -127,7 +128,11 @@ public sealed class MechPitRaidController : MapComponent, IThingHolder
             }
 
             // 飞行器仍持有单位时尚未落地；失去飞行器或死亡的单位也不再阻塞队列。
-            airborne.RemoveAll(IsFlightOver);
+            for (int i = airborne.Count - 1; i >= 0; i--)
+            {
+                if (IsFlightOver(airborne[i]))
+                    airborne.RemoveAt(i);
+            }
 
             if (pending.Any && tick >= nextLaunchTick && (followersStarted || airborne.Count == 0))
             {
@@ -212,18 +217,80 @@ public sealed class MechPitRaidController : MapComponent, IThingHolder
 
         private IntVec3 FindFallbackLandingCell()
         {
+            Map map = Map;
+            IntVec3 size = map.Size;
+            int maxRing = Math.Max(
+                Math.Max(pitCenter.x, size.x - 1 - pitCenter.x),
+                Math.Max(pitCenter.z, size.z - 1 - pitCenter.z));
+
             IntVec3 nearest = IntVec3.Invalid;
-            int nearestDistance = int.MaxValue;
-            foreach (IntVec3 cell in Map.AllCells)
+            int nearestDistSq = int.MaxValue;
+            // 从落地半径外圈起逐环向外扩散，找到合法格且外环不可能更近时立即终止。
+            for (int ring = Math.Max(1, landingRadius + 1); ring <= maxRing; ring++)
             {
-                int distance = (cell - pitCenter).LengthHorizontalSquared;
-                if (distance < nearestDistance && IsLandingCell(cell))
-                {
-                    nearest = cell;
-                    nearestDistance = distance;
-                }
+                if (nearest.IsValid && ring * ring >= nearestDistSq)
+                    break;
+
+                int minX = Math.Max(0, pitCenter.x - ring);
+                int maxX = Math.Min(size.x - 1, pitCenter.x + ring);
+                int minZ = Math.Max(0, pitCenter.z - ring);
+                int maxZ = Math.Min(size.z - 1, pitCenter.z + ring);
+
+                int topZ = pitCenter.z + ring;
+                if (topZ < size.z)
+                    CheckHorizontalEdge(minX, maxX, topZ, ref nearest, ref nearestDistSq);
+
+                int bottomZ = pitCenter.z - ring;
+                if (bottomZ >= 0)
+                    CheckHorizontalEdge(minX, maxX, bottomZ, ref nearest, ref nearestDistSq);
+
+                int leftX = pitCenter.x - ring;
+                if (leftX >= 0)
+                    CheckVerticalEdge(leftX, Math.Max(minZ, bottomZ + 1), Math.Min(maxZ, topZ - 1), ref nearest, ref nearestDistSq);
+
+                int rightX = pitCenter.x + ring;
+                if (rightX < size.x)
+                    CheckVerticalEdge(rightX, Math.Max(minZ, bottomZ + 1), Math.Min(maxZ, topZ - 1), ref nearest, ref nearestDistSq);
             }
             return nearest;
+        }
+
+        private void CheckHorizontalEdge(int minX, int maxX, int z, ref IntVec3 nearest, ref int nearestDistSq)
+        {
+            int dz = z - pitCenter.z;
+            int dzSq = dz * dz;
+            for (int x = minX; x <= maxX; x++)
+            {
+                int dx = x - pitCenter.x;
+                int distSq = dx * dx + dzSq;
+                if (distSq >= nearestDistSq)
+                    continue;
+                IntVec3 cell = new(x, 0, z);
+                if (IsLandingCell(cell))
+                {
+                    nearest = cell;
+                    nearestDistSq = distSq;
+                }
+            }
+        }
+
+        private void CheckVerticalEdge(int x, int minZ, int maxZ, ref IntVec3 nearest, ref int nearestDistSq)
+        {
+            int dx = x - pitCenter.x;
+            int dxSq = dx * dx;
+            for (int z = minZ; z <= maxZ; z++)
+            {
+                int dz = z - pitCenter.z;
+                int distSq = dxSq + dz * dz;
+                if (distSq >= nearestDistSq)
+                    continue;
+                IntVec3 cell = new(x, 0, z);
+                if (IsLandingCell(cell))
+                {
+                    nearest = cell;
+                    nearestDistSq = distSq;
+                }
+            }
         }
 
         private void AddToLord(Pawn pawn)
@@ -239,10 +306,7 @@ public sealed class MechPitRaidController : MapComponent, IThingHolder
         private void NotifyFollowersArriving()
         {
             TargetInfo target = new(pitCenter, Map);
-            SoundDef sound = ModsConfig.AnomalyActive
-                ? DefDatabase<SoundDef>.GetNamedSilentFail("Pawn_Fleshbeast_EmergeFromPitGate")
-                : null;
-            sound ??= DefDatabase<SoundDef>.GetNamedSilentFail("Tunnel_End");
+            SoundDef sound = MechPitDefOf.Pawn_Fleshbeast_EmergeFromPitGate ?? MechPitDefOf.Tunnel_End;
             sound?.PlayOneShot(SoundInfo.InMap(target));
             Find.LetterStack.ReceiveLetter("GD5ME_MechPitAttackLabel".Translate(), "GD5ME_MechPitAttackText".Translate(),
                 LetterDefOf.ThreatBig, target, faction);
@@ -334,8 +398,10 @@ public sealed class LordJob_MechPitAssault : LordJob
         public override void UpdateAllDuties()
         {
             DutyDef duty = MechPitDefOf.GD5ME_MechTunnelAssault;
-            foreach (Pawn pawn in lord.ownedPawns)
+            List<Pawn> owned = lord.ownedPawns;
+            for (int i = 0; i < owned.Count; i++)
             {
+                Pawn pawn = owned[i];
                 if (pawn.mindState == null || pawn.mindState.duty?.def == duty)
                     continue;
 

@@ -7,7 +7,7 @@
     <thingClass>xyzf.GD5ME.MechPit.Building_MechPit</thingClass>
     <size>(8, 8)</size>
     <useHitPoints>false</useHitPoints>
-    <tickerType>Normal</tickerType>
+    <tickerType>Rare</tickerType>
     <rotatable>false</rotatable>
     <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
     <canOverlapZones>false</canOverlapZones>

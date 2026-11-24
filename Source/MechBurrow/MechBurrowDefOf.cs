@@ -8,6 +8,10 @@ public static class MechBurrowDefOf
 {
     public static ThingDef GD5ME_MechBurrow;
     public static ThingDef GD5ME_MechBurrowSpawner;
+    public static EffecterDef EmergencePointSustained2X2;
+
+    [MayRequireBiotech]
+    public static PawnKindDef Mech_Tunneler;
 
     static MechBurrowDefOf()
     {

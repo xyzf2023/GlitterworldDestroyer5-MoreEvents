@@ -44,8 +44,9 @@ namespace xyzf.GD5ME.MechBurrow
                 return;
             }
 
-            foreach (Pawn pawn in emergingMechanoids)
+            for (int i = 0; i < emergingMechanoids.Count; i++)
             {
+                Pawn pawn = emergingMechanoids[i];
                 if (pawn != null && !pawn.Destroyed && !pawn.Spawned && pawn.holdingOwner != pendingMechanoids)
                 {
                     pendingMechanoids.TryAddOrTransfer(pawn, false);
@@ -65,13 +66,14 @@ namespace xyzf.GD5ME.MechBurrow
             // 3x3 坑洞向内收缩 1 格即中心起跳点，避免按大坑尺寸收缩导致矩形宽高反转。
             CellRect emergenceRect = GenAdj.OccupiedRect(Position, Rot4.North, def.Size).ContractedBy(1);
             bool hasEmergenceRect = emergenceRect.Width > 0 && emergenceRect.Height > 0;
-            List<Thing> thingsToSpawn = new List<Thing>();
-            List<IntVec3> spawnPositions = new List<IntVec3>();
+            List<Thing> thingsToSpawn = new List<Thing>(emergingMechanoids.Count);
+            List<IntVec3> spawnPositions = new List<IntVec3>(emergingMechanoids.Count);
 
             // 提交后由地图保存飞行器与剩余队列，洞口填平不再影响出怪。
             spawnQueueSubmitted = true;
-            foreach (Pawn pawn in emergingMechanoids)
+            for (int i = 0; i < emergingMechanoids.Count; i++)
             {
+                Pawn pawn = emergingMechanoids[i];
                 if (pawn == null || pawn.Destroyed)
                 {
                     continue;
@@ -114,9 +116,9 @@ namespace xyzf.GD5ME.MechBurrow
             map.deferredSpawner.AddRequest(request);
         }
 
-        protected override void Tick()
+        public override void TickLong()
         {
-            base.Tick();
+            base.TickLong();
             if (Spawned && Find.TickManager.TicksGame > collapseTick)
             {
                 Messages.Message("GD5ME_MechBurrowCollapsed".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent,

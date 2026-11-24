@@ -6,7 +6,7 @@
     <description>机械族掘出的地下通道。洞壁过于陡峭，无法攀爬。它本身就不稳定，一段时间后便会坍塌。</description>
     <thingClass>xyzf.GD5ME.MechBurrow.Building_MechBurrow</thingClass>
     <size>(3, 3)</size>
-    <tickerType>Normal</tickerType>
+    <tickerType>Long</tickerType>
     <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
     <graphicData>
       <graphicClass>Graphic_Random</graphicClass>

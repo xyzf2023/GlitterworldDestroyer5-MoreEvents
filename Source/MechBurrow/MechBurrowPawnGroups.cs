@@ -9,31 +9,68 @@ internal static class MechBurrowPawnGroups
 {
     internal const float PointsPerBurrow = 1000f;
 
-    internal static List<PawnGroupMaker> GetEligibleGroups(PawnGroupMakerParms parms)
-    {
-        List<PawnGroupMaker> result = new();
-        if (parms.faction?.def.pawnGroupMakers == null)
-            return result;
+    private static readonly Dictionary<FactionDef, PawnGroupMaker[]> FilteredGroupCache = new();
 
-        foreach (PawnGroupMaker original in parms.faction.def.pawnGroupMakers)
+    private static PawnGroupMaker[] GetFilteredGroups(FactionDef factionDef)
+    {
+        if (FilteredGroupCache.TryGetValue(factionDef, out PawnGroupMaker[] cached))
+            return cached;
+
+        List<PawnGroupMaker> source = factionDef.pawnGroupMakers;
+        if (source.NullOrEmpty())
         {
+            cached = System.Array.Empty<PawnGroupMaker>();
+            FilteredGroupCache[factionDef] = cached;
+            return cached;
+        }
+
+        List<PawnGroupMaker> result = new();
+        for (int i = 0; i < source.Count; i++)
+        {
+            PawnGroupMaker original = source[i];
             if (original.kindDef != PawnGroupKindDefOf.Combat || original.options == null)
                 continue;
 
-            // 只创建本事件的临时编组，不修改派系共享的原版或其他模组定义。
-            PawnGroupMaker filtered = new()
+            List<PawnGenOption> filteredOptions = new();
+            for (int j = 0; j < original.options.Count; j++)
+            {
+                PawnGenOption option = original.options[j];
+                if (IsAllowed(option))
+                    filteredOptions.Add(option);
+            }
+            if (filteredOptions.Count == 0)
+                continue;
+
+            // 只创建本事件的缓存只读编组，不修改派系共享的原版或其他模组定义。
+            result.Add(new PawnGroupMaker
             {
                 kindDef = original.kindDef,
                 commonality = original.commonality,
                 disallowedStrategies = original.disallowedStrategies,
                 maxTotalPoints = original.maxTotalPoints,
-                options = original.options.Where(IsAllowed).ToList(),
+                options = filteredOptions,
                 traders = original.traders,
                 carriers = original.carriers,
                 guards = original.guards
-            };
-            if (filtered.options.Count > 0 && filtered.CanGenerateFrom(parms))
-                result.Add(filtered);
+            });
+        }
+
+        cached = result.ToArray();
+        FilteredGroupCache[factionDef] = cached;
+        return cached;
+    }
+
+    internal static List<PawnGroupMaker> GetEligibleGroups(PawnGroupMakerParms parms)
+    {
+        List<PawnGroupMaker> result = new();
+        if (parms.faction == null)
+            return result;
+
+        PawnGroupMaker[] cached = GetFilteredGroups(parms.faction.def);
+        for (int i = 0; i < cached.Length; i++)
+        {
+            if (cached[i].CanGenerateFrom(parms))
+                result.Add(cached[i]);
         }
         return result;
     }

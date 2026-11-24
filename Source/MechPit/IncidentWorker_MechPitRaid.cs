@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using GD3;
 using RimWorld;
 using Verse;
@@ -38,9 +37,17 @@ public sealed class IncidentWorker_MechPitRaid : IncidentWorker
         Rand.PushState();
         try
         {
-            return TryPrepareRaid(parms, debug: false, out _, out PawnGroupMakerParms groupParms)
-                && groupParms.faction.def.pawnGroupMakers.Any(group => group.kindDef == groupParms.groupKind
-                    && group.commonality > 0f && group.CanGenerateFrom(groupParms));
+            if (!TryPrepareRaid(parms, debug: false, out _, out PawnGroupMakerParms groupParms))
+                return false;
+
+            List<PawnGroupMaker> makers = groupParms.faction.def.pawnGroupMakers;
+            for (int i = 0; i < makers.Count; i++)
+            {
+                PawnGroupMaker group = makers[i];
+                if (group.kindDef == groupParms.groupKind && group.commonality > 0f && group.CanGenerateFrom(groupParms))
+                    return true;
+            }
+            return false;
         }
         finally
         {
@@ -145,23 +152,17 @@ public sealed class IncidentWorker_MechPitRaid : IncidentWorker
 
     private static void DiscardPreparation(MechPitGroundSpawner spawner, Pawn leader, List<Pawn> followers)
     {
-        foreach (Pawn pawn in followers)
+        for (int i = 0; i < followers.Count; i++)
         {
-            if (!pawn.Destroyed)
-            {
-                pawn.Destroy();
-            }
+            if (!followers[i].Destroyed)
+                followers[i].Destroy();
         }
 
         if (leader is { Destroyed: false })
-        {
             leader.Destroy();
-        }
 
         if (spawner is not { Destroyed: false })
-        {
             return;
-        }
 
         bool previousAllowDestroy = Thing.allowDestroyNonDestroyable;
         try

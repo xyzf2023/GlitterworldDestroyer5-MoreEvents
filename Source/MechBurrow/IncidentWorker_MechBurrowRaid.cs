@@ -121,7 +121,7 @@ public sealed class IncidentWorker_MechBurrowRaid : IncidentWorker
     {
         map = parms.target as Map;
         faction = Faction.OfMechanoids;
-        tunneler = DefDatabase<PawnKindDef>.GetNamedSilentFail("Mech_Tunneler");
+        tunneler = MechBurrowDefOf.Mech_Tunneler;
         return map != null && map.IsPlayerHome
             && faction != null && faction.HostileTo(Faction.OfPlayer) && tunneler != null
             && MechBurrowDefOf.GD5ME_MechBurrow != null
