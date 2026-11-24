@@ -9,8 +9,13 @@ namespace xyzf.GD5ME.MechPit;
 
 public sealed partial class Building_MechPit
 {
-    private static Texture2D cachedDisposalIcon;
-    private static Texture2D DisposalIcon => cachedDisposalIcon ??= ContentFinder<Texture2D>.Get("UI/Commands/EnterCave");
+    [StaticConstructorOnStartup]
+    private static class DisposalTextures
+    {
+        internal static readonly Texture2D DisposalIcon = ContentFinder<Texture2D>.Get("UI/Commands/EnterCave");
+    }
+
+    private static Texture2D DisposalIcon => DisposalTextures.DisposalIcon;
     private static Texture2D CancelDisposalIcon => TexCommand.ClearPrioritizedWork;
 
     // 主线程复用的临时容器，避免高频搜索弃置物品时反复分配字典与列表。
