@@ -25,15 +25,18 @@ internal static class LastStandMapVisibility
             Callback(nameof(CanShowMessage)));
     }
 
-    private static bool Hidden(Map map) => map?.Parent is LastStandSite { BackgroundActive: true };
-    private static bool CanSelectMap(Map value) => !Hidden(value) || LastStandPlayerArrival.IsGravshipLandingMap(value);
+    private static bool Hidden(Map map) => LastStandEnvironment.IsBackgroundMap(map);
+    private static bool CanSelectMap(Map value) => !LastStandEnvironment.HasActiveBackground || !Hidden(value) || LastStandPlayerArrival.IsGravshipLandingMap(value);
 
-    private static void FilterIncidentTargets(List<IIncidentTarget> __result) =>
-        __result.RemoveAll(static target => target is Map map && Hidden(map));
+    private static void FilterIncidentTargets(List<IIncidentTarget> __result)
+    {
+        if (LastStandEnvironment.HasActiveBackground)
+            __result.RemoveAll(static target => target is Map map && Hidden(map));
+    }
 
     // 地点信件仍然可见；只隐藏能让玩家看到未到访地图内部的战斗通知。
-    private static bool CanShowLetter(Letter let) => !OnlyHiddenCells(let.lookTargets);
-    private static bool CanShowMessage(Message msg) => !OnlyHiddenCells(msg.lookTargets);
+    private static bool CanShowLetter(Letter let) => !LastStandEnvironment.HasActiveBackground || let == null || !OnlyHiddenCells(let.lookTargets);
+    private static bool CanShowMessage(Message msg) => !LastStandEnvironment.HasActiveBackground || msg == null || !OnlyHiddenCells(msg.lookTargets);
 
     private static bool OnlyHiddenCells(LookTargets lookTargets)
     {
@@ -64,6 +67,27 @@ internal static class LastStandMapVisibility
     private static List<Map> VisibleMaps()
     {
         List<Map> maps = Find.Maps;
-        return maps.Exists(Hidden) ? maps.FindAll(static map => !Hidden(map)) : maps;
+        if (!LastStandEnvironment.HasActiveBackground)
+            return maps;
+
+        List<Map> visible = null;
+        for (int i = 0; i < maps.Count; i++)
+        {
+            Map map = maps[i];
+            if (Hidden(map))
+            {
+                if (visible == null)
+                {
+                    visible = new List<Map>(maps.Count - 1);
+                    for (int j = 0; j < i; j++)
+                        visible.Add(maps[j]);
+                }
+            }
+            else
+            {
+                visible?.Add(map);
+            }
+        }
+        return visible ?? maps;
     }
 }

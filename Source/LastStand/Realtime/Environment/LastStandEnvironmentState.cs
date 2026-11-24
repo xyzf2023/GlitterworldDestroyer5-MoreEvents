@@ -1,4 +1,5 @@
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace xyzf.GD5ME.LastStand;
@@ -11,6 +12,7 @@ public sealed class LastStandEnvironmentState : MapComponent
     private WeatherDef savedLastWeather;
     private int savedWeatherAge;
     private int nextSkyUpdate;
+    private int anomalyCycleIndex;
     private bool prepared;
 
     internal bool TicksSuspended { get; private set; }
@@ -19,8 +21,12 @@ public sealed class LastStandEnvironmentState : MapComponent
 
     public override void FinalizeInit()
     {
-        if (LastStandEnvironment.GetBackgroundSite(map) is { } site)
-            Begin(site.BackgroundTemperature);
+        if (map.Parent is LastStandSite site)
+        {
+            if (site.BackgroundActive)
+                Begin(site.BackgroundTemperature);
+            LastStandEnvironment.SyncSite(site);
+        }
     }
 
     public override void ExposeData()
@@ -60,6 +66,7 @@ public sealed class LastStandEnvironmentState : MapComponent
 
     internal void End()
     {
+        prepared = false;
         if (savedWeather == null)
             return;
 
@@ -73,7 +80,19 @@ public sealed class LastStandEnvironmentState : MapComponent
         savedWeatherAge = 0;
         map.mapTemperature.Drawer.SetDirty();
         map.reachability.ClearCache();
-        prepared = false;
+    }
+
+    internal void TickAnomalyGas()
+    {
+        int area = map.Area;
+        int count = Mathf.CeilToInt(area * 0.0006f);
+        for (int i = 0; i < count; i++)
+        {
+            if (anomalyCycleIndex >= area)
+                anomalyCycleIndex = 0;
+            GasUtility.DoSteadyEffects(map.cellsInRandomOrder.Get(anomalyCycleIndex), map);
+            anomalyCycleIndex++;
+        }
     }
 
     internal void SyncTickLists(bool suspend)

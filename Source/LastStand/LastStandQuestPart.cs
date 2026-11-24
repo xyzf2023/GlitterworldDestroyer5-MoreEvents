@@ -166,7 +166,10 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
     protected override void Enable(SignalArgs receivedArgs)
     {
         if (realtime)
+        {
             site.BackgroundTemperature = GenTemperature.GetTemperatureFromSeasonAtTile(GenTicks.TicksAbs, site.Tile);
+            LastStandEnvironment.SyncSite(site);
+        }
         base.Enable(receivedArgs);
         // 自动接取时，登记已成功生成战场的任务。此标志只用于本次发布。
         if (recordOfferForCooldown && !quest.hidden && quest.State == QuestState.Ongoing && site is { Spawned: true })

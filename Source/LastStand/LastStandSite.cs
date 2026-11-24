@@ -12,10 +12,19 @@ public sealed class LastStandSite : Site
     public LastStandQuestPart Encounter;
     private Pawn remainingScyther, remainingLancer;
     private bool closeUnvisited;
+    private LastStandEnvironmentState cachedEnvState;
     internal bool PauseAfterGravshipLanding;
     internal float BackgroundTemperature;
     internal bool BackgroundActive => closeUnvisited || Encounter is { Realtime: true, PlayerArrived: false };
     internal bool RealtimeBattlefield => closeUnvisited || Encounter is { Realtime: true };
+    internal bool HasSuspendedTicks => cachedEnvState is { TicksSuspended: true };
+
+    internal LastStandEnvironmentState GetEnvironmentState(Map map)
+    {
+        if (cachedEnvState == null || cachedEnvState.map != map)
+            cachedEnvState = map.GetComponent<LastStandEnvironmentState>();
+        return cachedEnvState;
+    }
 
     // 原版定居操作会替换整个任务地点。
     public override AcceptanceReport CanBeSettled => Encounter == null ? base.CanBeSettled : false;
@@ -40,6 +49,7 @@ public sealed class LastStandSite : Site
         remainingScyther = keepMap && LastStandQuestPart.IsLivingBlackDefenderHere(scyther, map) ? scyther : null;
         remainingLancer = keepMap && LastStandQuestPart.IsLivingBlackDefenderHere(lancer, map) ? lancer : null;
         Encounter = null;
+        LastStandEnvironment.SyncSite(this);
     }
 
     internal void ResumeBattlefield(Map map)
@@ -56,6 +66,26 @@ public sealed class LastStandSite : Site
         closeUnvisited = false;
         ResumeBattlefield(map);
         return true;
+    }
+
+    public override void PostAdd()
+    {
+        base.PostAdd();
+        LastStandEnvironment.SyncSite(this);
+    }
+
+    public override void PostRemove()
+    {
+        base.PostRemove();
+        cachedEnvState = null;
+        LastStandEnvironment.SyncSite(this);
+    }
+
+    public override void Notify_MyMapRemoved(Map map)
+    {
+        base.Notify_MyMapRemoved(map);
+        cachedEnvState = null;
+        LastStandEnvironment.SyncSite(this);
     }
 
     internal void RemoveUnvisitedBattlefield()
@@ -81,6 +111,7 @@ public sealed class LastStandSite : Site
         // 商队和空降来访都会先生成地点地图，在交给玩家前一次性布置已到场的所有队伍。
         if (Encounter is { Realtime: false } normal)
             normal.EnterMap(Map);
+        LastStandEnvironment.SyncSite(this);
     }
 
     // 未抵达时沿用未探索地点的到访选项；已有地图的精确着陆和查看按钮会提前暴露现场。
@@ -134,5 +165,7 @@ public sealed class LastStandSite : Site
         Scribe_References.Look(ref Encounter, "encounter");
         Scribe_References.Look(ref remainingScyther, "remainingScyther");
         Scribe_References.Look(ref remainingLancer, "remainingLancer");
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            LastStandEnvironment.SyncSite(this);
     }
 }

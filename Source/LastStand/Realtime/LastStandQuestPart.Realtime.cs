@@ -178,17 +178,27 @@ public sealed partial class LastStandQuestPart
         }
     }
 
+    private static bool warUrchinResolved;
+    private static PawnKindDef warUrchinKind;
+
     internal void RecordFallenRaider(Pawn pawn) => (fallenRaiderIds ??= new()).Add(pawn.thingIDNumber);
 
     private bool HasAssaultThreat(Map map)
     {
+        if (!warUrchinResolved)
+        {
+            warUrchinKind = DefDatabase<PawnKindDef>.GetNamedSilentFail("Mech_WarUrchin");
+            warUrchinResolved = true;
+        }
+
+        Faction black = GDUtility.BlackMechanoid;
         foreach (Pawn pawn in map.mapPawns.SpawnedPawnsInFaction(Faction.OfMechanoids))
         {
             // 原版复活会保留机体编号，但会给敌机重新分配常规袭击队。
-            if (!pawn.Downed && (pawn.GetLord()?.LordJob is LordJob_LastStandAssault ||
-                fallenRaiderIds?.Contains(pawn.thingIDNumber) == true ||
-                pawn.kindDef.defName == "Mech_WarUrchin") &&
-                GenHostility.IsActiveThreatTo(pawn, GDUtility.BlackMechanoid, canBeFogged: true))
+            if (!pawn.Downed && (fallenRaiderIds?.Contains(pawn.thingIDNumber) == true ||
+                pawn.GetLord()?.LordJob is LordJob_LastStandAssault ||
+                (warUrchinKind != null && pawn.kindDef == warUrchinKind)) &&
+                GenHostility.IsActiveThreatTo(pawn, black, canBeFogged: true))
                 return true;
         }
         return false;

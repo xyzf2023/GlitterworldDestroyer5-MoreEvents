@@ -12,8 +12,9 @@ internal sealed class LastStandObserverSnapshot : IDisposable
 {
     internal enum MarkerKind { Scyther, Lancer, Enemy, Boss, Other, Corpse }
 
-    internal readonly record struct Marker(int Id, MarkerKind Kind, IntVec3 Position, bool Downed,
-        string Label, string Behavior, IntVec3 Target, string TargetLabel);
+    internal readonly record struct Marker(int Id, MarkerKind Kind, IntVec3 Position, bool Downed);
+
+    internal readonly record struct FocusDetails(int Id, IntVec3 Position, IntVec3 Target, string SummaryLine, string TargetLine);
 
     private const float RefreshInterval = 0.20f;
     private const float GroundRefreshInterval = 0.60f;
@@ -24,8 +25,18 @@ internal sealed class LastStandObserverSnapshot : IDisposable
     private readonly List<Marker> markers = new();
     private Color32[] groundPixels;
     private float nextRefresh, nextGroundRefresh;
+    private int lastRefreshTick = -1;
+    private int lastQuestCount = -1;
+    private int lastWithdrawalTicks = -1;
+    private bool lastHistorical;
+    private bool groundDrawn;
+    private LastStandQuestPart currentPart;
+    private Map currentMap;
+    private int? cachedFocusId;
+    private int cachedFocusTick = -1;
+    private FocusDetails? cachedFocusDetails;
 
-    internal IReadOnlyList<Marker> Markers => markers;
+    internal List<Marker> Markers => markers;
     internal Texture2D Ground { get; private set; }
     internal int MapId { get; private set; } = -1;
     internal IntVec3 MapSize { get; private set; }
@@ -33,6 +44,7 @@ internal sealed class LastStandObserverSnapshot : IDisposable
     internal string Timing { get; private set; }
     internal string Withdrawal { get; private set; }
     internal int WithdrawalTicks { get; private set; } = -1;
+    internal string WithdrawalProgressText { get; private set; }
 
     internal void Refresh()
     {
@@ -41,22 +53,48 @@ internal sealed class LastStandObserverSnapshot : IDisposable
             return;
         nextRefresh = now + RefreshInterval;
 
-        // 每次只读取当时的地图和机体，窗口缓存不持有会被游戏回收的引用。
+        int tick = Find.TickManager.TicksGame;
+        int questCount = Find.QuestManager.QuestsListForReading.Count;
+
+        // 无活跃实时战场且历史任务数未变时跳过扫描，但允许新任务出现时自动接入。
         LastStandQuestPart part = FindPart(Find.QuestManager.ActiveQuestsListForReading, historical: false);
         bool historical = part == null;
-        part ??= FindPart(Find.QuestManager.QuestsListForReading, historical: true);
+        if (historical)
+        {
+            if (lastHistorical && questCount == lastQuestCount)
+                return;
+            part = FindPart(Find.QuestManager.QuestsListForReading, historical: true);
+        }
+
+        lastQuestCount = questCount;
+        lastHistorical = historical;
+        currentPart = part;
+
         Map map = historical ? null : part.BattleMap;
-        if (map is not { Disposed: false })
+        currentMap = map is { Disposed: false } ? map : null;
+        if (currentMap == null)
             ReleaseMap();
 
+        if (part == null)
+        {
+            WithdrawalTicks = -1;
+            WithdrawalProgressText = null;
+            Withdrawal = null;
+            Timing = null;
+            Status = "当前没有背水一战实时战场。";
+            InvalidateFocus();
+            return;
+        }
+
+        // 游戏暂停且地图与阶段未变时复用既有快照，避免空转重建与上传纹理。
+        if (!historical && currentMap != null && MapId == currentMap.uniqueID && lastRefreshTick == tick && groundDrawn)
+            return;
+
+        lastRefreshTick = tick;
+        InvalidateFocus();
         WithdrawalTicks = -1;
         Withdrawal = null;
         Timing = null;
-        if (part == null)
-        {
-            Status = "当前没有背水一战实时战场。";
-            return;
-        }
 
         string wave = part.LastWave switch { < 0 => "尚未进场", 0 => "初始部署", _ => $"第 {part.LastWave} 波" };
         int elapsed = Mathf.Max(0, part.ElapsedTicks);
@@ -66,46 +104,121 @@ internal sealed class LastStandObserverSnapshot : IDisposable
             string result = part.ForcedExit ? "撤离超时兜底" : "任务已结束";
             Status = $"{result}　{part.DebugOutcome}";
             Withdrawal = $"飞螳：{ActualExit(part.ScytherEscaped)}　静螳：{ActualExit(part.LancerEscaped)}";
-            // 此次观察已结束。关闭再打开可选择新的任务，无需继续扫描历史列表。
-            nextRefresh = float.PositiveInfinity;
+            WithdrawalProgressText = null;
             return;
         }
 
-        if (map is not { Disposed: false })
+        if (currentMap == null)
         {
             Status = "等待战场生成。";
+            WithdrawalProgressText = null;
             return;
         }
 
         string arrival = part.PlayerArrived ? "玩家已到达" : "玩家未到达";
         Status = part.Withdrawing ? $"撤离中　{arrival}" : $"交战中　{arrival}";
-        if (Ground == null || MapId != map.uniqueID || MapSize != map.Size)
+        if (Ground == null || MapId != currentMap.uniqueID || MapSize != currentMap.Size)
         {
             ReleaseMap();
-            MapId = map.uniqueID;
-            MapSize = map.Size;
+            MapId = currentMap.uniqueID;
+            MapSize = currentMap.Size;
             Ground = new Texture2D(MapSize.x, MapSize.z, TextureFormat.RGBA32, mipChain: false)
             {
                 filterMode = FilterMode.Point
             };
             groundPixels = new Color32[MapSize.x * MapSize.z];
+            groundDrawn = false;
             nextGroundRefresh = 0f;
         }
-        if (now >= nextGroundRefresh)
+
+        // 后台阶段墙体不可破坏，只需首次绘制一次；玩家到场后才按周期刷新墙体变化。
+        if (!groundDrawn || (part.PlayerArrived && now >= nextGroundRefresh))
         {
-            RefreshGround(map);
+            RefreshGround(currentMap);
+            groundDrawn = true;
             nextGroundRefresh = now + GroundRefreshInterval;
         }
 
-        RefreshMarkers(map, part, out int alive, out int downed);
+        RefreshMarkers(currentMap, part, out int alive, out int downed);
         Timing += $"　敌方存活 {alive}（倒地 {downed}）";
         if (part.Withdrawing)
         {
-            Withdrawal = $"飞螳：{DefenderState(part.Scyther, part.ScytherEscaped, map)}　" +
-                $"静螳：{DefenderState(part.Lancer, part.LancerEscaped, map)}";
+            Withdrawal = $"飞螳：{DefenderState(part.Scyther, part.ScytherEscaped, currentMap)}　" +
+                $"静螳：{DefenderState(part.Lancer, part.LancerEscaped, currentMap)}";
             if (!part.PlayerArrived)
+            {
                 WithdrawalTicks = Mathf.Clamp(part.RetreatElapsedTicks, 0, LastStandQuestPart.RetreatLimit);
+                if (WithdrawalTicks != lastWithdrawalTicks || WithdrawalProgressText == null)
+                {
+                    lastWithdrawalTicks = WithdrawalTicks;
+                    WithdrawalProgressText = $"{WithdrawalTicks} / {LastStandQuestPart.RetreatLimit} 刻";
+                }
+            }
+            else
+            {
+                WithdrawalProgressText = null;
+            }
         }
+        else
+        {
+            WithdrawalProgressText = null;
+        }
+    }
+
+    internal FocusDetails? ResolveFocus(Marker? focus)
+    {
+        if (focus is not { } marker || currentMap is not { Disposed: false } map || currentPart == null)
+            return null;
+
+        int tick = Find.TickManager.TicksGame;
+        if (cachedFocusId == marker.Id && cachedFocusTick == tick && cachedFocusDetails is { } cached)
+            return cached;
+
+        cachedFocusId = marker.Id;
+        cachedFocusTick = tick;
+
+        if (marker.Kind == MarkerKind.Corpse)
+        {
+            foreach (Thing thing in map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse))
+            {
+                if (thing.thingIDNumber == marker.Id && thing is Corpse { Spawned: true } corpse)
+                {
+                    string summary = $"{corpse.LabelShort}（{corpse.Position.x}, {corpse.Position.z}）　行为：尸体";
+                    cachedFocusDetails = new FocusDetails(marker.Id, corpse.Position, IntVec3.Invalid, summary, null);
+                    return cachedFocusDetails;
+                }
+            }
+            cachedFocusDetails = null;
+            return null;
+        }
+
+        foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
+        {
+            if (pawn.thingIDNumber != marker.Id || pawn.Dead)
+                continue;
+
+            Job job = pawn.CurJob;
+            LocalTargetInfo target = CurrentTarget(pawn, job, map);
+            string behavior = BehaviorLabel(pawn, job,
+                currentPart.Withdrawing && (marker.Kind is MarkerKind.Scyther or MarkerKind.Lancer), map);
+            string summary = $"{pawn.LabelShort}（{pawn.Position.x}, {pawn.Position.z}）　行为：{behavior}";
+            IntVec3 targetCell = target.IsValid ? target.Cell : IntVec3.Invalid;
+            string targetLine = targetCell.IsValid
+                ? $"目标：{target.Thing?.LabelShort ?? "地图位置"}（{targetCell.x}, {targetCell.z}）"
+                : null;
+            cachedFocusDetails = new FocusDetails(marker.Id, pawn.Position, targetCell, summary, targetLine);
+            return cachedFocusDetails;
+        }
+
+        cachedFocusDetails = null;
+        return null;
+    }
+
+    private void InvalidateFocus()
+    {
+        cachedFocusId = null;
+        cachedFocusTick = -1;
+        cachedFocusDetails = null;
     }
 
     private static LastStandQuestPart FindPart(List<Quest> quests, bool historical)
@@ -135,16 +248,26 @@ internal sealed class LastStandObserverSnapshot : IDisposable
 
     private void PaintWalls(List<Building> buildings, Map map)
     {
-        foreach (Building building in buildings)
+        int width = MapSize.x;
+        for (int i = 0; i < buildings.Count; i++)
         {
+            Building building = buildings[i];
             if (!LastStandEnvironment.IsWall(building))
                 continue;
 
-            CellRect footprint = building.OccupiedRect().ClipInsideMap(map);
             Color32 color = building.def.building?.isNaturalRock == true ? RockColor : WallColor;
+            if (building.def.size == IntVec2.One)
+            {
+                IntVec3 pos = building.Position;
+                if (pos.InBounds(map))
+                    groundPixels[pos.z * width + pos.x] = color;
+                continue;
+            }
+
+            CellRect footprint = building.OccupiedRect().ClipInsideMap(map);
             for (int z = footprint.minZ; z <= footprint.maxZ; z++)
                 for (int x = footprint.minX; x <= footprint.maxX; x++)
-                    groundPixels[z * MapSize.x + x] = color;
+                    groundPixels[z * width + x] = color;
         }
     }
 
@@ -152,14 +275,18 @@ internal sealed class LastStandObserverSnapshot : IDisposable
     {
         alive = downed = 0;
         markers.Clear();
-        foreach (Thing thing in map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse))
-            if (thing is Corpse { Spawned: true } corpse)
-                markers.Add(new Marker(corpse.thingIDNumber, MarkerKind.Corpse, corpse.Position, false,
-                    corpse.LabelShort, "尸体", IntVec3.Invalid, null));
+        List<Thing> corpses = map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse);
+        for (int i = 0; i < corpses.Count; i++)
+        {
+            if (corpses[i] is Corpse { Spawned: true } corpse)
+                markers.Add(new Marker(corpse.thingIDNumber, MarkerKind.Corpse, corpse.Position, false));
+        }
 
         Faction enemy = Faction.OfMechanoids;
-        foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
+        IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
+        for (int i = 0; i < pawns.Count; i++)
         {
+            Pawn pawn = pawns[i];
             if (pawn.Dead)
                 continue;
 
@@ -172,12 +299,7 @@ internal sealed class LastStandObserverSnapshot : IDisposable
             }
             MarkerKind kind = pawn == part.Scyther ? MarkerKind.Scyther : pawn == part.Lancer ? MarkerKind.Lancer :
                 !isEnemy ? MarkerKind.Other : LastStandForces.IsBoss(pawn.kindDef) ? MarkerKind.Boss : MarkerKind.Enemy;
-            Job job = pawn.CurJob;
-            LocalTargetInfo target = CurrentTarget(pawn, job, map);
-            string behavior = BehaviorLabel(pawn, job,
-                part.Withdrawing && (kind is MarkerKind.Scyther or MarkerKind.Lancer), map);
-            markers.Add(new Marker(pawn.thingIDNumber, kind, pawn.Position, pawn.Downed, pawn.LabelShort,
-                behavior, target.IsValid ? target.Cell : IntVec3.Invalid, target.Thing?.LabelShort));
+            markers.Add(new Marker(pawn.thingIDNumber, kind, pawn.Position, pawn.Downed));
         }
     }
 
@@ -258,11 +380,18 @@ internal sealed class LastStandObserverSnapshot : IDisposable
         markers.Clear();
         MapId = -1;
         MapSize = default;
+        groundDrawn = false;
+        currentMap = null;
+        InvalidateFocus();
         if (Ground != null)
             UnityEngine.Object.Destroy(Ground);
         Ground = null;
         groundPixels = null;
     }
 
-    public void Dispose() => ReleaseMap();
+    public void Dispose()
+    {
+        currentPart = null;
+        ReleaseMap();
+    }
 }

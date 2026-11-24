@@ -16,6 +16,9 @@ internal static class LastStandProjectilePatches
 
     private static bool BeforeCellIntercept(Projectile __instance, IntVec3 c, ref bool __result)
     {
+        if (!LastStandEnvironment.HasRealtimeBattlefield)
+            return true;
+
         Map map = __instance.Map;
         if (map == null || c.InBounds(map) || map.Parent is not LastStandSite { RealtimeBattlefield: true })
             return true;

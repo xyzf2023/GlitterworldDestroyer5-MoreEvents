@@ -35,8 +35,11 @@ internal static class LastStandBeamBoundary
     private static Vector3 EffectPosition(Verb_ShootBeam beam)
     {
         Vector3 end = beam.InterpolatedPosition;
+        if (!LastStandEnvironment.HasRealtimeBattlefield)
+            return end;
+
         Thing caster = beam.caster;
-        Map map = caster.Map;
+        Map map = caster?.Map;
         if (map?.Parent is not LastStandSite { RealtimeBattlefield: true } || end.InBounds(map))
             return end;
 

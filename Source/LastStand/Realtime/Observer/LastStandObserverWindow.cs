@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 using static xyzf.GD5ME.LastStand.LastStandObserverSnapshot;
@@ -19,6 +20,9 @@ internal sealed class LastStandObserverWindow : Window
     private static readonly Color CorpseColor = new(0.74f, 0.72f, 0.62f);
     private static readonly Color TargetColor = new(1f, 0.88f, 0.43f);
 
+    private static readonly string[] LegendLabels = ["墙", "岩", "飞螳", "静螳", "敌军", "首领", "尸体"];
+    private static float[] cachedLegendWidths;
+
     private readonly LastStandObserverSnapshot snapshot = new();
     private int selectedMapId = -1;
     private int? selectedId;
@@ -38,11 +42,14 @@ internal sealed class LastStandObserverWindow : Window
 
     public override bool IsDebug => true;
 
+    public override void WindowUpdate()
+    {
+        base.WindowUpdate();
+        snapshot.Refresh();
+    }
+
     public override void DoWindowContents(Rect inRect)
     {
-        if (Event.current.type == EventType.Repaint)
-            snapshot.Refresh();
-
         using (new TextBlock(GameFont.Medium))
             Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width - 32f, 30f), "背水一战 · 后台战场");
 
@@ -71,11 +78,10 @@ internal sealed class LastStandObserverWindow : Window
 
     private void DrawRetreatProgress(Rect area)
     {
-        int limit = LastStandQuestPart.RetreatLimit;
         Rect bar = new(area.x, area.y + 107f, area.width - 160f, 12f);
-        Widgets.FillableBar(bar, snapshot.WithdrawalTicks / (float)limit);
+        Widgets.FillableBar(bar, snapshot.WithdrawalTicks / (float)LastStandQuestPart.RetreatLimit);
         Widgets.Label(new Rect(bar.xMax + 12f, area.y + 102f, 148f, RowHeight),
-            $"{snapshot.WithdrawalTicks} / {limit} 刻");
+            snapshot.WithdrawalProgressText ?? string.Empty);
     }
 
     private void DrawBattlefield(Rect area)
@@ -92,11 +98,12 @@ internal sealed class LastStandObserverWindow : Window
         Rect mapRect = new(available.center.x - size.x * scale / 2f, available.center.y - size.z * scale / 2f,
             size.x * scale, size.z * scale);
         Marker? focus = FindFocus(mapRect, scale);
+        FocusDetails? focusDetails = snapshot.ResolveFocus(focus);
         float footerY = available.yMax + 6f;
         if (Event.current.type == EventType.Repaint)
         {
             GUI.DrawTexture(mapRect, snapshot.Ground);
-            if (focus is { Target.IsValid: true } active)
+            if (focusDetails is { Target.IsValid: true } active)
             {
                 Vector2 start = MarkerCenter(mapRect, scale, active.Position);
                 Vector2 end = MarkerCenter(mapRect, scale, active.Target);
@@ -104,20 +111,22 @@ internal sealed class LastStandObserverWindow : Window
                 Widgets.DrawBoxSolid(Centered(end, 4f), TargetColor);
             }
 
-            foreach (Marker marker in snapshot.Markers)
+            List<Marker> markers = snapshot.Markers;
+            for (int i = 0; i < markers.Count; i++)
+            {
+                Marker marker = markers[i];
                 DrawMarker(marker.Kind, MarkerCenter(mapRect, scale, marker.Position), marker.Downed);
+            }
             if (focus is { } selected)
                 Widgets.DrawBox(Centered(MarkerCenter(mapRect, scale, selected.Position), 13f));
             DrawLegend(area.x, footerY);
         }
 
-        if (focus is { } markerInfo)
+        if (focusDetails is { } markerInfo)
         {
-            DrawRow(area, footerY + RowHeight,
-                $"{markerInfo.Label}（{markerInfo.Position.x}, {markerInfo.Position.z}）　行为：{markerInfo.Behavior}");
-            if (markerInfo.Target.IsValid)
-                DrawRow(area, footerY + RowHeight * 2,
-                    $"目标：{markerInfo.TargetLabel ?? "地图位置"}（{markerInfo.Target.x}, {markerInfo.Target.z}）");
+            DrawRow(area, footerY + RowHeight, markerInfo.SummaryLine);
+            if (markerInfo.TargetLine != null)
+                DrawRow(area, footerY + RowHeight * 2, markerInfo.TargetLine);
         }
         else
             DrawRow(area, footerY + RowHeight, "悬停或单击标记查看行为和目标。");
@@ -126,19 +135,26 @@ internal sealed class LastStandObserverWindow : Window
     private static void DrawLegend(float x, float y)
     {
         using var text = new TextBlock(GameFont.Small, TextAnchor.MiddleLeft, newWordWrap: false);
-        Widgets.DrawBoxSolid(Centered(DrawLabel("墙"), 10f), WallColor);
-        Widgets.DrawBoxSolid(Centered(DrawLabel("岩"), 10f), RockColor);
-        DrawMarker(MarkerKind.Scyther, DrawLabel("飞螳"));
-        DrawMarker(MarkerKind.Lancer, DrawLabel("静螳"));
-        DrawMarker(MarkerKind.Enemy, DrawLabel("敌军"));
-        DrawMarker(MarkerKind.Boss, DrawLabel("首领"));
-        DrawMarker(MarkerKind.Corpse, DrawLabel("尸体"));
+        if (cachedLegendWidths == null)
+        {
+            cachedLegendWidths = new float[LegendLabels.Length];
+            for (int i = 0; i < LegendLabels.Length; i++)
+                cachedLegendWidths[i] = Mathf.Ceil(Text.CalcSize(LegendLabels[i]).x);
+        }
 
-        Vector2 DrawLabel(string label)
+        Widgets.DrawBoxSolid(Centered(DrawLabel(0), 10f), WallColor);
+        Widgets.DrawBoxSolid(Centered(DrawLabel(1), 10f), RockColor);
+        DrawMarker(MarkerKind.Scyther, DrawLabel(2));
+        DrawMarker(MarkerKind.Lancer, DrawLabel(3));
+        DrawMarker(MarkerKind.Enemy, DrawLabel(4));
+        DrawMarker(MarkerKind.Boss, DrawLabel(5));
+        DrawMarker(MarkerKind.Corpse, DrawLabel(6));
+
+        Vector2 DrawLabel(int index)
         {
             Vector2 symbolCenter = new(x + 6f, y + RowHeight / 2f);
-            Rect labelRect = new(x + 16f, y, Mathf.Ceil(Text.CalcSize(label).x), RowHeight);
-            Widgets.Label(labelRect, label);
+            Rect labelRect = new(x + 16f, y, cachedLegendWidths[index], RowHeight);
+            Widgets.Label(labelRect, LegendLabels[index]);
             x = labelRect.xMax + 12f;
             return symbolCenter;
         }
@@ -146,13 +162,18 @@ internal sealed class LastStandObserverWindow : Window
 
     private Marker? FindFocus(Rect mapRect, float scale)
     {
+        bool overMap = Mouse.IsOver(mapRect);
+        if (!overMap && selectedId == null)
+            return null;
+
         Marker? hovered = null;
         Marker? selected = null;
         float nearest = PickRadius * PickRadius;
-        bool overMap = Mouse.IsOver(mapRect);
         Vector2 mousePosition = Event.current.mousePosition;
-        foreach (Marker marker in snapshot.Markers)
+        List<Marker> markers = snapshot.Markers;
+        for (int i = 0; i < markers.Count; i++)
         {
+            Marker marker = markers[i];
             if (marker.Id == selectedId)
                 selected = marker;
             if (!overMap)

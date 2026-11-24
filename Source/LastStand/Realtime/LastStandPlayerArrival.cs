@@ -37,7 +37,7 @@ internal static class LastStandPlayerArrival
 
     internal static bool IsGravshipLandingMap(Map map)
     {
-        if (!ModsConfig.OdysseyActive || map == null || Find.World == null)
+        if (!ModsConfig.OdysseyActive || map == null)
             return false;
 
         // 原版需要在玩家确认落点之前渲染目的地。既有地图由控制器记录，新生成的地图有落点标记。
@@ -47,7 +47,8 @@ internal static class LastStandPlayerArrival
     }
 
     private static LastStandQuestPart AwaitingPlayer(Map map) =>
-        map?.Parent is LastStandSite { Encounter: { Realtime: true, PlayerArrived: false } encounter } ? encounter : null;
+        LastStandEnvironment.HasActiveBackground && map?.Parent is LastStandSite { Encounter: { Realtime: true, PlayerArrived: false } encounter }
+            ? encounter : null;
 
     private static void BeforeCaravanEnter(Caravan caravan, Map map, out Pawn[] __state)
     {
@@ -58,20 +59,34 @@ internal static class LastStandPlayerArrival
 
     private static void AfterCaravanEnter(Map map, Pawn[] __state)
     {
-        if (__state?.Any(pawn => pawn is { Spawned: true } && pawn.Map == map) == true)
-            AwaitingPlayer(map)?.PlayerEntered(map);
+        if (__state == null)
+            return;
+        for (int i = 0; i < __state.Length; i++)
+        {
+            if (__state[i] is { Spawned: true } pawn && pawn.Map == map)
+            {
+                AwaitingPlayer(map)?.PlayerEntered(map);
+                return;
+            }
+        }
     }
 
     private static void AfterTransporterSpawn(Skyfaller __instance, Map map, bool respawningAfterLoad)
     {
-        if (respawningAfterLoad || __instance is not (DropPodIncoming or ShuttleIncoming) ||
-            !__instance.Spawned || __instance.BeingTransportedOnGravship || AwaitingPlayer(map) is not { } encounter)
+        if (respawningAfterLoad || AwaitingPlayer(map) is not { } encounter
+            || __instance is not (DropPodIncoming or ShuttleIncoming)
+            || !__instance.Spawned || __instance.BeingTransportedOnGravship)
             return;
 
         // 投放完成即已到访。在打开舱门之前交接，避免最后一刻抵达的运输器随地图被移除。
-        if (ThingOwnerUtility.GetAllThingsRecursively(__instance).OfType<Pawn>()
-            .Any(pawn => !pawn.Dead && pawn.Faction == Faction.OfPlayer && pawn.MapHeld == map))
-            encounter.PlayerEntered(map);
+        foreach (Thing thing in ThingOwnerUtility.GetAllThingsRecursively(__instance))
+        {
+            if (thing is Pawn { Dead: false } pawn && pawn.Faction == Faction.OfPlayer && pawn.MapHeld == map)
+            {
+                encounter.PlayerEntered(map);
+                return;
+            }
+        }
     }
 
     private static void AfterGravshipConfirmed(Gravship gravship, Map map)
@@ -99,9 +114,15 @@ internal static class LastStandPlayerArrival
 
     private static void BeforeGravshipLandingEnded(Map ___map, out bool __state)
     {
-        __state = ___map?.Parent is LastStandSite { PauseAfterGravshipLanding: true };
-        if (__state)
-            ((LastStandSite)___map.Parent).PauseAfterGravshipLanding = false;
+        if (___map?.Parent is LastStandSite { PauseAfterGravshipLanding: true } site)
+        {
+            site.PauseAfterGravshipLanding = false;
+            __state = true;
+        }
+        else
+        {
+            __state = false;
+        }
     }
 
     private static void AfterGravshipLandingEnded(bool __state)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using RimWorld;
 using Verse;
@@ -9,6 +10,17 @@ internal static class LastStandEnvironment
 {
     private const BindingFlags InstanceMethod = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     private const BindingFlags CallbackMethod = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+    private static readonly HashSet<LastStandSite> TrackedSites = new();
+    private static Game trackedGame;
+    private static int activeBackgroundCount;
+    private static int activeRealtimeCount;
+    private static int suspendedTickMapCount;
+
+    internal static bool HasActiveBackground => activeBackgroundCount > 0 && ReferenceEquals(trackedGame, Current.Game);
+    internal static bool HasRealtimeBattlefield => activeRealtimeCount > 0 && ReferenceEquals(trackedGame, Current.Game);
+    private static bool NeedsTickListSync => (activeBackgroundCount > 0 || suspendedTickMapCount > 0)
+        && ReferenceEquals(trackedGame, Current.Game);
 
     static LastStandEnvironment()
     {
@@ -26,10 +38,12 @@ internal static class LastStandEnvironment
         Patch<WeatherDecider>(nameof(WeatherDecider.WeatherDeciderTick));
         Patch<SkyManager>(nameof(SkyManager.SkyManagerUpdate), nameof(BeforeSkyUpdate));
         Patch<SteadyEnvironmentEffects>(nameof(SteadyEnvironmentEffects.SteadyEnvironmentEffectsTick), nameof(BeforeSteadyEffects));
-        Patch<SteadyEnvironmentEffects>("DoCellSteadyEffects", nameof(BeforeCellSteadyEffects));
-        Patch<TempTerrainManager>("DoCellSteadyEffects");
         Patch<WaterBodyTracker>(nameof(WaterBodyTracker.Tick));
-        Patch<TileMutatorWorker_LavaFlow>(nameof(TileMutatorWorker_LavaFlow.Tick), nameof(BeforeMapArgumentTick));
+        if (ModsConfig.OdysseyActive)
+        {
+            Patch<TempTerrainManager>("DoCellSteadyEffects");
+            Patch<TileMutatorWorker_LavaFlow>(nameof(TileMutatorWorker_LavaFlow.Tick), nameof(BeforeMapArgumentTick));
+        }
         Patch<GameConditionManager>(nameof(GameConditionManager.GameConditionManagerTick), nameof(BeforeLocalConditionTick));
         Patch<ResourceCounter>(nameof(ResourceCounter.ResourceCounterTick));
 
@@ -45,24 +59,77 @@ internal static class LastStandEnvironment
         LastStandBuildingPatches.Register();
     }
 
+    internal static void SyncSite(LastStandSite site)
+    {
+        Game game = Current.Game;
+        if (!ReferenceEquals(trackedGame, game))
+        {
+            TrackedSites.Clear();
+            trackedGame = game;
+            activeBackgroundCount = 0;
+            activeRealtimeCount = 0;
+            suspendedTickMapCount = 0;
+        }
+
+        if (site != null)
+        {
+            bool keep = !site.Destroyed && site.Spawned
+                && (site.BackgroundActive || site.RealtimeBattlefield || site.HasSuspendedTicks);
+            if (keep)
+                TrackedSites.Add(site);
+            else
+                TrackedSites.Remove(site);
+        }
+
+        RecountTrackedSites();
+    }
+
+    private static void RecountTrackedSites()
+    {
+        int bg = 0;
+        int rt = 0;
+        int suspended = 0;
+        TrackedSites.RemoveWhere(static s => s == null || s.Destroyed || !s.Spawned);
+        foreach (LastStandSite s in TrackedSites)
+        {
+            if (s.BackgroundActive)
+                bg++;
+            if (s.RealtimeBattlefield)
+                rt++;
+            if (s.HasSuspendedTicks)
+                suspended++;
+        }
+        activeBackgroundCount = bg;
+        activeRealtimeCount = rt;
+        suspendedTickMapCount = suspended;
+    }
+
     internal static bool IsWall(Thing thing)
         => thing is Building building && (building.def.IsWall || building.def.building?.isNaturalRock == true ||
             building.def == ThingDefOf.CollapsedRocks);
 
     internal static void Begin(Map map)
     {
-        if (GetBackgroundSite(map) is { } site)
-            map.GetComponent<LastStandEnvironmentState>().Begin(site.BackgroundTemperature);
+        if (map?.Parent is LastStandSite { BackgroundActive: true } site)
+        {
+            site.GetEnvironmentState(map).Begin(site.BackgroundTemperature);
+            SyncSite(site);
+        }
     }
 
     internal static void End(Map map)
     {
-        if (map is { Disposed: false, Parent: LastStandSite })
-            map.GetComponent<LastStandEnvironmentState>().End();
+        if (map is { Disposed: false, Parent: LastStandSite site })
+        {
+            site.GetEnvironmentState(map).End();
+            SyncSite(site);
+        }
     }
 
     internal static LastStandSite GetBackgroundSite(Map map)
-        => map?.Parent is LastStandSite { BackgroundActive: true } site ? site : null;
+        => HasActiveBackground && map?.Parent is LastStandSite { BackgroundActive: true } site ? site : null;
+
+    internal static bool IsBackgroundMap(Map map) => GetBackgroundSite(map) != null;
 
     internal static bool CanRunMapService(Map ___map) => GetBackgroundSite(___map) == null;
 
@@ -74,35 +141,42 @@ internal static class LastStandEnvironment
 
     private static void BeforeMapPreTick(Map __instance)
     {
-        if (__instance.Parent is LastStandSite site)
-            __instance.GetComponent<LastStandEnvironmentState>().SyncTickLists(site.BackgroundActive);
+        if (!NeedsTickListSync || __instance.Parent is not LastStandSite site)
+            return;
+
+        LastStandEnvironmentState state = site.GetEnvironmentState(__instance);
+        bool suspend = site.BackgroundActive;
+        if (state.TicksSuspended != suspend)
+        {
+            state.SyncTickLists(suspend);
+            SyncSite(site);
+        }
     }
 
     private static bool BeforeThingTickRegistration(Thing t)
     {
-        if (!FreezesThing(t) || t.Map is not { Parent: LastStandSite } map)
+        if (!NeedsTickListSync || !FreezesThing(t) || t.Map is not { Parent: LastStandSite site } map)
             return true;
-        return !map.GetComponent<LastStandEnvironmentState>().TicksSuspended;
+        return !site.GetEnvironmentState(map).TicksSuspended;
     }
 
     private static bool BeforeWeatherTransition(WeatherManager __instance, WeatherDef newWeather)
         => newWeather == WeatherDefOf.Clear || GetBackgroundSite(__instance.map) == null;
 
     private static bool BeforeSkyUpdate(Map ___map)
-        => GetBackgroundSite(___map) == null || ___map == Find.CurrentMap ||
-            ___map.GetComponent<LastStandEnvironmentState>().TakeSkyUpdateSlot();
+    {
+        if (GetBackgroundSite(___map) is not { } site || ___map == Find.CurrentMap)
+            return true;
+        return site.GetEnvironmentState(___map).TakeSkyUpdateSlot();
+    }
 
     private static bool BeforeSteadyEffects(Map ___map)
     {
-        // 异象 DLC 复用原版的抽样循环处理死灵尘。其余地图可直接停掉整个环境抽样。
-        return ModsConfig.AnomalyActive || GetBackgroundSite(___map) == null;
-    }
-
-    private static bool BeforeCellSteadyEffects(Map ___map, IntVec3 c)
-    {
-        if (GetBackgroundSite(___map) == null)
+        if (GetBackgroundSite(___map) is not { } site)
             return true;
-        GasUtility.DoSteadyEffects(c, ___map);
+        // 异象 DLC 仅保留死灵尘的随机抽样处理，直接在外层接管，避免挂在内层 DoCellSteadyEffects 循环上。
+        if (ModsConfig.AnomalyActive)
+            site.GetEnvironmentState(___map).TickAnomalyGas();
         return false;
     }
 
