@@ -176,6 +176,9 @@ public sealed class MoreEventsSettings : ModSettings
 
     internal void SetCooldownDays(string id, float days)
     {
+        if (!float.IsFinite(days))
+            return;
+        days = System.Math.Clamp(days, 0f, MaximumDays);
         if (days == StorytellerIncidentSettings.DefaultCooldown(id))
             cooldownDays.Remove(id);
         else

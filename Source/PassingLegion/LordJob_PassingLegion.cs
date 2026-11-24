@@ -17,6 +17,7 @@ public sealed class LordJob_PassingLegion : LordJob_PassingGroup
 
     public override void Notify_PawnLost(Pawn pawn, PawnLostCondition condition)
     {
+        base.Notify_PawnLost(pawn, condition);
         if (!CanMarch)
             return;
         if (IsLeavingThroughExit(pawn) && pawn.kindDef.defName == IncidentWorker_PassingLegion.CommanderKindName &&

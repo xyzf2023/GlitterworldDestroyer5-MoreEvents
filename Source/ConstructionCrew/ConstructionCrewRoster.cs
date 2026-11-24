@@ -40,7 +40,7 @@ internal static class ConstructionCrewRoster
         {
             // 即使入口周围全是空地也容不下时，结束超低点数机型的抽选。
             if (guards.Count >= maxGuards)
-                return "本次抽取的护卫数量超过了入口附近能容纳的队伍规模。";
+                break;
             PawnKindDef kind = selected.kind;
             guards.Add(kind);
             remaining -= selected.Cost;

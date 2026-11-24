@@ -62,7 +62,9 @@ namespace xyzf.GD5ME.MechBurrow
             }
 
             Map map = Map;
-            CellRect emergenceRect = GenAdj.OccupiedRect(Position, Rot4.North, def.Size).ContractedBy(2);
+            // 3x3 坑洞向内收缩 1 格即中心起跳点，避免按大坑尺寸收缩导致矩形宽高反转。
+            CellRect emergenceRect = GenAdj.OccupiedRect(Position, Rot4.North, def.Size).ContractedBy(1);
+            bool hasEmergenceRect = emergenceRect.Width > 0 && emergenceRect.Height > 0;
             List<Thing> thingsToSpawn = new List<Thing>();
             List<IntVec3> spawnPositions = new List<IntVec3>();
 
@@ -75,8 +77,8 @@ namespace xyzf.GD5ME.MechBurrow
                     continue;
                 }
 
-                // 起跳格沿用原版坑洞计算，单位、飞行器和延迟队列统一使用同一坐标。
-                IntVec3 origin = emergenceRect.RandomCell;
+                // 单位、飞行器和延迟队列统一使用同一坐标。
+                IntVec3 origin = hasEmergenceRect ? emergenceRect.RandomCell : Position;
                 if (CellFinder.TryFindRandomCellNear(Position, map, def.size.x / 2 + 1,
                     cell => cell.InBounds(map) && !cell.Fogged(map) && cell.Walkable(map) && !cell.Impassable(map),
                     out IntVec3 destination))
@@ -119,7 +121,6 @@ namespace xyzf.GD5ME.MechBurrow
             {
                 Messages.Message("GD5ME_MechBurrowCollapsed".Translate(), new TargetInfo(Position, Map), MessageTypeDefOf.NeutralEvent,
                     historical: false);
-                EffecterDefOf.ImpactSmallDustCloud.Spawn(Position, Map).Cleanup();
                 FillIn();
             }
         }

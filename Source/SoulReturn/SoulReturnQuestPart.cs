@@ -18,6 +18,7 @@ public sealed class SoulReturnQuestPart : QuestPartActivable
     public Corpse offerCorpse;
 
     private List<Corpse> pendingCorpses;
+    private int lastEmptyOfferCheckTick = -1;
 
     public SoulReturnQuestPart() => signalListenMode = SignalListenMode.OngoingOrNotYetAccepted;
 
@@ -48,8 +49,14 @@ public sealed class SoulReturnQuestPart : QuestPartActivable
         if (IsEligibleCorpse(offerCorpse) && offerCorpse.MapHeld == map)
             return true;
 
+        int now = Find.TickManager.TicksGame;
+        if (lastEmptyOfferCheckTick == now)
+            return false;
+
         // 待接取时只保留一具候选，接取信号到达后才收齐并锁定任务目标。
         offerCorpse = CollectCorpses(map).FirstOrDefault();
+        if (offerCorpse == null)
+            lastEmptyOfferCheckTick = now;
         return offerCorpse != null;
     }
 
@@ -172,6 +179,7 @@ public sealed class SoulReturnQuestPart : QuestPartActivable
         Scribe_Values.Look(ref acceptSignal, "acceptSignal");
         Scribe_Values.Look(ref successSignal, "successSignal");
         Scribe_Values.Look(ref failSignal, "failSignal");
+        Scribe_References.Look(ref offerCorpse, "offerCorpse");
         Scribe_Collections.Look(ref pendingCorpses, "pendingCorpses", LookMode.Reference);
     }
 }

@@ -78,7 +78,7 @@ public sealed class FloatMenuOptionProvider_RepairShelteredMech : FloatMenuOptio
     protected override bool Drafted => true;
     protected override bool Undrafted => true;
     protected override bool Multiselect => false;
-    protected override bool MechanoidCanDo => true;
+    protected override bool MechanoidCanDo => false;
 
     protected override bool AppliesInt(FloatMenuContext context) => ModsConfig.BiotechActive
         && context.FirstSelectedPawn?.jobs != null;

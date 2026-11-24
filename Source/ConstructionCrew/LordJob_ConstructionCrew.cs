@@ -7,7 +7,6 @@ public sealed class LordJob_ConstructionCrew : LordJob_PassingGroup
 {
     private bool constructionScheduled;
 
-    internal override int MaxExitPathFailures => 3;
     protected override string PlayerAttackMessageKey => "GD5ME.ConstructionCrew.PlayerAttack";
     protected override string PathBlockedMessageKey => "GD5ME.ConstructionCrew.PathBlocked";
 

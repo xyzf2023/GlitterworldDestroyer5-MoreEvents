@@ -49,7 +49,8 @@ internal static class IncidentSettingGate
             return;
 
         // 剧本直接执行与强制事件可能绕过原版写入，统一补记到同一份存档记录。
-        parms.target.StoryState.lastFireTicks[incident] = GenTicks.TicksGame;
+        if (parms.target?.StoryState is { } storyState)
+            storyState.lastFireTicks[incident] = GenTicks.TicksGame;
     }
 
     private static bool IsDebug(IncidentParms parms) => Prefs.DevMode && parms is DebugIncidentParms;

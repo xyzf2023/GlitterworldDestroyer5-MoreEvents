@@ -31,8 +31,8 @@ internal static class LastStandBuildingPatches
         Add<Mineable>(nameof(Mineable.Kill), nameof(CanDamageWall));
         Add<JobDriver_Mine>("DoDamage", nameof(BeforeMiningDamage));
         Add<Mineable>(nameof(Mineable.DestroyMined), nameof(CanDamageWall));
-        Add<Building>(nameof(Building.Destroy), nameof(CanDamageWall));
-        Add<Mineable>(nameof(Mineable.Destroy), nameof(CanDamageWall));
+        Add<Building>(nameof(Building.Destroy), nameof(CanDestroyWall));
+        Add<Mineable>(nameof(Mineable.Destroy), nameof(CanDestroyWall));
     }
 
     private static void Add<T>(string target, string prefix)
@@ -96,6 +96,10 @@ internal static class LastStandBuildingPatches
     }
 
     private static bool BeforeMiningDamage(Thing target) => CanDamageWall(target);
+
+    // 仅拦截战斗破坏与拆除，放行程序化抹除与替换，避免破坏 Destroy 契约。
+    private static bool CanDestroyWall(Thing __instance, DestroyMode mode) =>
+        mode is DestroyMode.Vanish or DestroyMode.WillReplace || CanDamageWall(__instance);
 
     // 原版建图先完成清障；后台交战和撤离均保留墙体，玩家到场后恢复原版处理。
     private static bool CanDamageWall(Thing __instance) => !LastStandEnvironment.IsWall(__instance) ||

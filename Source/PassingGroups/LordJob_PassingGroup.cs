@@ -18,7 +18,7 @@ public abstract class LordJob_PassingGroup : LordJob
     internal IntVec3 ExitCell => exitCell;
     internal bool IsTransiting => lord?.CurLordToil is LordToil_Transit;
     internal bool CanMarch => IsTransiting && !assaultPending;
-    internal virtual int MaxExitPathFailures => 1;
+    internal virtual int MaxExitPathFailures => 3;
 
     protected abstract string PlayerAttackMessageKey { get; }
     protected abstract string PathBlockedMessageKey { get; }
@@ -112,6 +112,13 @@ public abstract class LordJob_PassingGroup : LordJob
         // 先记录原因并发出消息，避免在伤害或寻路回调中改派正在执行的工作。
         assaultPending = true;
         Messages.Message(messageKey.Translate(), MessageTypeDefOf.ThreatBig);
+    }
+
+    public override void Notify_PawnLost(Pawn pawn, PawnLostCondition condition)
+    {
+        base.Notify_PawnLost(pawn, condition);
+        if (pawn != null)
+            nextWaypointByPawn.Remove(pawn.thingIDNumber);
     }
 
     public override void LordJobTick()

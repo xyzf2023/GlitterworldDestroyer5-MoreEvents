@@ -31,7 +31,8 @@ internal static class StorytellerIncidentSettings
     internal static bool HasWeight(string id) => Incidents.ContainsKey(id) || Quests.ContainsKey(id);
 
     internal static float DefaultWeight(string id) => Incidents.TryGetValue(id, out var incident)
-        ? incident.weight : Quests[id].weight;
+        ? incident.weight
+        : Quests.TryGetValue(id, out var quest) ? quest.weight : 0f;
 
     internal static void ApplyWeight(string id, float weight)
     {

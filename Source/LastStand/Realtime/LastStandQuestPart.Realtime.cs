@@ -44,12 +44,24 @@ public sealed partial class LastStandQuestPart
             return true;
         LastStandEnvironment.Begin(map);
         if (!LastStandBattlefield.StartRealtime(map, seed, out scyther, out lancer))
+        {
+            LastStandEnvironment.End(map);
             return false;
+        }
         QuestUtility.AddQuestTag(ref scyther.questTags, ScytherTag);
         QuestUtility.AddQuestTag(ref lancer.questTags, LancerTag);
         if (!LastStandWaveDeployment.TryCreate(map, seed, 0, TeamsForWave(0), scyther, lancer,
                 pendingWaves, out var opening) || !opening.TryAdvance(map, scyther, lancer))
+        {
+            // 第 0 波初始化半途失败时回滚已生成的守军并恢复环境，避免残留半成品战场。
+            if (scyther is { Destroyed: false })
+                scyther.Destroy();
+            if (lancer is { Destroyed: false })
+                lancer.Destroy();
+            scyther = lancer = null;
+            LastStandEnvironment.End(map);
             return false;
+        }
         if (!opening.Complete)
             pendingWaves.Add(opening);
         entered = true;
@@ -65,8 +77,6 @@ public sealed partial class LastStandQuestPart
         // 同一游戏刻内援军也可能先于首次任务刻到达。
         if (!StartRealtime(map))
         {
-            playerArrived = true;
-            LastStandEnvironment.End(map);
             EndUnavailable("实时战场初始布置失败。");
             return;
         }
@@ -142,11 +152,11 @@ public sealed partial class LastStandQuestPart
                     return;
                 }
             }
-            if (withdrawing && !playerArrived && RetreatElapsedTicks >= RetreatLimit)
+            if (withdrawing && !playerArrived && !forcedExit && RetreatElapsedTicks >= RetreatLimit)
             {
                 forcedExit = true;
-                scytherForcedExit = !scytherEscaped && IsLivingBlackDefenderHere(scyther, map);
-                lancerForcedExit = !lancerEscaped && IsLivingBlackDefenderHere(lancer, map);
+                scytherForcedExit = !scytherEscaped && StillHere(scyther, map);
+                lancerForcedExit = !lancerEscaped && StillHere(lancer, map);
                 // 普通保底会随地图回收送走守军。飞船占用地图时先让已保底的机体离图。
                 if (LastStandPlayerArrival.IsGravshipLandingMap(map))
                 {
@@ -211,5 +221,7 @@ public sealed partial class LastStandQuestPart
         Scribe_Values.Look(ref debugOutcome, "realtimeOutcome");
         Scribe_Collections.Look(ref pendingWaves, "pendingWaves", LookMode.Deep);
         Scribe_Collections.Look(ref fallenRaiderIds, "fallenRaiderIds", LookMode.Value);
+        if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            pendingWaves ??= new();
     }
 }
