@@ -14,12 +14,13 @@ public sealed class QuestNode_Root_LastStand : QuestNode
     private const string SiteDefName = "GD5ME_LastStandSite";
     private const string SitePartDefName = "GD5ME_LastStandEncounter";
     private const string DebugMapKey = "debugLastStandMap";
+    private const string DebugTileKey = "debugLastStandTile";
     private const int CooperationScriptId = 300;
 
     protected override bool TestRunInt(Slate slate)
     {
         bool debug = TryGetDebugMap(slate, out Map map);
-        return GetOfferFailure(debug, map, out _, out _, out _) == null;
+        return GetOfferFailure(debug, map, slate, out _, out _, out _) == null;
     }
 
     protected override void RunInt()
@@ -28,18 +29,15 @@ public sealed class QuestNode_Root_LastStand : QuestNode
         Slate slate = QuestGen.slate;
         bool debug = TryGetDebugMap(slate, out Map map);
         // 原版会在同一游戏刻复用资格检查结果，任务生成时复核实际状态和地点。
-        if (GetOfferFailure(debug, map, out PlanetTile tile, out WorldObjectDef siteDef,
+        if (GetOfferFailure(debug, map, slate, out PlanetTile tile, out WorldObjectDef siteDef,
                 out SitePartDef sitePartDef) != null)
         {
             Invalidate(quest);
             return;
         }
 
-        var site = (LastStandSite)SiteMaker.MakeSite(sitePartDef, tile, faction: null, threatPoints: 0f,
-            worldObjectDef: siteDef);
         LastStandQuestPart part = new()
         {
-            site = site,
             startedAt = Find.TickManager.TicksGame,
             seed = Rand.Int,
             realtime = MoreEventsMod.UseRealtimeLastStand,
@@ -57,6 +55,9 @@ public sealed class QuestNode_Root_LastStand : QuestNode
             return;
         }
 
+        var site = (LastStandSite)SiteMaker.MakeSite(sitePartDef, tile, faction: null, threatPoints: 0f,
+            worldObjectDef: siteDef);
+        part.site = site;
         site.Encounter = part;
         slate.Set("site", site);
         Faction hive = Faction.OfMechanoids;
@@ -100,12 +101,13 @@ public sealed class QuestNode_Root_LastStand : QuestNode
         if (def?.root is not QuestNode_Root_LastStand)
             return "任务定义未加载或根节点配置错误。";
 
-        string failure = GetOfferFailure(debug: true, map, out _, out _, out _);
+        string failure = GetOfferFailure(debug: true, map, null, out PlanetTile tile, out _, out _);
         if (failure != null)
             return failure;
 
         Slate slate = new();
         slate.Set(DebugMapKey, map);
+        slate.Set(DebugTileKey, tile);
         Quest quest = QuestUtility.GenerateQuestAndMakeAvailable(def, slate);
         if (quest?.State != QuestState.Ongoing || quest.hidden)
             return "未能启动背水一战。";
@@ -120,7 +122,7 @@ public sealed class QuestNode_Root_LastStand : QuestNode
         return Prefs.DevMode && slate.TryGet(DebugMapKey, out map);
     }
 
-    private static string GetOfferFailure(bool debug, Map debugMap, out PlanetTile tile,
+    private static string GetOfferFailure(bool debug, Map debugMap, Slate slate, out PlanetTile tile,
         out WorldObjectDef siteDef, out SitePartDef sitePartDef)
     {
         tile = PlanetTile.Invalid;
@@ -137,8 +139,12 @@ public sealed class QuestNode_Root_LastStand : QuestNode
         if (siteDef?.worldObjectClass != typeof(LastStandSite) || sitePartDef == null)
             return "任务地点定义未正确加载。";
 
-        if (Find.QuestManager.ActiveQuestsListForReading.Any(quest => !quest.Historical && quest.root?.defName == DefName))
-            return "世界中已有背水一战任务。";
+        List<Quest> activeQuests = Find.QuestManager.ActiveQuestsListForReading;
+        for (int i = 0; i < activeQuests.Count; i++)
+        {
+            if (activeQuests[i].root?.defName == DefName)
+                return "世界中已有背水一战任务。";
+        }
 
         if (Faction.OfMechanoids is not { deactivated: false } hive || !hive.HostileTo(Faction.OfPlayer))
             return "需要已加载且与玩家敌对的机械巢派系。";
@@ -157,6 +163,13 @@ public sealed class QuestNode_Root_LastStand : QuestNode
 
         if (debug && (!IsGroundColony(debugMap) || !Find.Maps.Contains(debugMap)))
             return "需要已加载的玩家地面殖民地。";
+
+        if (debug && slate != null && slate.TryGet(DebugTileKey, out PlanetTile preset) && preset.Valid &&
+            !Find.WorldObjects.AnyWorldObjectAt(preset))
+        {
+            tile = preset;
+            return null;
+        }
 
         IEnumerable<Map> colonies = debug ? Gen.YieldSingle(debugMap) : Find.Maps.Where(map =>
             IsGroundColony(map) && MoreEventsMod.MeetsWealthThreshold(DefName, map));

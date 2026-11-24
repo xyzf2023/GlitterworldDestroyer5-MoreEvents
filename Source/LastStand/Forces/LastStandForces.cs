@@ -41,7 +41,8 @@ internal static partial class LastStandForces
             // 战损抽签独立于逐台生成过程中对随机数的消耗。
             Rand.Seed = Gen.HashCombineInt(seed, wave, team, 2);
             pawns.Shuffle();
-            ApplyLosses(pawns, wave, elapsedTicks);
+            if (!ApplyLosses(pawns, wave, elapsedTicks))
+                return [];
             if (pawns.Exists(pawn => pawn.Dead && pawn.Corpse is not { Destroyed: false }))
             {
                 Log.Error($"[GD5ME] 背水一战第 {wave} 波第 {team + 1} 队未能生成完整的尸体。");
@@ -84,9 +85,10 @@ internal static partial class LastStandForces
             (2, true) => new(0.25f, 0.35f),
             _ => new(0.35f, 0.50f)
         };
-        return LastStandInjuries.ApplyStandingDamage(pawn, damage)
-            && damage.Includes(1f - pawn.health.summaryHealth.SummaryHealthPercent);
+        return LastStandInjuries.ApplyStandingDamage(pawn, damage);
     }
+
+    private static readonly Dictionary<PawnKindDef, bool> KindHasRangedWeaponTagCache = new();
 
     internal static Pawn GenerateRaider(Map map, PawnKindDef kind, Faction faction) =>
         PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction,
@@ -95,30 +97,62 @@ internal static partial class LastStandForces
 
     internal static bool IsMelee(Pawn pawn)
     {
-        if (pawn.def.Verbs.Any(verb => !verb.IsMeleeAttack && verb.range > 0f)
-            || pawn.AllComps.Any(comp => comp is CompTurretGun turret && turret.gun?.def.IsRangedWeapon == true))
-        {
+        ThingDef weapon = pawn.equipment?.Primary?.def;
+        if (weapon is { IsRangedWeapon: true })
             return false;
+
+        List<VerbProperties> verbs = pawn.def.Verbs;
+        for (int i = 0; i < verbs.Count; i++)
+        {
+            VerbProperties verb = verbs[i];
+            if (!verb.IsMeleeAttack && verb.range > 0f)
+                return false;
         }
 
-        ThingDef weapon = pawn.equipment?.Primary?.def;
-        if (weapon != null)
-            return !weapon.IsRangedWeapon;
+        List<ThingComp> comps = pawn.AllComps;
+        for (int i = 0; i < comps.Count; i++)
+        {
+            if (comps[i] is CompTurretGun turret && turret.gun?.def.IsRangedWeapon == true)
+                return false;
+        }
 
-        // 少数已损坏的机体没有主武器，按机种的武器选项还原其原来的位置。
-        List<string> tags = pawn.kindDef.weaponTags;
-        return tags.NullOrEmpty() || !DefDatabase<ThingDef>.AllDefsListForReading.Any(
-            def => !def.weaponTags.NullOrEmpty() && def.IsRangedWeapon && def.weaponTags.Any(tags.Contains));
+        if (weapon != null)
+            return true;
+
+        // 少数已损坏的机体没有主武器，按机种的武器选项还原其原来的位置并缓存查询结果。
+        PawnKindDef kind = pawn.kindDef;
+        if (!KindHasRangedWeaponTagCache.TryGetValue(kind, out bool hasRangedTag))
+        {
+            hasRangedTag = HasRangedWeaponForTags(kind.weaponTags);
+            KindHasRangedWeaponTagCache[kind] = hasRangedTag;
+        }
+        return !hasRangedTag;
     }
 
-    private static void ApplyLosses(List<Pawn> pawns, int wave, int elapsedTicks)
+    private static bool HasRangedWeaponForTags(List<string> tags)
+    {
+        if (tags.NullOrEmpty())
+            return false;
+        List<ThingDef> defs = DefDatabase<ThingDef>.AllDefsListForReading;
+        for (int i = 0; i < defs.Count; i++)
+        {
+            ThingDef def = defs[i];
+            if (!def.IsRangedWeapon || def.weaponTags.NullOrEmpty())
+                continue;
+            for (int t = 0; t < def.weaponTags.Count; t++)
+            {
+                if (tags.Contains(def.weaponTags[t]))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool ApplyLosses(List<Pawn> pawns, int wave, int elapsedTicks)
     {
         float elapsedWaves = Math.Max(0f, (float)elapsedTicks / LastStandQuestPart.WaveInterval);
         if (wave == 0)
-        {
-            ApplyInitialLosses(pawns, elapsedWaves);
-            return;
-        }
+            return ApplyInitialLosses(pawns, elapsedWaves);
 
         float delay = Math.Max(0f, elapsedWaves - wave);
         if (wave == FinalWave)
@@ -132,7 +166,7 @@ internal static partial class LastStandForces
                         LastStandInjuries.ApplyStandingDamage(pawn, new FloatRange(0.05f, 0.15f));
                 }
             }
-            return;
+            return true;
         }
 
         float progress = Math.Min(delay / 2f, 1f);
@@ -144,9 +178,10 @@ internal static partial class LastStandForces
             ? new FloatRange(0.05f + 0.12f * progress, 0.15f + 0.65f * progress)
             : new FloatRange(0.03f + 0.05f * progress, 0.09f + 0.20f * progress);
         ApplyRankedLosses(pawns, deadCount, downCount, injuryChanceForActive, activeDamage);
+        return true;
     }
 
-    private static void ApplyInitialLosses(List<Pawn> pawns, float elapsedWaves)
+    private static bool ApplyInitialLosses(List<Pawn> pawns, float elapsedWaves)
     {
         float progress = Math.Min(elapsedWaves / 3f, 1f);
         bool opening = elapsedWaves < 1f;
@@ -182,8 +217,12 @@ internal static partial class LastStandForces
             }
         }
         if (standCount != 0)
-            throw new InvalidOperationException("初始编队中没有足够的机体能带指定伤势作战。");
+        {
+            Log.Error("[GD5ME] 初始编队中没有足够的机体能带指定伤势作战。");
+            return false;
+        }
         ApplyRankedLosses(casualties, deadCount, casualties.Count - deadCount, 0f, damage);
+        return true;
     }
 
     private static bool IsLightOrMedium(Pawn pawn)
@@ -223,6 +262,9 @@ internal static partial class LastStandForces
         // 特殊机体若无法倒地，先从其他机体补足。余下缺额记为死亡，保持战斗员总数。
         for (int index = 0; index < downCount && index < (cannotBeDowned?.Count ?? 0); index++)
             LastStandInjuries.MakeCorpse(cannotBeDowned[index]);
+
+        if (injuryChance <= 0f)
+            return;
 
         foreach (Pawn pawn in pawns)
         {

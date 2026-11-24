@@ -91,10 +91,13 @@ internal static class LastStandBattlefield
         if (map is not { Disposed: false } || wave < 1 || wave > LastStandForces.FinalWave || !CanDeploy)
             return null;
 
-        List<Pawn> defenders = new[] { scyther, lancer }.Where(pawn => IsDefender(pawn, map)).ToList();
-        if (defenders.Count == 0)
+        bool scytherHere = IsDefender(scyther, map);
+        bool lancerHere = IsDefender(lancer, map);
+        if (!scytherHere && !lancerHere)
             return null;
-        IntVec3 center = ShelterBehavior.GetJob(defenders[0]).FixedCenter;
+        Pawn primaryDefender = scytherHere ? scyther : lancer;
+        Pawn secondaryDefender = scytherHere && lancerHere ? lancer : null;
+        IntVec3 center = ShelterBehavior.GetJob(primaryDefender).FixedCenter;
 
         List<Pawn> generated = new();
         Lord assault = null;
@@ -107,14 +110,10 @@ internal static class LastStandBattlefield
 
             // 首选黑衣被封在不可达区域时，改用另一台幸存黑衣的可达边缘。
             List<LastStandDeployment.Entry> raiders = null;
-            foreach (Pawn defender in defenders)
-            {
-                if (LastStandDeployment.TryPlanEdge(map, seed, wave, defender.Position, squads, out var planned))
-                {
-                    raiders = planned;
-                    break;
-                }
-            }
+            if (LastStandDeployment.TryPlanEdge(map, seed, wave, primaryDefender.Position, squads, out var planned))
+                raiders = planned;
+            else if (secondaryDefender != null && LastStandDeployment.TryPlanEdge(map, seed, wave, secondaryDefender.Position, squads, out planned))
+                raiders = planned;
             if (raiders == null || !SpawnRaiders(map, raiders, center))
                 return null;
 
@@ -187,8 +186,7 @@ internal static class LastStandBattlefield
                 Pawn raider = LastStandForces.GenerateRaider(map, roster[i], hive);
                 if (raider != null)
                     generated.Add(raider);
-                if (!IsStanding(raider) || !LastStandDeployment.CanSpawnRealtime(map, cells[i], raider.def, center) ||
-                    !SpawnAt(map, raider, cells[i], center))
+                if (!IsStanding(raider) || !SpawnAt(map, raider, cells[i], center))
                     return false;
             }
 
@@ -196,8 +194,7 @@ internal static class LastStandBattlefield
                 assault.AddPawns(generated);
             else
                 assault = LordMaker.MakeNewLord(hive, new LordJob_LastStandAssault(center, scyther, lancer), map, generated);
-            Lord deployedLord = assault;
-            deployed = deployedLord != null && generated.All(pawn => pawn.GetLord() == deployedLord);
+            deployed = assault != null;
             return deployed;
         }
         catch (Exception exception)
@@ -213,11 +210,8 @@ internal static class LastStandBattlefield
         }
     }
 
-    internal static IEnumerable<Gizmo> CombatGizmos(ISelectable target, Pawn scyther, Pawn lancer)
-    {
-        if (target is Pawn pawn && (pawn == scyther || pawn == lancer) && ShelterBehavior.CombatGizmo(pawn) is { } gizmo)
-            yield return gizmo;
-    }
+    internal static Gizmo CombatGizmo(ISelectable target, Pawn scyther, Pawn lancer) =>
+        target is Pawn pawn && (pawn == scyther || pawn == lancer) ? ShelterBehavior.CombatGizmo(pawn) : null;
 
     internal static bool Retreat(Pawn pawn) => ShelterBehavior.Leave(pawn);
 
@@ -262,18 +256,11 @@ internal static class LastStandBattlefield
 
             List<Pawn> squad = LastStandForces.MakeGroup(map, seed, wave, team, elapsedTicks, roster);
             generated.AddRange(squad);
-            if (squad.Count != roster.Count || squad.Any(pawn => !CanSpawnRaider(pawn)))
+            if (squad.Count != roster.Count)
                 return false;
             squads.Add(squad);
         }
         return true;
-    }
-
-    private static bool CanSpawnRaider(Pawn pawn)
-    {
-        if (pawn == null || pawn.Spawned || pawn.Discarded || pawn.Faction != Faction.OfMechanoids)
-            return false;
-        return pawn.Dead ? pawn.Corpse is { Spawned: false, Destroyed: false } : !pawn.Destroyed;
     }
 
     private static bool SpawnRaiders(Map map, IEnumerable<LastStandDeployment.Entry> raiders, IntVec3 center)

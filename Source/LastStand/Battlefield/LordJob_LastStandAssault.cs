@@ -50,22 +50,29 @@ public sealed class LordJob_LastStandAssault : LordJob
 
     internal Pawn PreferredDefender(Pawn pawn)
     {
-        bool canFightScyther = CanFight(pawn, scyther);
-        bool canFightLancer = CanFight(pawn, lancer);
-        if (!canFightScyther)
-            return canFightLancer ? lancer : null;
-        if (!canFightLancer)
-            return scyther;
+        bool scytherValid = IsDefenderTargetable(pawn, scyther);
+        bool lancerValid = IsDefenderTargetable(pawn, lancer);
+        if (!scytherValid)
+            return lancerValid && CanReachOrHit(pawn, lancer) ? lancer : null;
+        if (!lancerValid)
+            return CanReachOrHit(pawn, scyther) ? scyther : null;
 
-        return (scyther.Position - pawn.Position).LengthHorizontalSquared <= (lancer.Position - pawn.Position).LengthHorizontalSquared
+        // 优先测试更近的守军，命中即直接返回，省去对远方守军的寻路与射界检查。
+        Pawn closer = (scyther.Position - pawn.Position).LengthHorizontalSquared <= (lancer.Position - pawn.Position).LengthHorizontalSquared
             ? scyther : lancer;
+        Pawn farther = closer == scyther ? lancer : scyther;
+        if (CanReachOrHit(pawn, closer))
+            return closer;
+        return CanReachOrHit(pawn, farther) ? farther : null;
     }
 
-    private static bool CanFight(Pawn pawn, Pawn defender) =>
+    private static bool IsDefenderTargetable(Pawn pawn, Pawn defender) =>
         defender is { Spawned: true, Dead: false, Downed: false } && defender.Map == pawn.Map &&
-        pawn.HostileTo(defender) && !defender.ThreatDisabled(pawn) &&
-        (pawn.CanReach(defender, PathEndMode.Touch, Danger.Deadly) ||
-            pawn.TryGetAttackVerb(defender, allowManualCastWeapons: true, allowTurrets: true)?.CanHitTarget(defender) == true);
+        pawn.HostileTo(defender) && !defender.ThreatDisabled(pawn);
+
+    private static bool CanReachOrHit(Pawn pawn, Pawn defender) =>
+        pawn.CanReach(defender, PathEndMode.Touch, Danger.Deadly) ||
+        pawn.TryGetAttackVerb(defender, allowManualCastWeapons: true, allowTurrets: true)?.CanHitTarget(defender) == true;
 
     public override void ExposeData()
     {

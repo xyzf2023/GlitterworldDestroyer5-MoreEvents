@@ -22,12 +22,14 @@ internal static partial class LastStandForces
     // 仅用于原版购兵接口，不注册为可由叙事者抽取的袭击策略。
     private static readonly RaidStrategyDef PurchaseRules = new() { workerClass = typeof(LastStandRosterStrategy) };
     private static readonly RaidStrategyDef FinalPurchaseRules = new() { workerClass = typeof(LastStandRosterStrategy) };
+    private static readonly Dictionary<PawnKindDef, bool> SupportedKindCache = new();
+    private static LastStandCombatGroupsDef cachedCombatGroups;
 
     private static LastStandCombatGroupsDef CombatGroups =>
-        DefDatabase<LastStandCombatGroupsDef>.GetNamedSilentFail("GD5ME_LastStandCombatGroups");
+        cachedCombatGroups ??= DefDatabase<LastStandCombatGroupsDef>.GetNamedSilentFail("GD5ME_LastStandCombatGroups");
 
     internal static int FinalWave => Waves.Length - 1;
-    internal static int TotalGroupCount => Waves.Sum(wave => wave.GroupCount);
+    internal const int TotalGroupCount = 7;
 
     internal static int GroupCount(int wave) => Waves[wave].GroupCount;
     internal static float GroupPoints(int wave) => Waves[wave].GroupPoints;
@@ -101,16 +103,40 @@ internal static partial class LastStandForces
         string.Equals(pack?.PackageIdPlayerFacing, "fxz.glitterworlddestroyer.mk5", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(pack?.PackageIdPlayerFacing, "qiuci.gd5.expansion", StringComparison.OrdinalIgnoreCase);
 
+    private static bool IsSupportedKind(PawnKindDef kind)
+    {
+        if (kind == null)
+            return false;
+        if (!SupportedKindCache.TryGetValue(kind, out bool supported))
+        {
+            supported = kind.race?.race is { IsMechanoid: true, corpseDef: not null } && kind.combatPower > 0f &&
+                IsSupportedSource(kind.modContentPack) && IsSupportedSource(kind.race.modContentPack);
+            SupportedKindCache[kind] = supported;
+        }
+        return supported;
+    }
+
     public sealed class LastStandRosterStrategy : RaidStrategyWorker_ImmediateAttack
     {
         public override bool CanUsePawnGenOption(float pointsTotal, PawnGenOption option,
             List<PawnGenOptionWithXenotype> chosenGroups, Faction faction = null)
         {
             PawnKindDef kind = option.kind;
-            return kind?.race?.race is { IsMechanoid: true, corpseDef: not null } && kind.combatPower > 0f &&
-                IsSupportedSource(kind.modContentPack) && IsSupportedSource(kind.race.modContentPack) &&
-                (!IsBoss(kind) || (def == FinalPurchaseRules &&
-                    chosenGroups?.Any(group => IsBoss(group.Option.kind)) != true));
+            if (!IsSupportedKind(kind))
+                return false;
+            if (!IsBoss(kind))
+                return true;
+            if (def != FinalPurchaseRules)
+                return false;
+            if (chosenGroups != null)
+            {
+                for (int i = 0; i < chosenGroups.Count; i++)
+                {
+                    if (IsBoss(chosenGroups[i].Option.kind))
+                        return false;
+                }
+            }
+            return true;
         }
     }
 }

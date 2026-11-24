@@ -18,11 +18,26 @@ internal static class LastStandSiteSelection
         if (origins.Length == 0)
             return false;
 
+        int originCount = origins.Length;
+        Vector3[] originCenters = new Vector3[originCount];
+        float[] tilesPerRadians = new float[originCount];
+        HashSet<PlanetTile>[] checkedByOrigin = new HashSet<PlanetTile>[originCount];
+        float maximumRadius = 0f;
+        for (int i = 0; i < originCount; i++)
+        {
+            PlanetLayer layer = origins[i].Layer;
+            originCenters[i] = layer.GetTileCenter(origins[i]).normalized;
+            float halfCircumference = layer.ApproxDistanceInTiles(Mathf.PI);
+            if (halfCircumference > maximumRadius)
+                maximumRadius = halfCircumference;
+            tilesPerRadians[i] = halfCircumference / Mathf.PI;
+            checkedByOrigin[i] = new HashSet<PlanetTile>();
+        }
+
         PlanetTile closest = PlanetTile.Invalid;
         PlanetTile closestFlat = PlanetTile.Invalid;
         float closestDistance = float.PositiveInfinity;
         float closestFlatDistance = float.PositiveInfinity;
-        float maximumRadius = origins.Max(origin => origin.Layer.ApproxDistanceInTiles(Mathf.PI));
         float searchRadius = Mathf.Min(InitialSearchRadius, maximumRadius);
         List<PlanetTile> nearbyTiles = new();
 
@@ -31,26 +46,32 @@ internal static class LastStandSiteSelection
 
         while (true)
         {
-            foreach (PlanetTile origin in origins)
+            for (int o = 0; o < originCount; o++)
             {
+                PlanetTile origin = origins[o];
                 PlanetLayer layer = origin.Layer;
-                Vector3 originCenter = layer.GetTileCenter(origin).normalized;
+                Vector3 originCenter = originCenters[o];
+                float tilesPerRad = tilesPerRadians[o];
+                HashSet<PlanetTile> visited = checkedByOrigin[o];
                 float radius = Mathf.Min(searchRadius, RequiredRadius());
+                float maxAngle = Mathf.Min(Mathf.PI, radius / tilesPerRad);
+                // 利用球面点积的单调性做快速 FloodFill 剪枝，留出微小余量避免浮点漏格。
+                float minDot = Mathf.Cos(maxAngle) - 1e-4f;
 
-                float DistanceFromOrigin(PlanetTile tile) => layer.ApproxDistanceInTiles(
-                    Mathf.Acos(Mathf.Clamp(Vector3.Dot(originCenter, layer.GetTileCenter(tile).normalized), -1f, 1f)));
-
-                // 沿地块邻接关系枚举直线半径内的区域，枚举时允许跨过水域和山脉。
                 nearbyTiles.Clear();
-                layer.Filler.FloodFill(origin, tile => tile == origin || DistanceFromOrigin(tile) <= radius, nearbyTiles.Add);
+                layer.Filler.FloodFill(origin,
+                    tile => tile == origin || Vector3.Dot(originCenter, layer.GetTileCenter(tile).normalized) >= minDot,
+                    nearbyTiles.Add);
 
-                // 可达性查询也可能使用原版的地块遍历器，因此在枚举完成后检查。
-                foreach (PlanetTile tile in nearbyTiles)
+                // 可达性查询也可能使用原版的地块遍历器，因此在枚举完成后检查；跳过上一轮已检查的内圈地块。
+                for (int i = 0; i < nearbyTiles.Count; i++)
                 {
-                    if (tile == origin)
+                    PlanetTile tile = nearbyTiles[i];
+                    if (tile == origin || !visited.Add(tile))
                         continue;
 
-                    float distance = DistanceFromOrigin(tile);
+                    float dot = Mathf.Clamp(Vector3.Dot(originCenter, layer.GetTileCenter(tile).normalized), -1f, 1f);
+                    float distance = Mathf.Acos(dot) * tilesPerRad;
                     if (distance > closestDistance + FlatPreferenceDistance || distance >= closestFlatDistance)
                         continue;
 

@@ -24,9 +24,32 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
     private Pawn scyther, lancer;
     private bool entered, withdrawing, scytherEscaped, lancerEscaped;
     private int nextWave = 1;
+    private int cachedQuestId = -1;
+    private string scytherTag, lancerTag, scytherLeftSignal, lancerLeftSignal;
+    private int cachedAlertBucket = int.MinValue;
+    private string cachedAlertLabel;
 
-    private string ScytherTag => $"Quest{quest.id}.LastStandScyther";
-    private string LancerTag => $"Quest{quest.id}.LastStandLancer";
+    private string ScytherTag
+    {
+        get { EnsureSignalsCached(); return scytherTag; }
+    }
+
+    private string LancerTag
+    {
+        get { EnsureSignalsCached(); return lancerTag; }
+    }
+
+    private void EnsureSignalsCached()
+    {
+        if (cachedQuestId == quest.id)
+            return;
+        cachedQuestId = quest.id;
+        scytherTag = $"Quest{quest.id}.LastStandScyther";
+        lancerTag = $"Quest{quest.id}.LastStandLancer";
+        scytherLeftSignal = scytherTag + ".LeftMap";
+        lancerLeftSignal = lancerTag + ".LeftMap";
+    }
+
     internal string RaidArrivedSignal => $"Quest{quest.id}.LastStandRaidArrived";
     internal string FinalRaidArrivedSignal => $"Quest{quest.id}.LastStandFinalRaidArrived";
     internal string DefenderDiedSignal => $"Quest{quest.id}.LastStandDefenderDied";
@@ -35,28 +58,23 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
 
     internal bool PrepareRosters()
     {
-        try
+        int index = 0;
+        waveRosterEnds = new List<int>(LastStandForces.FinalWave + 1);
+        for (int wave = 0; wave <= LastStandForces.FinalWave; wave++)
         {
-            int index = 0;
-            waveRosterEnds = new List<int>(LastStandForces.FinalWave + 1);
-            for (int wave = 0; wave <= LastStandForces.FinalWave; wave++)
+            for (int team = 0; team < LastStandForces.GroupCount(wave); team++)
             {
-                for (int team = 0; team < LastStandForces.GroupCount(wave); team++)
+                var kinds = LastStandForces.MakeRoster(Faction.OfMechanoids, seed, wave, team);
+                if (kinds.NullOrEmpty())
                 {
-                    var kinds = LastStandForces.MakeRoster(Faction.OfMechanoids, seed, wave, team);
-                    if (kinds.NullOrEmpty())
-                        throw new InvalidOperationException($"第 {wave} 波的第 {team + 1} 队没有生成机体。");
-                    rosters[index++] = kinds;
+                    Log.Error($"[GD5ME] 背水一战未能生成队伍名单：第 {wave} 波的第 {team + 1} 队没有生成机体。");
+                    return false;
                 }
-                waveRosterEnds.Add(index);
+                rosters[index++] = kinds;
             }
-            return true;
+            waveRosterEnds.Add(index);
         }
-        catch (Exception ex)
-        {
-            Log.Error($"[GD5ME] 背水一战未能生成队伍名单：{ex}");
-            return false;
-        }
+        return true;
     }
 
     internal ArraySegment<List<PawnKindDef>> TeamsForWave(int wave)
@@ -121,13 +139,20 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
         {
             const int ticksPerTenthHour = GenDate.TicksPerHour / 10;
             int ticks = NextWaveElapsedTicks - Elapsed;
+            int bucket = ticks < ticksPerTenthHour ? -1
+                : ticks >= GenDate.TicksPerHour ? 1000 + ticks / GenDate.TicksPerHour
+                : ticks / ticksPerTenthHour;
+            if (bucket == cachedAlertBucket && cachedAlertLabel != null)
+                return cachedAlertLabel;
+
+            cachedAlertBucket = bucket;
             if (ticks < ticksPerTenthHour)
-                return "GD5ME_LastStandNextWaveImminent".Translate();
+                return cachedAlertLabel = "GD5ME_LastStandNextWaveImminent".Translate();
 
             string hours = ticks >= GenDate.TicksPerHour
                 ? (ticks / GenDate.TicksPerHour).ToString()
                 : $"0.{ticks / ticksPerTenthHour}";
-            return "GD5ME_LastStandNextWaveAlert".Translate(hours);
+            return cachedAlertLabel = "GD5ME_LastStandNextWaveAlert".Translate(hours);
         }
     }
 
@@ -147,9 +172,10 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
     public override IEnumerable<Gizmo> ExtraGizmos(ISelectable target)
     {
         if (withdrawing || quest.Historical || !PlayerArrived)
-            yield break;
-        foreach (Gizmo gizmo in LastStandBattlefield.CombatGizmos(target, scyther, lancer))
-            yield return gizmo;
+            return Array.Empty<Gizmo>();
+        return LastStandBattlefield.CombatGizmo(target, scyther, lancer) is { } gizmo
+            ? Gen.YieldSingle(gizmo)
+            : Array.Empty<Gizmo>();
     }
 
     private static bool BlackHiveHostile() => GDUtility.BlackMechanoid?.HostileTo(Faction.OfPlayer) == true;
@@ -181,7 +207,8 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
 
     public override void QuestPartTick()
     {
-        if (BlackHiveHostile())
+        int elapsed = Elapsed;
+        if ((elapsed == 0 || elapsed % 15 == 0) && BlackHiveHostile())
         {
             Finish(QuestEndOutcome.Fail, hostileSignal);
             return;
@@ -191,7 +218,6 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
             EndUnavailable("任务地点已丢失。");
             return;
         }
-        int elapsed = Elapsed;
         if (realtime)
         {
             TickRealtime(elapsed);
@@ -246,10 +272,11 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
     {
         if (!entered || quest.Historical)
             return;
-        if (signal.tag == ScytherTag + ".LeftMap")
-            scytherEscaped = withdrawing && scyther is { Dead: false } && scyther.Faction == GDUtility.BlackMechanoid;
-        else if (signal.tag == LancerTag + ".LeftMap")
-            lancerEscaped = withdrawing && lancer is { Dead: false } && lancer.Faction == GDUtility.BlackMechanoid;
+        EnsureSignalsCached();
+        if (signal.tag == scytherLeftSignal)
+            scytherEscaped = withdrawing && scyther is { Dead: false } && scyther.Faction?.def == GDDefOf.BlackMechanoid;
+        else if (signal.tag == lancerLeftSignal)
+            lancerEscaped = withdrawing && lancer is { Dead: false } && lancer.Faction?.def == GDDefOf.BlackMechanoid;
         else
             return;
 
@@ -344,7 +371,7 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
         pawn.questTags?.Remove(tag);
         if (pawn.TryGetComp<CompBlackFaction>() is { } comp)
             comp.inMission = false;
-        if (pawn is { Spawned: true, Dead: false } && pawn.Faction == GDUtility.BlackMechanoid)
+        if (pawn is { Spawned: true, Dead: false } && pawn.Faction?.def == GDDefOf.BlackMechanoid)
             LastStandBattlefield.Retreat(pawn);
     }
 

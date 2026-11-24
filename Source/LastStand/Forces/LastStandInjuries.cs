@@ -21,33 +21,24 @@ internal static class LastStandInjuries
 
         float targetHealth = 1f - Rand.Range(damage.min + 0.005f, damage.max - 0.005f);
         float capacity = 75f * pawn.HealthScale;
-        List<BodyPartRecord> parts = set.GetNotMissingParts().Where(part => part.coverageAbs > 0f).ToList();
-        parts.Shuffle();
-        foreach (BodyPartRecord part in parts.OrderBy(part => IsProtectedPart(pawn, part)))
+        List<BodyPartRecord> normalParts = new();
+        List<BodyPartRecord> protectedParts = new();
+        foreach (BodyPartRecord part in set.GetNotMissingParts())
         {
-            float currentHealth = health.summaryHealth.SummaryHealthPercent;
-            if (currentHealth <= targetHealth + 0.002f)
-                break;
-
-            // 原版综合健康度将每处伤口的影响相乘。扣去部位要保留的耐久，再计算剩余差值。
-            // 普通部位不足以达到伤势范围时，才使用仍可保留过半耐久的感知核心或攻击部位。
-            float reserved = IsProtectedPart(pawn, part) ? 0.55f : 0.15f;
-            float available = set.GetPartHealth(part) - Math.Max(1.5f, part.def.GetMaxHealth(pawn) * reserved);
-            float severity = Math.Min(available, capacity * (1f - targetHealth / currentHealth));
-            if (severity < 0.25f || MakeInjury(pawn, part) is not Hediff_Injury injury)
+            if (part.coverageAbs <= 0f)
                 continue;
-
-            for (int attempt = 0; attempt < 4 && severity >= 0.25f; attempt++)
-            {
-                injury.Severity = severity;
-                if (CanApplyWhileStanding(pawn, injury, weapon))
-                {
-                    health.AddHediff(injury, part);
-                    break;
-                }
-                severity *= 0.5f;
-            }
+            if (IsProtectedPart(pawn, part))
+                protectedParts.Add(part);
+            else
+                normalParts.Add(part);
         }
+        normalParts.Shuffle();
+        protectedParts.Shuffle();
+
+        // 普通部位不足以达到伤势范围时，才使用仍可保留过半耐久的感知核心或攻击部位。
+        ApplyToParts(pawn, weapon, targetHealth, capacity, normalParts, reserved: 0.15f);
+        if (health.summaryHealth.SummaryHealthPercent > targetHealth + 0.002f)
+            ApplyToParts(pawn, weapon, targetHealth, capacity, protectedParts, reserved: 0.55f);
 
         float actualDamage = 1f - health.summaryHealth.SummaryHealthPercent;
         if (actualDamage >= damage.min - 0.001f && actualDamage <= damage.max + 0.001f && CanFight(pawn, weapon))
@@ -59,30 +50,68 @@ internal static class LastStandInjuries
         return false;
     }
 
-    private static bool IsProtectedPart(Pawn pawn, BodyPartRecord part)
-    {
-        List<BodyPartTagDef> tags = part.def.tags;
-        return tags.Contains(BodyPartTagDefOf.ConsciousnessSource) || tags.Contains(BodyPartTagDefOf.SightSource)
-            || (pawn.def.tools?.Any(tool => tool.alwaysTreatAsWeapon && tool.linkedBodyPartsGroup != null
-                && part.groups.Contains(tool.linkedBodyPartsGroup)) ?? false);
-    }
-
-    private static bool CanApplyWhileStanding(Pawn pawn, Hediff_Injury injury, ThingWithComps weapon)
+    private static void ApplyToParts(Pawn pawn, ThingWithComps weapon, float targetHealth, float capacity,
+        List<BodyPartRecord> parts, float reserved)
     {
         Pawn_HealthTracker health = pawn.health;
         HediffSet set = health.hediffSet;
-        // 预留的部位耐久确保模拟不触发肢体移除。先计算战斗能力，再通过原版接口实际加入伤势。
-        set.hediffs.Add(injury);
-        try
+        for (int i = 0; i < parts.Count; i++)
         {
-            set.DirtyCache();
-            return !health.ShouldBeDowned() && !health.ShouldBeDead() && CanFight(pawn, weapon);
+            float currentHealth = health.summaryHealth.SummaryHealthPercent;
+            if (currentHealth <= targetHealth + 0.002f)
+                break;
+
+            BodyPartRecord part = parts[i];
+            // 原版综合健康度将每处伤口的影响相乘。扣去部位要保留的耐久，再计算剩余差值。
+            float available = set.GetPartHealth(part) - Math.Max(1.5f, part.def.GetMaxHealth(pawn) * reserved);
+            float severity = Math.Min(available, capacity * (1f - targetHealth / currentHealth));
+            if (severity < 0.25f || MakeInjury(pawn, part) is not Hediff_Injury injury)
+                continue;
+
+            bool accepted = false;
+            // 在外层单次加入/移除模拟伤口，重试降低伤害时无需每轮重复增删与双次 DirtyCache。
+            set.hediffs.Add(injury);
+            try
+            {
+                for (int attempt = 0; attempt < 4 && severity >= 0.25f; attempt++)
+                {
+                    injury.Severity = severity;
+                    set.DirtyCache();
+                    if (!health.ShouldBeDowned() && !health.ShouldBeDead() && CanFight(pawn, weapon))
+                    {
+                        accepted = true;
+                        break;
+                    }
+                    severity *= 0.5f;
+                }
+            }
+            finally
+            {
+                set.hediffs.Remove(injury);
+                set.DirtyCache();
+            }
+
+            if (accepted)
+                health.AddHediff(injury, part);
         }
-        finally
+    }
+
+    private static bool IsProtectedPart(Pawn pawn, BodyPartRecord part)
+    {
+        List<BodyPartTagDef> tags = part.def.tags;
+        if (tags.Contains(BodyPartTagDefOf.ConsciousnessSource) || tags.Contains(BodyPartTagDefOf.SightSource))
+            return true;
+
+        List<Tool> tools = pawn.def.tools;
+        if (tools == null)
+            return false;
+        for (int i = 0; i < tools.Count; i++)
         {
-            set.hediffs.Remove(injury);
-            set.DirtyCache();
+            Tool tool = tools[i];
+            if (tool.alwaysTreatAsWeapon && tool.linkedBodyPartsGroup != null && part.groups.Contains(tool.linkedBodyPartsGroup))
+                return true;
         }
+        return false;
     }
 
     private static bool CanFight(Pawn pawn, ThingWithComps weapon)
@@ -97,10 +126,22 @@ internal static class LastStandInjuries
                 && pawn.equipment.PrimaryEq?.PrimaryVerb?.IsStillUsableBy(pawn) == true;
         }
 
-        return pawn.VerbTracker.AllVerbs.Any(verb =>
-                !verb.IsMeleeAttack && verb.verbProps.range > 0f && verb.IsStillUsableBy(pawn))
-            || pawn.AllComps.Any(comp => comp is CompTurretGun { gun: not null } turret && !turret.TurretDestroyed)
-            || (pawn.kindDef.canMeleeAttack && pawn.meleeVerbs.GetUpdatedAvailableVerbsList(terrainTools: false).Count != 0);
+        List<Verb> verbs = pawn.VerbTracker.AllVerbs;
+        for (int i = 0; i < verbs.Count; i++)
+        {
+            Verb verb = verbs[i];
+            if (!verb.IsMeleeAttack && verb.verbProps.range > 0f && verb.IsStillUsableBy(pawn))
+                return true;
+        }
+
+        List<ThingComp> comps = pawn.AllComps;
+        for (int i = 0; i < comps.Count; i++)
+        {
+            if (comps[i] is CompTurretGun { gun: not null } turret && !turret.TurretDestroyed)
+                return true;
+        }
+
+        return pawn.kindDef.canMeleeAttack && pawn.meleeVerbs.GetUpdatedAvailableVerbsList(terrainTools: false).Count != 0;
     }
 
     internal static bool TryDown(Pawn pawn)
