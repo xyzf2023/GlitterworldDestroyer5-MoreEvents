@@ -27,14 +27,18 @@ internal static class HarmonyHelper
         Patch(target, prefix, postfix, null);
 
     internal static IEnumerable<T> ReplaceMethodCall<T>(IEnumerable<T> instructions, MethodInfo original,
-        MethodInfo replacement, string errorMessage, bool forceCallOpcode = false)
+        MethodInfo replacement, string errorMessage, bool forceCallOpcode = false,
+        Action<T, object, bool> onCompared = null, Action onCompleted = null)
     {
         FieldInfo operand = typeof(T).GetField("operand");
         FieldInfo opcode = forceCallOpcode ? typeof(T).GetField("opcode") : null;
         bool replaced = false;
         foreach (T instruction in instructions)
         {
-            if (Equals(operand.GetValue(instruction), original))
+            object input = operand.GetValue(instruction);
+            bool matches = Equals(input, original);
+            onCompared?.Invoke(instruction, input, matches);
+            if (matches)
             {
                 opcode?.SetValue(instruction, OpCodes.Call);
                 operand.SetValue(instruction, replacement);
@@ -42,6 +46,7 @@ internal static class HarmonyHelper
             }
             yield return instruction;
         }
+        onCompleted?.Invoke();
         if (!replaced)
             throw new InvalidOperationException(errorMessage);
     }
