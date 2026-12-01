@@ -1,5 +1,6 @@
 using RimWorld;
 using Verse;
+using xyzf.GD5ME.CropThief;
 
 namespace xyzf.GD5ME.Settings;
 
@@ -13,6 +14,9 @@ internal static class EventSettingsTitles
 
         if (DefDatabase<IncidentDef>.GetNamedSilentFail(id) is { } incident)
         {
+            if (id == IncidentWorker_CropThief.DefName)
+                return incident.LabelCap;
+
             // 原版袭击标题由策略和派系动态生成，此事件的揭示信又与单体伪装共用。
             return id == "GD5ME_AllDisguisedRaid"
                 ? "GD5ME_AllDisguisedRaid_SettingsName".Translate().ToString()

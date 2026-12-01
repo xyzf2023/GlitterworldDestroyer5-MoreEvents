@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using GD3;
+using RimWorld;
 using UnityEngine;
 using Verse;
 using xyzf.GD5ME.ConstructionCrew;
+using xyzf.GD5ME.CropThief;
 using xyzf.GD5ME.PassingLegion;
 
 namespace xyzf.GD5ME.Settings;
@@ -21,7 +23,7 @@ internal sealed class EventSettingsPage
             "GD5ME_MechTunnelRaid", "GD5ME_LostAssaultTyrant"
         ]),
         ("GD5ME_SettingsGroupFusion", [
-            "GD5ME_SeedreaperCultivationRain", "GD5ME_ChameleonRaid", "GD5ME_AllDisguisedRaid"
+            "GD5ME_SeedreaperCultivationRain", IncidentWorker_CropThief.DefName, "GD5ME_ChameleonRaid", "GD5ME_AllDisguisedRaid"
         ])
     ];
 
@@ -70,9 +72,12 @@ internal sealed class EventSettingsPage
                     continue;
 
                 entries ??= new List<CachedEntry>(events.Length);
-                string description = id == EventWealthThresholds.HostileRefits
-                    ? null
-                    : (id + "_SettingsDescription").Translate().ToString();
+                string description = id switch
+                {
+                    EventWealthThresholds.HostileRefits => null,
+                    IncidentWorker_CropThief.DefName => DefDatabase<IncidentDef>.GetNamed(id).letterText,
+                    _ => (id + "_SettingsDescription").Translate().ToString()
+                };
                 entries.Add(new CachedEntry(id, label, description, isQuest));
             }
             if (entries != null)

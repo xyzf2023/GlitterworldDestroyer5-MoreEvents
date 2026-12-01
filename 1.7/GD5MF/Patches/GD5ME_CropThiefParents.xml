@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 让事件型号继承闪融当前的机体、图像和拆解产物。 -->
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/ThingDef[defName="Mech_SeedreaperLeviathan"]</xpath>
+    <attribute>Name</attribute>
+    <value>GD5ME_SeedreaperRaceParent</value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/PawnKindDef[defName="Mech_SeedreaperLeviathan"]</xpath>
+    <attribute>Name</attribute>
+    <value>GD5ME_SeedreaperKindParent</value>
+  </Operation>
+</Patch>

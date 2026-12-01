@@ -17,10 +17,10 @@ internal static class HarmonyHelper
     internal static readonly Type InstructionType = HarmonyType.Assembly.GetType("HarmonyLib.CodeInstruction", throwOnError: true);
 
     internal static void Patch(MethodBase target, MethodInfo prefix = null, MethodInfo postfix = null,
-        MethodInfo transpiler = null)
+        MethodInfo transpiler = null, MethodInfo finalizer = null)
     {
         ArgumentNullException.ThrowIfNull(target);
-        PatchMethod.Invoke(Harmony, [target, Wrap(prefix), Wrap(postfix), Wrap(transpiler), null]);
+        PatchMethod.Invoke(Harmony, [target, Wrap(prefix), Wrap(postfix), Wrap(transpiler), Wrap(finalizer)]);
     }
 
     internal static void Patch(MethodBase target, MethodInfo prefix, MethodInfo postfix) =>

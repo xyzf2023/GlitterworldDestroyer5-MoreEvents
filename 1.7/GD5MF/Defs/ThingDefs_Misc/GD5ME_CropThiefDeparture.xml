@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="MF_SeedreaperLeaving">
+    <defName>GD5ME_CropThiefDeparture</defName>
+    <comps>
+      <li Class="xyzf.GD5ME.CropThief.CompProperties_CropThiefDeparture" />
+    </comps>
+  </ThingDef>
+</Defs>

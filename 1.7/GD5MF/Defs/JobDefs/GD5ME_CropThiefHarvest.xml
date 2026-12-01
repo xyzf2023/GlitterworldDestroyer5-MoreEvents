@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>GD5ME_CropThiefHarvest</defName>
+    <driverClass>xyzf.GD5ME.CropThief.JobDriver_CropThiefHarvest</driverClass>
+    <reportString>正在收获 TargetA。</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+</Defs>

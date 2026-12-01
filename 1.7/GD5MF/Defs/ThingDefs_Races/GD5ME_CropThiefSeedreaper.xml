@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Class="xyzf.GD5ME.CropThief.CropThiefRaceDef" ParentName="GD5ME_SeedreaperRaceParent">
+    <defName>GD5ME_CropThiefSeedreaper</defName>
+    <race>
+      <linkedCorpseKind>Mech_SeedreaperLeviathan</linkedCorpseKind>
+      <thinkTreeMain>GD5ME_CropThiefWork</thinkTreeMain>
+      <thinkTreeConstant>GD5ME_CropThiefConstant</thinkTreeConstant>
+      <flightStartChanceOnJobStart>0</flightStartChanceOnJobStart>
+    </race>
+    <comps>
+      <li Class="xyzf.GD5ME.CropThief.CompProperties_CropThief" />
+    </comps>
+  </ThingDef>
+
+  <PawnKindDef ParentName="GD5ME_SeedreaperKindParent">
+    <defName>GD5ME_CropThiefSeedreaper</defName>
+    <race>GD5ME_CropThiefSeedreaper</race>
+    <appearsRandomlyInCombatGroups>false</appearsRandomlyInCombatGroups>
+    <canMeleeAttack>false</canMeleeAttack>
+    <weaponTags Inherit="False" />
+    <weaponMoney>0</weaponMoney>
+  </PawnKindDef>
+
+  <ThinkTreeDef>
+    <defName>GD5ME_CropThiefWork</defName>
+    <thinkRoot Class="xyzf.GD5ME.CropThief.JobGiver_CropThief" />
+  </ThinkTreeDef>
+  <ThinkTreeDef>
+    <defName>GD5ME_CropThiefConstant</defName>
+    <thinkRoot Class="ThinkNode_Priority" />
+  </ThinkTreeDef>
+  <JobDef>
+    <defName>GD5ME_CropThiefLeave</defName>
+    <driverClass>xyzf.GD5ME.CropThief.JobDriver_CropThiefLeave</driverClass>
+    <reportString>正在起飞。</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+</Defs>

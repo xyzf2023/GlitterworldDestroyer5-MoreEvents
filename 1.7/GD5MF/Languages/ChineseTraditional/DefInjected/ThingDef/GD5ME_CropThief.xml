@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_CropThiefSeedreaper.label>噬種天鯤</GD5ME_CropThiefSeedreaper.label>
+  <GD5ME_CropThiefSeedreaper.description>這種超重型機械體擁有一對能讓它飛行的巨翼。寬大的翼狀收割器既能高效播種、收穫，也能橫掃成群的敵人。它的貨艙可裝載人員與貨物，反應爐則可將機械體能量轉化為航行燃料，讓它像穿梭機一樣在世界地圖上起降。除了貨艙，它的腹部還裝有獨立的生命拆解拘束艙。被它吞下的敵人會在艙內持續分解，死後屍體會被發射出去。\n\n機械族巢穴利用噬種天鯤執行「行星生態接管」。它能催生並收割當地的植物，永久記錄其結構，再將紀錄編譯成戰爭模板，用於重構作物與建立機械擬態群落。它的最終目的是摧毀目標行星的生態系統。</GD5ME_CropThiefSeedreaper.description>
+  <GD5ME_CropThiefSeedreaper.tools.0.label>翼狀收割器</GD5ME_CropThiefSeedreaper.tools.0.label>
+  <GD5ME_CropThiefSeedreaper.tools.0.labelNoLocation>收割器</GD5ME_CropThiefSeedreaper.tools.0.labelNoLocation>
+  <GD5ME_CropThiefSeedreaper.comps.CompSeedreaperLaunchable.cooldownEndedMessage>{0} 已可再次起飛。</GD5ME_CropThiefSeedreaper.comps.CompSeedreaperLaunchable.cooldownEndedMessage>
+  <GD5ME_CropThiefSeedreaper.comps.CompSeedreaperRefuelable.fuelLabel>航行燃料</GD5ME_CropThiefSeedreaper.comps.CompSeedreaperRefuelable.fuelLabel>
+  <GD5ME_CropThiefSeedreaper.comps.CompSeedreaperRefuelable.fuelGizmoLabel>航行燃料</GD5ME_CropThiefSeedreaper.comps.CompSeedreaperRefuelable.fuelGizmoLabel>
+  <GD5ME_CropThiefIncoming.label>噬種天鯤（降落中）</GD5ME_CropThiefIncoming.label>
+  <GD5ME_CropThiefDeparture.label>噬種天鯤（起飛中）</GD5ME_CropThiefDeparture.label>
+</LanguageData>

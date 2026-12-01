@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <GD5ME_CropThiefSeedreaper.label>Seedreaper Leviathan</GD5ME_CropThiefSeedreaper.label>
+  <GD5ME_CropThiefSeedreaper.description>A superheavy mechanoid with two wings and true flight capability. Its broad wing-shaped harvesters can sow and reap efficiently or sweep through groups of enemies. Its cargo bay carries people and goods, while its reactor converts mech energy into flight fuel, allowing it to launch and land on the world map like a shuttle. Beyond the cargo bay, its abdomen contains an independent biological-disassembly containment chamber. Swallowed enemies are continuously digested, and their corpses are fired out when they die.\n\nMechanoid hives use the Seedreaper Leviathan for “planetary ecological takeover.” It stimulates and harvests native plants, permanently records their structures, and compiles those records into war templates for crop reconstruction and mechanical mimic ecosystems. Its ultimate purpose is to destroy the target planet's ecosystem.</GD5ME_CropThiefSeedreaper.description>
+  <GD5ME_CropThiefSeedreaper.tools.0.label>wing-shaped harvester</GD5ME_CropThiefSeedreaper.tools.0.label>
+  <GD5ME_CropThiefSeedreaper.tools.0.labelNoLocation>harvester</GD5ME_CropThiefSeedreaper.tools.0.labelNoLocation>
+  <GD5ME_CropThiefSeedreaper.comps.CompSeedreaperLaunchable.cooldownEndedMessage>{0} is ready to launch again.</GD5ME_CropThiefSeedreaper.comps.CompSeedreaperLaunchable.cooldownEndedMessage>
+  <GD5ME_CropThiefSeedreaper.comps.CompSeedreaperRefuelable.fuelLabel>flight fuel</GD5ME_CropThiefSeedreaper.comps.CompSeedreaperRefuelable.fuelLabel>
+  <GD5ME_CropThiefSeedreaper.comps.CompSeedreaperRefuelable.fuelGizmoLabel>flight fuel</GD5ME_CropThiefSeedreaper.comps.CompSeedreaperRefuelable.fuelGizmoLabel>
+  <GD5ME_CropThiefIncoming.label>Seedreaper Leviathan (landing)</GD5ME_CropThiefIncoming.label>
+  <GD5ME_CropThiefDeparture.label>Seedreaper Leviathan (taking off)</GD5ME_CropThiefDeparture.label>
+</LanguageData>
