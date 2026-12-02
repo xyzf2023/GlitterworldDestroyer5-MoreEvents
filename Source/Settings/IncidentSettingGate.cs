@@ -5,7 +5,7 @@ using Verse;
 
 namespace xyzf.GD5ME;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class IncidentSettingGate
 {
     static IncidentSettingGate()

@@ -3,7 +3,7 @@ using Verse;
 
 namespace xyzf.GD5ME.ChameleonRaid;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class ChameleonRaidPatches
 {
     private readonly record struct DamageState(Hediff_ChameleonDisguise Disguise, Map Map, IntVec3 Cell);

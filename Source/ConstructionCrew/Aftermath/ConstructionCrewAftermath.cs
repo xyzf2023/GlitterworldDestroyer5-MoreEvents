@@ -40,7 +40,7 @@ public sealed class ConstructionCrewAftermath : MapComponent
             pendingQuests.RemoveAt(i);
             string failure = TryIssueQuest(map);
             if (failure != null)
-                Log.Warning($"[GD5ME] 建设队后续任务未生成：{failure}");
+                Log.Warning($"[GD5ME]建设队后续任务未生成：{failure}");
         }
     }
 

@@ -8,7 +8,7 @@ using Verse.AI.Group;
 
 namespace xyzf.GD5ME.PassingGroups;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class PassingGroupDamage
 {
     private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;

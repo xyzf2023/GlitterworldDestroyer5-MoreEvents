@@ -25,7 +25,7 @@ public sealed class GenStep_MechClusterQuest : GenStep
         catch (Exception ex)
         {
             // 地形或第三方蓝图异常时撤销本次布置；下次进入地点仍可生成，目标进度保持不变。
-            Log.Error($"[GD5ME] 无法在 {site.Tile} 布置任务集群：{ex}");
+            Log.Error($"[GD5ME]无法在 {site.Tile} 布置任务集群：{ex}");
             site.ForgetGeneratedGroup();
             for (int i = 0; i < spawned.Count; i++)
             {

@@ -201,7 +201,7 @@ internal sealed class LastStandWaveDeployment : IExposable
             if (squads[team].TryAdvance(map, Gen.HashCombineInt(seed, wave, team, 1), center, scyther, lancer))
                 continue;
 
-            Log.Error($"[GD5ME] 背水一战第 {wave} 波第 {team + 1} 队无法继续从地图边缘进场。");
+            Log.Error($"[GD5ME]背水一战第 {wave} 波第 {team + 1} 队无法继续从地图边缘进场。");
             return false;
         }
         return true;

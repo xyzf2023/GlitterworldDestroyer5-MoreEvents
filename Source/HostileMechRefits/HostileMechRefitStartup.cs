@@ -5,7 +5,7 @@ using Verse;
 
 namespace xyzf.GD5ME.HostileMechRefits;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class HostileMechRefitStartup
 {
     static HostileMechRefitStartup()

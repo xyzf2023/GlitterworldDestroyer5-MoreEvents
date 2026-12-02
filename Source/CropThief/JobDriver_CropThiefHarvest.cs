@@ -143,7 +143,7 @@ public sealed class JobDriver_CropThiefHarvest : JobDriver
             if (inventory.TryAdd(stack))
                 return;
 
-            Log.Error($"{pawn} 的物品栏无法接收采收产物 {stack}。");
+            Log.Error($"[GD5ME]采收者 {pawn} 的物品栏无法接收采收产物 {stack}。");
             stack.Destroy();
         }
     }

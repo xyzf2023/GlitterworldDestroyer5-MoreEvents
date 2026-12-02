@@ -5,7 +5,7 @@ using Verse;
 
 namespace xyzf.GD5ME.LastStand;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class LastStandCaravanGuard
 {
     static LastStandCaravanGuard()

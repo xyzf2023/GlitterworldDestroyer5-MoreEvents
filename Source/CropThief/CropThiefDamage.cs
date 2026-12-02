@@ -6,7 +6,7 @@ using Verse;
 
 namespace xyzf.GD5ME.CropThief;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class CropThiefDamage
 {
     private const BindingFlags InstanceMethod = BindingFlags.Instance | BindingFlags.NonPublic;

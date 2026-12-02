@@ -27,7 +27,7 @@ internal static class HarmonyHelper
         Patch(target, prefix, postfix, null);
 
     internal static IEnumerable<T> ReplaceMethodCall<T>(IEnumerable<T> instructions, MethodInfo original,
-        MethodInfo replacement, string errorMessage, bool forceCallOpcode = false,
+        MethodInfo replacement, string errorIfMissing, bool forceCallOpcode = false,
         Action<T, object, bool> onCompared = null, Action onCompleted = null)
     {
         FieldInfo operand = typeof(T).GetField("operand");
@@ -47,8 +47,8 @@ internal static class HarmonyHelper
             yield return instruction;
         }
         onCompleted?.Invoke();
-        if (!replaced)
-            throw new InvalidOperationException(errorMessage);
+        if (!replaced && errorIfMissing != null)
+            throw new InvalidOperationException(errorIfMissing);
     }
 
     private static object Wrap(MethodInfo method) =>
@@ -56,7 +56,7 @@ internal static class HarmonyHelper
 }
 
 // 统一在原版退出到主菜单或切换存档清理地图与世界时释放所有模块级静态会话缓存，避免强引用旧 Game。
-[Verse.StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class SessionCacheCleanup
 {
     static SessionCacheCleanup()

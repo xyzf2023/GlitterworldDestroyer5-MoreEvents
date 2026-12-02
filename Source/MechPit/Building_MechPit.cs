@@ -64,7 +64,7 @@ public sealed partial class Building_MechPit : Crater, IThingHolder
         // 队列接管待出单位。坑建成后，手工填埋或自然坍塌都由地图继续处理出怪。
         MechPitRaidController controller = map.GetComponent<MechPitRaidController>();
         if (controller?.StartRaid(Position, this.OccupiedRect(), raidFaction, raidLeader, followers) != true)
-            Log.Warning("巨型机械族地下通道已打开，但未能将待出机械族交给地图队列。");
+            Log.Warning("[GD5ME]巨型机械族地下通道已打开，但未能将待出机械族交给地图队列。");
         raidFaction = null;
         raidLeader = null;
         pendingMechanoids.ClearAndDestroyContents();

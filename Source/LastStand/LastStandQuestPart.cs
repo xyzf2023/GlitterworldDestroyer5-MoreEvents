@@ -67,7 +67,7 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
                 var kinds = LastStandForces.MakeRoster(Faction.OfMechanoids, seed, wave, team);
                 if (kinds.NullOrEmpty())
                 {
-                    Log.Error($"[GD5ME] 背水一战未能生成队伍名单：第 {wave} 波的第 {team + 1} 队没有生成机体。");
+                    Log.Error($"[GD5ME]背水一战未能生成队伍名单：第 {wave} 波的第 {team + 1} 队没有生成机体。");
                     return false;
                 }
                 rosters[index++] = kinds;
@@ -335,7 +335,7 @@ public sealed partial class LastStandQuestPart : QuestPartActivable
 
     private void EndUnavailable(string reason)
     {
-        Log.Error($"[GD5ME] 背水一战 {quest.id} 中止：{reason}");
+        Log.Error($"[GD5ME]背水一战 {quest.id} 中止：{reason}");
         if (realtime)
             debugOutcome = reason;
         Disable();

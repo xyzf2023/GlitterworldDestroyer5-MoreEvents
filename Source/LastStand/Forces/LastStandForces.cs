@@ -24,7 +24,7 @@ internal static partial class LastStandForces
             {
                 if (kind == null)
                 {
-                    Log.Error($"[GD5ME] 背水一战第 {wave} 波第 {team + 1} 队缺少机体定义。");
+                    Log.Error($"[GD5ME]背水一战第 {wave} 波第 {team + 1} 队缺少机体定义。");
                     return [];
                 }
 
@@ -33,7 +33,7 @@ internal static partial class LastStandForces
                     pawns.Add(pawn);
                 if (pawn is not { Dead: false, Downed: false, Destroyed: false })
                 {
-                    Log.Error($"[GD5ME] 背水一战无法为机械巢编队生成可战斗的 {kind.defName}。");
+                    Log.Error($"[GD5ME]背水一战无法为机械巢编队生成可战斗的 {kind.defName}。");
                     return [];
                 }
             }
@@ -45,7 +45,7 @@ internal static partial class LastStandForces
                 return [];
             if (pawns.Exists(pawn => pawn.Dead && pawn.Corpse is not { Destroyed: false }))
             {
-                Log.Error($"[GD5ME] 背水一战第 {wave} 波第 {team + 1} 队未能生成完整的尸体。");
+                Log.Error($"[GD5ME]背水一战第 {wave} 波第 {team + 1} 队未能生成完整的尸体。");
                 return [];
             }
 
@@ -54,7 +54,7 @@ internal static partial class LastStandForces
         }
         catch (Exception exception)
         {
-            Log.Error($"[GD5ME] 背水一战第 {wave} 波第 {team + 1} 队生成失败。\n{exception}");
+            Log.Error($"[GD5ME]背水一战第 {wave} 波第 {team + 1} 队生成失败。\n{exception}");
             return [];
         }
         finally
@@ -218,7 +218,7 @@ internal static partial class LastStandForces
         }
         if (standCount != 0)
         {
-            Log.Error("[GD5ME] 初始编队中没有足够的机体能带指定伤势作战。");
+            Log.Error("[GD5ME]初始编队中没有足够的机体能带指定伤势作战。");
             return false;
         }
         ApplyRankedLosses(casualties, deadCount, casualties.Count - deadCount, 0f, damage);

@@ -6,7 +6,7 @@ using Verse;
 
 namespace xyzf.GD5ME.CropThief;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class CropThiefDeparture
 {
     private const string DepartureDefName = "GD5ME_CropThiefDeparture";
@@ -60,7 +60,7 @@ internal static class CropThiefDeparture
 
         leaving.Destroy();
         GenSpawn.Spawn(pawn, cell, map, rotation);
-        Log.Error("偷菜天鲲无法进入起飞容器，已放回原位置。");
+        Log.Error("[GD5ME]偷菜天鲲无法进入起飞容器，已放回原位置。");
         return false;
     }
 

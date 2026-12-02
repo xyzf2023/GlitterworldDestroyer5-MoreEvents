@@ -179,7 +179,7 @@ internal static class HostileMechRefitPool
         if (installerType == null || effectField == null || wholeBodyField == null || partField == null
             || partTagField == null || racesField == null || conflictField == null || lootField == null)
         {
-            Log.Warning("[GD5 More Events] 无法识别闪拓的机械族改件安装组件，敌方机械族改件不可用。");
+            Log.Warning("[GD5ME]无法识别闪拓的机械族改件安装组件，敌方机械族改件不可用。");
             return new Catalog([], blacklisted, arrayHediff);
         }
 

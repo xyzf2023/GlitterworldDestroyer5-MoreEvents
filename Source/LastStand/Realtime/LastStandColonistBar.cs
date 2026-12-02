@@ -5,7 +5,7 @@ using Verse;
 
 namespace xyzf.GD5ME.LastStand;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class LastStandColonistBar
 {
     static LastStandColonistBar()
@@ -29,7 +29,7 @@ internal static class LastStandColonistBar
         MethodInfo visible = typeof(LastStandColonistBar).GetMethod(nameof(VisibleMaps), BindingFlags.Static | BindingFlags.NonPublic);
         var trace = new LastStandColonistBarPatchTrace(typeof(T), getter);
         foreach (T instruction in HarmonyHelper.ReplaceMethodCall(instructions, getter, visible,
-                     "未找到殖民者栏使用的地图列表。", onCompared: trace.Observe, onCompleted: trace.Report))
+                     errorIfMissing: null, onCompared: trace.Observe, onCompleted: trace.Report))
             yield return instruction;
     }
 

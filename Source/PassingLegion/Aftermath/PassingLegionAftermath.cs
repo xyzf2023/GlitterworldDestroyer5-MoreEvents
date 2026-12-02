@@ -39,7 +39,7 @@ public sealed class PassingLegionAftermath : MapComponent
             dueTicks.RemoveAt(i);
             string failure = TryIssueQuest(map, debug: false);
             if (failure != null)
-                Log.Warning($"[GD5ME] 守御军团后续任务未生成：{failure}");
+                Log.Warning($"[GD5ME]守御军团后续任务未生成：{failure}");
         }
     }
 

@@ -41,7 +41,7 @@ public sealed class IncidentWorker_LostAssaultTyrant : IncidentWorker
         }
         catch (Exception exception) when (debugParms != null)
         {
-            Log.Error($"迷路的强袭暴君测试执行异常：{exception}");
+            Log.Error($"[GD5ME]迷路的强袭暴君测试执行异常：{exception}");
             failure = $"启动事件时发生异常（{exception.GetType().Name}），详情见开发者日志。";
         }
 

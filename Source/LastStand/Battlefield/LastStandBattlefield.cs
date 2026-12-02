@@ -75,7 +75,7 @@ internal static class LastStandBattlefield
         }
         catch (Exception exception)
         {
-            Log.Error($"背水一战初始布置失败：{exception}");
+            Log.Error($"[GD5ME]背水一战初始布置失败：{exception}");
             return false;
         }
         finally
@@ -123,7 +123,7 @@ internal static class LastStandBattlefield
         }
         catch (Exception exception)
         {
-            Log.Error($"背水一战第 {wave} 波支援布置失败：{exception}");
+            Log.Error($"[GD5ME]背水一战第 {wave} 波支援布置失败：{exception}");
             return null;
         }
         finally
@@ -161,7 +161,7 @@ internal static class LastStandBattlefield
         }
         catch (Exception exception)
         {
-            Log.Error($"[GD5ME] 背水一战实时守军布置失败。\n{exception}");
+            Log.Error($"[GD5ME]背水一战实时守军布置失败。\n{exception}");
             return false;
         }
         finally
@@ -199,7 +199,7 @@ internal static class LastStandBattlefield
         }
         catch (Exception exception)
         {
-            Log.Error($"[GD5ME] 背水一战实时机械巢机体进场失败。\n{exception}");
+            Log.Error($"[GD5ME]背水一战实时机械巢机体进场失败。\n{exception}");
             return false;
         }
         finally

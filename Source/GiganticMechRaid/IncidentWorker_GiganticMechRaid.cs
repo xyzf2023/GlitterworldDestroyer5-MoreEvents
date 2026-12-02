@@ -157,7 +157,7 @@ public sealed class IncidentWorker_GiganticMechRaid : IncidentWorker_RaidEnemy
 }
 
 // 原版组队方法不可重写。只替换本事件的编组，沿用敌袭的分组来信、作战任务、降速和袭击记录。
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class GiganticMechRaidGeneration
 {
     static GiganticMechRaidGeneration()

@@ -5,7 +5,7 @@ using Verse;
 
 namespace xyzf.GD5ME.LastStand;
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class LastStandEnvironment
 {
     private const BindingFlags InstanceMethod = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;

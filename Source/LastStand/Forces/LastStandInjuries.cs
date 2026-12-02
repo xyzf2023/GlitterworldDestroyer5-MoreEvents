@@ -44,7 +44,7 @@ internal static class LastStandInjuries
         if (actualDamage >= damage.min - 0.001f && actualDamage <= damage.max + 0.001f && CanFight(pawn, weapon))
             return true;
 
-        Log.WarningOnce($"[GD5ME] 背水一战未能为 {pawn.kindDef.defName} 预置预期伤势。"
+        Log.WarningOnce($"[GD5ME]背水一战未能为 {pawn.kindDef.defName} 预置预期伤势。"
             + $"目标受损 {damage.min:P0} 至 {damage.max:P0}，实际受损 {actualDamage:P0}。",
             Gen.HashCombineInt(pawn.kindDef.shortHash, 467889));
         return false;

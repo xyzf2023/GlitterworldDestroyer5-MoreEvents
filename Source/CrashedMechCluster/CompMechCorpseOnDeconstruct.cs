@@ -24,7 +24,7 @@ public sealed class CompMechCorpseOnDeconstruct : ThingComp
         Corpse corpse = CrashedClusterCorpses.Generate(kind, previousMap);
         if (corpse == null)
         {
-            Log.Error($"拆解 {parent} 时未能生成 {kind} 的尸体。");
+            Log.Error($"[GD5ME]拆解 {parent} 时未能生成 {kind} 的尸体。");
             return;
         }
 
@@ -33,7 +33,7 @@ public sealed class CompMechCorpseOnDeconstruct : ThingComp
             corpse.SetForbidden(true);
         else
         {
-            Log.Warning($"拆解 {parent} 后无法在 {parent.Position} 附近放置 {kind} 的尸体。");
+            Log.Warning($"[GD5ME]拆解 {parent} 后无法在 {parent.Position} 附近放置 {kind} 的尸体。");
             corpse.Destroy();
         }
     }

@@ -20,10 +20,10 @@ public sealed class CompProperties_DamagedTurretTop : CompProperties
             yield return error;
 
         if (sourceTurret?.building?.turretGunDef?.graphicData?.texPath.NullOrEmpty() != false)
-            yield return parentDef.defName + " 的受损炮头缺少来源炮台或武器贴图";
+            yield return $"[GD5ME]受损炮头 {parentDef.defName} 缺少来源炮台或武器贴图。";
 
         if (parentDef.drawerType != DrawerType.MapMeshOnly && parentDef.drawerType != DrawerType.MapMeshAndRealTime)
-            yield return parentDef.defName + " 的受损炮头需要静态地图网格绘制";
+            yield return $"[GD5ME]受损炮头 {parentDef.defName} 需要静态地图网格绘制。";
     }
 }
 

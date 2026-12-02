@@ -158,7 +158,7 @@ public sealed class ShelterQuestPart : QuestPartActivable
             catch (Exception exception)
             {
                 // 袭击可能已部分入图，异常后不能再次派出同一波。
-                Log.Error($"庇护任务 {quest.id} 派出第 {wavesSent + 1} 波机械族时发生异常：{exception}");
+                Log.Error($"[GD5ME]庇护任务 {quest.id} 派出第 {wavesSent + 1} 波机械族时发生异常：{exception}");
                 EndUnavailable("GD5ME_ShelterRaidUnavailable");
                 return;
             }

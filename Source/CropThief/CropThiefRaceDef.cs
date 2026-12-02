@@ -18,7 +18,7 @@ public sealed class CropThiefRaceDef : ThingDef
     }
 }
 
-[StaticConstructorOnStartup]
+[HarmonyPatchOnStartup]
 internal static class CropThiefBombing
 {
     static CropThiefBombing()
