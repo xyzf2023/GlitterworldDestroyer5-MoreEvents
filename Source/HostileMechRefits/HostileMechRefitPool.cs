@@ -31,6 +31,7 @@ internal static class HostileMechRefitPool
         "QCWF_SurveillanceRadar",
         "QCWF_ArmedCountermeasuresChip",
         "QCWF_PortableReactiveArmor",
+        "QCWF_HeavyExoskeletonArmor",
         "QCWF_LowPowerThruster",
         "MAP_SunEnergyCouplingBridge",
         "MAP_JusticeCombatAnalysisCore"
