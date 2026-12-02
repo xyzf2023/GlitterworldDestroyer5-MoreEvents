@@ -16,7 +16,7 @@ internal sealed class EventWealthThresholds : IExposable
         "GD5ME_MechBurrowRaid" => 300_000f,
         IncidentWorker_ConstructionCrew.IncidentDefName or "GD5ME_BlackMechShelter" => 500_000f,
         "GD5ME_PassingLegion" or "GD5ME_MechTunnelRaid" or "GD5ME_LostAssaultTyrant"
-            or "GD5ME_ChameleonRaid" or "GD5ME_AllDisguisedRaid" => 1_000_000f,
+            or "GD5ME_ChameleonRaid" or "GD5ME_AllDisguisedRaid" or "GD5ME_GiganticMechRaid" => 1_000_000f,
         "GD5ME_LastStand" => 1_500_000f,
         HostileRefits => 2_000_000f,
         _ => 0f

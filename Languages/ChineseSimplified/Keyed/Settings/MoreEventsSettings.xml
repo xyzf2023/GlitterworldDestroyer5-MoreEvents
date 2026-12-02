@@ -49,6 +49,12 @@
 
 
   <!-- 其他事件与任务设置 -->
+  <GD5ME_GiganticMechCandidates>允许出现的极巨机械族</GD5ME_GiganticMechCandidates>
+  <GD5ME_GiganticMechBigApocriton>极巨憎恶毒蜂</GD5ME_GiganticMechBigApocriton>
+  <GD5ME_GiganticMechBigWarqueen>极巨战争女皇</GD5ME_GiganticMechBigWarqueen>
+  <GD5ME_GiganticMechBigFirefly>极巨机械萤火虫</GD5ME_GiganticMechBigFirefly>
+  <GD5ME_GiganticMechBigCenturion>极巨机械卫螽</GD5ME_GiganticMechBigCenturion>
+  <GD5ME_GiganticMechBigDiabolus>极巨炼狱魔王</GD5ME_GiganticMechBigDiabolus>
   <GD5ME_BlackMechShelter_SettingsName>庇护黑衣机械族</GD5ME_BlackMechShelter_SettingsName>
   <GD5ME_AllowRepeatLostAssaultTyrant>允许此事件多次出现</GD5ME_AllowRepeatLostAssaultTyrant>
   <GD5ME_AllowRepeatLostAssaultTyrantTip>开启后，将允许此事件在单个存档中多次出现。</GD5ME_AllowRepeatLostAssaultTyrantTip>

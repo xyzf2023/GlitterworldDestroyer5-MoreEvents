@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IncidentDef>
+    <defName>GD5ME_GiganticMechRaid</defName>
+    <label>极巨机械族袭击</label>
+    <workerClass>xyzf.GD5ME.GiganticMechRaid.IncidentWorker_GiganticMechRaid</workerClass>
+    <category>ThreatBig</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <canOccurOnAllPlanetLayers>true</canOccurOnAllPlanetLayers>
+    <baseChance>0.5</baseChance>
+    <pointsScaleable>true</pointsScaleable>
+    <tale>Raid</tale>
+    <letterDef>ThreatBig</letterDef>
+    <letterLabel>极巨机械族袭击</letterLabel>
+    <letterText>当心，这群机械族中有一个{MECH}，做好战斗准备！</letterText>
+  </IncidentDef>
+</Defs>

@@ -5,6 +5,7 @@ using UnityEngine;
 using Verse;
 using xyzf.GD5ME.ConstructionCrew;
 using xyzf.GD5ME.CultivationRain;
+using xyzf.GD5ME.GiganticMechRaid;
 using xyzf.GD5ME.HostileMechRefits;
 using xyzf.GD5ME.LastStand;
 using xyzf.GD5ME.LostAssaultTyrant;
@@ -22,6 +23,7 @@ public sealed class MoreEventsMod : Mod
     internal static PassingGroupAftermathSettings CrewAftermath => settings.crewAftermath;
     internal static PassingGroupAftermathSettings LegionAftermath => settings.legionAftermath;
     internal static CultivationRainSettings CultivationRain => settings.cultivationRain;
+    internal static GiganticMechRaidSettings GiganticMechRaid => settings.giganticMechRaid;
     internal static HostileRefitSettings HostileRefits => settings.hostileRefits;
     internal static float GetEventWeight(string id) => settings.weights.Get(id);
     internal static RaidStrengthSettings RaidStrength => settings.raidStrength;
@@ -105,6 +107,7 @@ public sealed class MoreEventsSettings : ModSettings
     internal PassingGroupAftermathSettings crewAftermath = new(DefaultCrewClusterStrength);
     internal PassingGroupAftermathSettings legionAftermath = new(DefaultLegionClusterStrength);
     internal CultivationRainSettings cultivationRain = new();
+    internal GiganticMechRaidSettings giganticMechRaid = new();
     internal EventWeightSettings weights = new();
     internal EventWealthThresholds wealthThresholds = new();
     internal RaidStrengthSettings raidStrength = new();
@@ -155,6 +158,9 @@ public sealed class MoreEventsSettings : ModSettings
             case "GD5ME_SeedreaperCultivationRain":
                 cultivationRain = new();
                 break;
+            case "GD5ME_GiganticMechRaid":
+                giganticMechRaid = new();
+                break;
             case IncidentWorker_LostAssaultTyrant.IncidentDefName:
                 useCuteTyrantEmote = false;
                 allowRepeatLostAssaultTyrant = false;
@@ -190,6 +196,7 @@ public sealed class MoreEventsSettings : ModSettings
         cooldownDays.Clear();
         weights = new();
         cultivationRain = new();
+        giganticMechRaid = new();
         wealthThresholds = new();
         crewAftermath.ResetToDefaults();
         legionAftermath.ResetToDefaults();
@@ -224,12 +231,14 @@ public sealed class MoreEventsSettings : ModSettings
         Scribe_Deep.Look(ref crewAftermath, "constructionCrew", DefaultCrewClusterStrength);
         Scribe_Deep.Look(ref legionAftermath, "passingLegion", DefaultLegionClusterStrength);
         Scribe_Deep.Look(ref cultivationRain, "cultivationRain");
+        Scribe_Deep.Look(ref giganticMechRaid, "giganticMechRaid");
         Scribe_Deep.Look(ref wealthThresholds, "wealthThresholds");
         Scribe_Deep.Look(ref raidStrength, "raidStrength");
         disabledEvents ??= new();
         crewAftermath ??= new(DefaultCrewClusterStrength);
         legionAftermath ??= new(DefaultLegionClusterStrength);
         cultivationRain ??= new();
+        giganticMechRaid ??= new();
         raidStrength ??= new();
         bool loadLegacyWealth = wealthThresholds == null;
         bool loadLegacyCooldown = cooldownDays == null;

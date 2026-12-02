@@ -108,25 +108,6 @@ public abstract class IncidentWorker_ChameleonRaidBase : IncidentWorker_RaidEnem
 
     protected abstract Action<Pawn, List<Pawn>> PrepareDisguises();
 
-    protected static bool CanGenerateGroup(IncidentParms parms, PawnsArrivalModeDef mode, float groupBasePoints)
-    {
-        // 使用与原版执行一致的点数基准检查普通编组。
-        PawnGroupMakerParms groupParms = IncidentParmsUtility.GetDefaultPawnGroupMakerParms(parms.pawnGroupKind, parms);
-        groupParms.points = AdjustedRaidPoints(groupBasePoints, mode, parms.raidStrategy,
-            parms.faction, parms.pawnGroupKind, parms.target, parms.raidAgeRestriction);
-        if (!float.IsFinite(groupParms.points) || groupParms.points <= 0f)
-            return false;
-
-        List<PawnGroupMaker> makers = parms.faction.def.pawnGroupMakers;
-        for (int i = 0; i < makers.Count; i++)
-        {
-            PawnGroupMaker maker = makers[i];
-            if (maker.kindDef == groupParms.groupKind && maker.commonality > 0f && maker.CanGenerateFrom(groupParms))
-                return true;
-        }
-        return false;
-    }
-
     private static void AddChameleonToArrivals(List<Pawn> pawns, IncidentParms parms)
     {
         if (activeRaid.parms != parms || activeRaid.applyDisguises is not { } applyDisguises)
@@ -171,7 +152,7 @@ public sealed class IncidentWorker_ChameleonRaid : IncidentWorker_ChameleonRaidB
             return false;
         }
 
-        return CanGenerateGroup(parms, parms.raidArrivalMode, groupBasePoints);
+        return StandardMechRaidGroups.CanGenerateGroup(parms, parms.raidArrivalMode, groupBasePoints);
     }
 
     private static bool IsBlacklistedByMutators(Map map, RaidStrategyDef strategy)

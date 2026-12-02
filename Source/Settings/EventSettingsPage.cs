@@ -23,7 +23,8 @@ internal sealed class EventSettingsPage
             "GD5ME_MechTunnelRaid", "GD5ME_LostAssaultTyrant"
         ]),
         ("GD5ME_SettingsGroupFusion", [
-            "GD5ME_SeedreaperCultivationRain", IncidentWorker_CropThief.DefName, "GD5ME_ChameleonRaid", "GD5ME_AllDisguisedRaid"
+            "GD5ME_SeedreaperCultivationRain", IncidentWorker_CropThief.DefName, "GD5ME_ChameleonRaid", "GD5ME_AllDisguisedRaid",
+            "GD5ME_GiganticMechRaid"
         ])
     ];
 
@@ -169,6 +170,9 @@ internal sealed class EventSettingsPage
                 break;
             case "GD5ME_SeedreaperCultivationRain":
                 settings.cultivationRain.Draw(ui);
+                break;
+            case "GD5ME_GiganticMechRaid":
+                settings.giganticMechRaid.Draw(ui);
                 break;
         }
         DrawResetButton(settings, id, entry.Label, entry.IsQuest);

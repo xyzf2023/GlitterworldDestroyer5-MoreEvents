@@ -22,6 +22,7 @@ public sealed class RaidStrengthSettings : IExposable
     internal float mechPitRaid = DefaultBurrowMultiplier;
     internal float chameleonRaid = DefaultVanillaMultiplier;
     internal float allDisguisedRaid = DefaultVanillaMultiplier;
+    internal float giganticMechRaid = DefaultVanillaMultiplier;
     private float shelterWave1 = DefaultShelterWave1;
     private float shelterWave2 = DefaultShelterWave2;
     private float shelterWave3 = DefaultShelterWave3;
@@ -46,6 +47,7 @@ public sealed class RaidStrengthSettings : IExposable
         mechPitRaid = NormalizeMultiplier(mechPitRaid, DefaultBurrowMultiplier);
         chameleonRaid = NormalizeMultiplier(chameleonRaid, DefaultVanillaMultiplier);
         allDisguisedRaid = NormalizeMultiplier(allDisguisedRaid, DefaultVanillaMultiplier);
+        giganticMechRaid = NormalizeMultiplier(giganticMechRaid, DefaultVanillaMultiplier);
         shelterWave1 = NormalizeMultiplier(shelterWave1, DefaultShelterWave1);
         shelterWave2 = NormalizeMultiplier(shelterWave2, DefaultShelterWave2);
         shelterWave3 = NormalizeMultiplier(shelterWave3, DefaultShelterWave3);
@@ -74,6 +76,9 @@ public sealed class RaidStrengthSettings : IExposable
             case "GD5ME_AllDisguisedRaid":
                 allDisguisedRaid = DefaultVanillaMultiplier;
                 break;
+            case "GD5ME_GiganticMechRaid":
+                giganticMechRaid = DefaultVanillaMultiplier;
+                break;
             case "GD5ME_BlackMechShelter":
                 shelterWave1 = DefaultShelterWave1;
                 shelterWave2 = DefaultShelterWave2;
@@ -101,6 +106,9 @@ public sealed class RaidStrengthSettings : IExposable
                 break;
             case "GD5ME_AllDisguisedRaid":
                 DrawMultiplier(ui, ref allDisguisedRaid);
+                break;
+            case "GD5ME_GiganticMechRaid":
+                DrawMultiplier(ui, ref giganticMechRaid);
                 break;
             case "GD5ME_BlackMechShelter":
                 DrawMultiplier(ui, ref shelterWave1, 1);
@@ -134,6 +142,7 @@ public sealed class RaidStrengthSettings : IExposable
         Scribe_Values.Look(ref mechPitRaid, nameof(mechPitRaid), DefaultBurrowMultiplier);
         Scribe_Values.Look(ref chameleonRaid, nameof(chameleonRaid), DefaultVanillaMultiplier);
         Scribe_Values.Look(ref allDisguisedRaid, nameof(allDisguisedRaid), DefaultVanillaMultiplier);
+        Scribe_Values.Look(ref giganticMechRaid, nameof(giganticMechRaid), DefaultVanillaMultiplier);
         Scribe_Values.Look(ref shelterWave1, nameof(shelterWave1), DefaultShelterWave1);
         Scribe_Values.Look(ref shelterWave2, nameof(shelterWave2), DefaultShelterWave2);
         Scribe_Values.Look(ref shelterWave3, nameof(shelterWave3), DefaultShelterWave3);
